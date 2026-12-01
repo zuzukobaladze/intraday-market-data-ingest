@@ -120,3 +120,99 @@ def test_cli_exit_codes(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> N
     assert "scraper.py:1:" in capsys.readouterr().out
     (tmp_path / "demo" / "scraper.py").write_text("")
     assert main(["--sources", str(tmp_path), "lint-sources"]) == 0
+
+
+@pytest.mark.parametrize(
+    "comment",
+    [
+        "# noqa",
+        "# noqa: TID251, DTZ011",
+        "# NOQA:E501",
+        "# ruff: noqa",
+        "# ruff: noqa: DTZ",
+        "# flake8: noqa",
+        "# type: ignore",
+        "# type: ignore[attr-defined]",
+        "# mypy: ignore-errors",
+    ],
+)
+def test_suppression_comments_are_rejected(tmp_path: Path, comment: str) -> None:
+    (v,) = make(tmp_path, {"scraper.py": f"X = 1\nY = 2  {comment}\n"})
+    assert v.startswith(f"{tmp_path / 'demo' / 'scraper.py'}:2:")
+    assert "suppression" in v and "not allowed in a source" in v
+
+
+def test_clock_hidden_behind_noqa_is_rejected(tmp_path: Path) -> None:
+    code = (
+        "from datetime import UTC, date, datetime\n"
+        "A = date.today()  # noqa: TID251, DTZ011\n"
+        "B = datetime.now(UTC).year  # noqa: TID251\n"
+    )
+    assert [v.split(":")[-3] for v in make(tmp_path, {"scraper.py": code})] == [
+        "2",
+        "3",
+    ]
+
+
+def test_suppression_words_inside_strings_are_fine(tmp_path: Path) -> None:
+    code = 'X = "# noqa"\nY = """type: ignore"""\n# a normal comment\n'
+    assert make(tmp_path, {"scraper.py": code}) == []
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "from xml.sax.saxutils import escape",
+        "import xml.sax.saxutils",
+        "from xml.sax import saxutils",
+    ],
+)
+def test_saxutils_is_allowed(tmp_path: Path, code: str) -> None:
+    assert make(tmp_path, {"scraper.py": code + "\n"}) == []
+
+
+@pytest.mark.parametrize(
+    "code",
+    ["import xml.sax", "from xml.sax import make_parser", "import xml.etree"],
+)
+def test_other_xml_modules_are_not(tmp_path: Path, code: str) -> None:
+    (v,) = make(tmp_path, {"scraper.py": code + "\n"})
+    assert "allowlist" in v
+
+
+def test_symlinks_are_rejected(
+    tmp_path: Path, tmp_path_factory: pytest.TempPathFactory
+) -> None:
+    make(tmp_path, {"scraper.py": ""})
+    target = tmp_path_factory.mktemp("elsewhere")
+    (target / "x.raw").write_text("")
+    (tmp_path / "demo" / "helpers.py").symlink_to(target / "x.raw")
+    (tmp_path / "demo" / "fixtures").mkdir()
+    (tmp_path / "demo" / "fixtures" / "p").symlink_to(target)
+    (tmp_path / "linked").symlink_to(tmp_path / "demo")
+    out = lint_sources(tmp_path)
+    assert len([v for v in out if "symlink" in v]) == 3, out
+
+
+PERIOD_MANIFEST = (
+    "id: demo\ndatasets:\n"
+    "  a: {{period_indexed: {a}}}\n"
+    "  b: {{period_indexed: false}}\n"
+)
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "from ingest.sdk import period_start_utc\n",
+        "import ingest.sdk\n\nN = ingest.sdk.periods_in_day\n",
+    ],
+)
+def test_period_helpers_need_a_period_indexed_dataset(
+    tmp_path: Path, code: str
+) -> None:
+    files = {"scraper.py": code, "source.yaml": PERIOD_MANIFEST.format(a="false")}
+    (v,) = make(tmp_path, files)
+    assert "period_indexed: true" in v and "scraper.py:" in v
+    (tmp_path / "demo" / "source.yaml").write_text(PERIOD_MANIFEST.format(a="true"))
+    assert lint_sources(tmp_path) == []

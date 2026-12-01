@@ -140,6 +140,10 @@ def test_stop_blocks_with_the_tail_of_a_failing_check(git_repo: Path) -> None:
     r = stop(git_repo)
     assert r.returncode == 2
     assert "FAILING CHECK" in r.stderr
+    # Never an order to fix shared code: the way out of a failure outside the folder.
+    assert "outside your sources/<id>/" in r.stderr
+    assert "do not edit shared code" in r.stderr
+    assert "tell the human what failed and what you tried" in r.stderr
 
 
 def test_stop_passes_when_checks_pass(git_repo: Path) -> None:

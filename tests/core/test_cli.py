@@ -22,6 +22,7 @@ datasets:
     lookback: PT2H
     lookahead: PT1H
     freshness: PT1H
+    period_indexed: false
     series:
       - {area: CZ, variable: price, unit: EUR, resolution: PT15M, min: 0, max: 10}
 """
@@ -84,6 +85,7 @@ def test_scheduled_window_uses_lookback_and_lookahead() -> None:
             "lookback": "PT2H",
             "lookahead": "PT1H",
             "freshness": "PT1H",
+            "period_indexed": False,
             "series": [{**series, "min": 0, "max": 1}],
         }
     )

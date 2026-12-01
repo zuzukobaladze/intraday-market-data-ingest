@@ -32,7 +32,10 @@ def main() -> int:
         return 0
     tail = (check.stdout + check.stderr).splitlines()[-TAIL_LINES:]
     print(
-        "`make check` fails; fix this before finishing:\n" + "\n".join(tail),
+        "`make check` fails; fix this before finishing:\n"
+        + "\n".join(tail)
+        + "\nIf the failure is outside your sources/<id>/ folder, do not edit shared "
+        "code: stop and tell the human what failed and what you tried.",
         file=sys.stderr,
     )
     return 2

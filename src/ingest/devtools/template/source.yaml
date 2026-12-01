@@ -18,12 +18,12 @@ datasets:
     lookback: PT2H                   # how far back each scheduled run re-fetches
     freshness: PT1H                  # alert when data is older than this
     # lookahead: PT24H               # if the data covers future periods, how far ahead
-    # period_indexed: true           # true if the source numbers periods 1..N of a local
+    period_indexed: false            # true if the source numbers periods 1..N of a local
                                      # day; then a clock-change fixture is required
     series:                          # one entry per (area, variable) the parser may emit
-      - area: CZ
-        variable: CHANGE-ME              # e.g. price
+      - area: CZ                     # quote codes YAML reads as true/false: area: "NO"
+        variable: CHANGE-ME              # e.g. dayahead_price
         unit: CHANGE-ME                  # e.g. EUR/MWh
         resolution: PT15M
-        min: -500                    # values outside min..max fail validation
-        max: 4000
+        min: -500                    # market or physical limits, not the observed range:
+        max: 4000                    # one value outside min..max fails the whole run

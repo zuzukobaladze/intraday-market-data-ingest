@@ -155,3 +155,16 @@ def test_lookahead_defaults_to_zero_and_parses(tmp_path: Path) -> None:
 def test_negative_lookahead_rejected(tmp_path: Path) -> None:
     text = VALID.replace("lookback: P2D", "lookback: P2D\n    lookahead: -PT1H")
     bad(tmp_path, text, "non-negative")
+
+
+def test_period_indexed_is_required(tmp_path: Path) -> None:
+    bad(tmp_path, VALID.replace("    period_indexed: true\n", ""), "period_indexed")
+
+
+@pytest.mark.parametrize("word", ["NO", "ON", "YES", "OFF", "no"])
+def test_yaml_boolean_area_gets_a_quoting_hint(tmp_path: Path, word: str) -> None:
+    bad(
+        tmp_path,
+        VALID.replace("area: DE", f"area: {word}"),
+        r'quote it, e\.g\. area: "NO"',
+    )

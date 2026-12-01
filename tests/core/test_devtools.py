@@ -341,3 +341,87 @@ def test_discovery_cannot_be_skipped_by_a_scraper(tmp_path: Path) -> None:
     found, error = checks.discover_all(tmp_path)
     assert found == {} and error is not None and "Skipped" in error
     assert checks.declared_pairs(tmp_path) == {("foo", "change_me")}
+
+
+FIRST_DAY_ONLY = "for day in window.local_days(TZ)[:1]:"
+
+
+def test_fetch_that_requests_only_the_first_day_is_caught(tmp_path: Path) -> None:
+    src = example(tmp_path, old="for day in window.local_days(TZ):", new=FIRST_DAY_ONLY)
+    record_both(src)
+    golden(src, "prices", None)
+    with pytest.raises(AssertionError, match=r"(?s)1 request.*3 local days"):
+        checks.fetch_covers_the_scheduled_window(src, "prices")
+
+
+def test_fetch_that_raises_is_caught(tmp_path: Path) -> None:
+    src = example(tmp_path)
+    record_both(src)
+    (src.path / "scraper.py").write_text(
+        (src.path / "scraper.py")
+        .read_text()
+        .replace(
+            "        for day in window.local_days(TZ):",
+            "        if window.end > window.start:\n"
+            "            raise ValueError('boom')\n"
+            "        for day in window.local_days(TZ):",
+        )
+    )
+    src = discover(tmp_path)["example"]
+    with pytest.raises(AssertionError, match=r"(?s)fetch raised ValueError: boom.*run"):
+        checks.fetch_covers_the_scheduled_window(src, "prices")
+
+
+def test_fetch_slower_than_the_schedule_is_caught(tmp_path: Path) -> None:
+    src = example(
+        tmp_path,
+        "source.yaml",
+        'schedule: "0 * * * *"',
+        'schedule: "*/1 * * * *"',
+    )
+    text = (src.path / "source.yaml").read_text()
+    (src.path / "source.yaml").write_text(
+        text.replace("rate_limit_per_minute: 60", "rate_limit_per_minute: 1")
+    )
+    src = discover(tmp_path)["example"]
+    record_both(src)
+    with pytest.raises(AssertionError, match=r"(?s)3 requests.*180 s.*0:01:00"):
+        checks.fetch_covers_the_scheduled_window(src, "prices")
+
+
+def test_fetch_check_uses_the_client_without_waiting(tmp_path: Path) -> None:
+    src = demo(tmp_path, [b"1.5"])
+    record(src, "prices", date(2026, 1, 2), "normal", client(src))
+    scraper = src.path / "scraper.py"
+    scraper.write_text(
+        scraper.read_text().replace(
+            "for c in CONTENTS:",
+            "for _ in range(200):\n            yield client.get('/p')\n"
+            "        for c in CONTENTS:",
+        )
+    )
+    src = discover(tmp_path)["demo"]
+    # 201 requests at 10 per minute is 1206 s: too slow for */15, yet no real sleep.
+    with pytest.raises(AssertionError, match="rate_limit_per_minute"):
+        checks.fetch_covers_the_scheduled_window(src, "prices")
+
+
+def test_parse_must_reject_an_empty_body_and_an_html_page(tmp_path: Path) -> None:
+    src = demo(tmp_path, [b"1.5"])
+    record(src, "prices", date(2026, 1, 2), "normal", client(src))
+    with pytest.raises(AssertionError, match=r"(?s)raised ValueError.*ParseError"):
+        checks.parse_rejects_non_payloads(src, "prices")
+    src = example(
+        tmp_path / "ex",
+        old="if not lines or lines[0] != ",
+        new="if False and lines[0] != ",
+    )
+    with pytest.raises(AssertionError, match=r"returned 0 observations.*empty body"):
+        checks.parse_rejects_non_payloads(src, "prices")
+
+
+def test_scaffolded_source_rejects_non_payloads(tmp_path: Path) -> None:
+    new_source(tmp_path, "foo")
+    src = discover(tmp_path)["foo"]
+    checks.parse_rejects_non_payloads(src, "change_me")
+    checks.fetch_covers_the_scheduled_window(src, "change_me")

@@ -14,12 +14,14 @@ from tests.contract.checks import (
     every_declared_series_appears_in_some_golden,
     every_fixture_has_raw_and_meta,
     every_golden_has_a_fixture_and_vice_versa,
+    fetch_covers_the_scheduled_window,
     fixture_covers_at_most_one_delivery_day,
     fixture_within_size_limit,
     manifest_has_no_placeholders,
     manifest_loads,
     parse_is_deterministic,
     parse_matches_golden,
+    parse_rejects_non_payloads,
     parsed_output_validates,
     period_indexed_dataset_has_clock_change_fixture,
     some_fixture_yields_observations,
@@ -118,3 +120,13 @@ def test_period_indexed_dataset_has_clock_change_fixture(
     src: LoadedSource, ds: str
 ) -> None:
     period_indexed_dataset_has_clock_change_fixture(src, ds)
+
+
+@every_dataset
+def test_parse_rejects_non_payloads(src: LoadedSource, ds: str) -> None:
+    parse_rejects_non_payloads(src, ds)
+
+
+@every_dataset
+def test_fetch_covers_the_scheduled_window(src: LoadedSource, ds: str) -> None:
+    fetch_covers_the_scheduled_window(src, ds)

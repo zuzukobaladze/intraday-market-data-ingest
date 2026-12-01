@@ -60,8 +60,25 @@ def changed_paths(base: str, head: str = "HEAD") -> list[str]:
     return [p for p in r.stdout.split("\0") if p]
 
 
-def check(base: str, head: str, allow_shared: bool) -> int:
-    changed = changed_paths(base, head)
+def local_paths() -> list[str]:
+    """Uncommitted and untracked (not ignored) paths of the working tree."""
+    r = subprocess.run(
+        ["git", "status", "--porcelain", "-z", "--untracked-files=all", "--no-renames"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if r.returncode != 0:
+        raise ScopeError(f"git status failed: {r.stderr.strip()}")
+    # Each entry is "XY path", the path relative to the repository root.
+    return [e[3:] for e in r.stdout.split("\0") if e]
+
+
+def check(base: str, head: str | None, allow_shared: bool) -> int:
+    """Without `head` (a local run) uncommitted and untracked work counts too."""
+    changed = changed_paths(base, head or "HEAD")
+    if head is None:
+        changed = sorted(set(changed) | set(local_paths()))
     kind = classify(changed)
     print(f"scope: {kind} change ({len(changed)} files)")
     if kind == "source" or allow_shared:
@@ -81,7 +98,7 @@ def check(base: str, head: str, allow_shared: bool) -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="scope.py")
     p.add_argument("--base", required=True)
-    p.add_argument("--head", default="HEAD")
+    p.add_argument("--head")
     p.add_argument("--allow-shared", action="store_true")
     a = p.parse_args(argv)
     try:

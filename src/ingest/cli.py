@@ -51,8 +51,10 @@ def _parser() -> argparse.ArgumentParser:
             c.add_argument("--to", dest="end", type=date.fromisoformat, required=True)
     sub.add_parser("lint-sources")
     cs = sub.add_parser("check-scope")
-    cs.add_argument("--base", required=True, help="git ref the branch is compared to")
-    cs.add_argument("--head", default="HEAD", help="git ref of the change")
+    cs.add_argument("--base", required=True, help="any git ref or commit to compare to")
+    cs.add_argument(
+        "--head", help="git ref of the change (default: HEAD plus uncommitted work)"
+    )
     cs.add_argument("--allow-shared", action="store_true")
     sub.add_parser("new-source").add_argument("id")
     rec = sub.add_parser("record")
@@ -160,7 +162,7 @@ def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
     return 1 if result.outcome == "failed" else 0
 
 
-def _check_scope(base: str, head: str, allow_shared: bool) -> int:
+def _check_scope(base: str, head: str | None, allow_shared: bool) -> int:
     try:
         return scope.check(base, head, allow_shared)
     except scope.ScopeError as e:

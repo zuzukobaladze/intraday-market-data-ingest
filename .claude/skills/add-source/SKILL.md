@@ -17,10 +17,10 @@ Edit only `sources/<id>/`. Read `AGENTS.md` first; `sources/example/` is the ref
 ## 2. Build
 
 1. `uv run ingest new-source <id>`. It prints the next steps.
-2. Fill `source.yaml`; replace every `CHANGE-ME` and rename the dataset (in `scraper.py` `DATASETS` too).
-3. Write `fetch` using only the supplied `client`. One response under 64 KB: request one day or one area at a time.
-4. Record: `uv run ingest record <id> <dataset> --date YYYY-MM-DD --name normal`. If period-indexed, also a clock-change day (last Sunday of March or October), `--name clock-change`. If the source answers "not published yet" for a future day, record that too, with its own name.
-5. Write `parse`: pure, bytes in, observations out, values as `float`, delivery times aware. A "not published yet" response makes `parse` return nothing (an empty run is normal); an error document makes it raise `ParseError`, so a failure is never mistaken for an empty run.
+2. Fill `source.yaml`; replace every `CHANGE-ME` and rename the dataset (in `scraper.py` `DATASETS` too). Set `period_indexed` to true or false (required). Declare provisional `series` if units or fields are clear only from a response; you finish them after step 4. `min`/`max` are market or physical limits (e.g. the harmonised clearing price limits), not the observed range `golden` prints: one value outside them fails the whole run.
+3. Write `fetch` using only the supplied `client`. One response under 64 KB: request one day or one area at a time, at least one request per local day for a period-indexed dataset, and few enough to finish within `rate_limit_per_minute` before the next scheduled run (a contract check runs `fetch` over one scheduled window).
+4. Record: `uv run ingest record <id> <dataset> --date YYYY-MM-DD --name normal`. A fetch that makes several requests per day writes `normal`, `normal-2`, `normal-3`. If period-indexed, also a clock-change day (last Sunday of March or October), `--name clock-change`. If the source answers "not published yet" for a future day, record that too, with its own name. Now finish `series` from what was recorded.
+5. Write `parse`: pure, bytes in, observations out, values as `float`, delivery times aware. First check the response is the document you expect (root element, header line). A "not published yet" response makes `parse` return nothing (an empty run is normal); an error document, an empty body or an HTML error page makes it raise `ParseError`, so a failure is never mistaken for an empty run.
 6. `uv run ingest golden <id> <dataset>`.
 
 ## 3. Check by eye (no test can do this)
@@ -29,12 +29,14 @@ Open the provider's website for the recorded day. Compare two or three values an
 
 ## 4. Finish
 
-`make check` must pass, and `uv run ingest check-scope --base origin/main` must say `source change`. Then open a pull request using `.github/pull_request_template.md`: terms link, schedule reasoning, which values you compared and for which day.
+`make check` must pass. Run `uv run ingest run <id> <dataset>` twice (needs `make db` and `uv run ingest migrate`): the second run must log `rows_inserted=0`; paste both log lines into the pull request. `uv run ingest check-scope --base origin/main` must say `source change` (`--base` takes any ref or commit, e.g. the commit you started from; without `--head` it also counts uncommitted and untracked files). Then open a pull request using `.github/pull_request_template.md`: terms link, schedule reasoning, which values you compared and for which day.
 
 ## Stop and ask the human when
 
 - the terms forbid automated access, or you can find no terms or licence at all;
 - the data needs a login, key or payment;
+- the provider does not state the unit of a series (do not guess from the numbers);
+- no clock-change day can be recorded from the provider (for a period-indexed dataset);
 - a check fails and the only fix you see is outside `sources/<id>/`, or in a test, another source's fixture, CI or config;
 - the contract (SDK, manifest fields) cannot express the source.
 
@@ -49,7 +51,11 @@ Never edit shared code or weaken a check to get green. Say what you tried and th
 - `clock-change day (23 or 25 hours ...)`: record the clock-change fixture.
 - `parse returned observations on <date>, but this fixture was recorded for <day>`: wrong-day fixture, or wrong time-zone or clock-change handling; use `period_start_utc`.
 - `parse output for fixture '<name>' differs from ...`: the golden file is stale or parse is wrong; fix parse, or if the change is intended run `ingest golden <id> <dataset> --name <name>` and re-check by eye.
-- A `lint-sources` violation with a line number: an import or call outside the allowlist.
+- A `lint-sources` violation with a line number: an import or call outside the allowlist, a symlink, or `period_start_utc` without `period_indexed: true`.
+- `suppression comment ... is not allowed in a source`: remove the `noqa` / `type: ignore`; fix what the check reported.
 - ruff `TID251` or `DTZ`: banned network or clock call, or a naive datetime; use the client, the window, `period_start_utc`.
+- `parse returned 0 observations for an empty body` (or `raised ...`): check the document shape first and raise `ParseError`.
+- `fetch made N request(s) for a window that touches M local days` or `... longer than the ... between runs`: request every local day; fewer requests, a shorter window or a slower schedule.
+- `YAML reads NO, ON, YES and OFF as true/false`: quote the value in `source.yaml`.
 
 Commands quoted in tool messages omit `uv run`; add it.

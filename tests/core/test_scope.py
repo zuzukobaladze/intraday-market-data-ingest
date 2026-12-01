@@ -156,3 +156,30 @@ def test_standalone_script_needs_no_project_imports(repo: Path) -> None:
 
     assert run().returncode == 1
     assert run("--allow-shared").returncode == 0
+
+
+def test_check_scope_counts_untracked_and_uncommitted_work(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    write(repo, ".gitignore")
+    (repo / ".gitignore").write_text("scratch/\n")
+    git(repo, "add", ".gitignore")
+    git(repo, "commit", "-m", "ignore")
+    capsys.readouterr()
+    write(repo, "sources/a/source.yaml")  # untracked
+    write(repo, "scratch/notes.md")  # ignored: never part of a pull request
+    assert main(["check-scope", "--base", "main"]) == 1  # .gitignore is committed
+    git(repo, "branch", "-f", "main")
+    capsys.readouterr()
+    assert main(["check-scope", "--base", "main"]) == 0
+    assert "source change (1 files)" in capsys.readouterr().out
+    (repo / "README.md").write_text("edited, not committed")
+    assert main(["check-scope", "--base", "main"]) == 1
+    assert "README.md" in capsys.readouterr().out
+
+
+def test_check_scope_with_head_is_commit_range_only(repo: Path) -> None:
+    commit(repo, "sources/a/source.yaml")
+    write(repo, "src/ingest/x.py")  # untracked: not part of the commit range
+    assert main(["check-scope", "--base", "main", "--head", "feature"]) == 0
+    assert main(["check-scope", "--base", "main"]) == 1

@@ -38,6 +38,7 @@ MANIFEST = Manifest.model_validate(
                 "timezone": "UTC",
                 "lookback": "PT1H",
                 "freshness": "PT1H",
+                "period_indexed": False,
                 "series": [
                     {
                         "area": "CZ",

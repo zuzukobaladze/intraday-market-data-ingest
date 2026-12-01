@@ -3,9 +3,11 @@ message tells the contributor the next command to run. test_sources.py runs them
 every source; test_devtools.py runs them against scaffolded sources."""
 
 import json
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
+
+import httpx
 
 from ingest.devtools.fixtures import (
     MAX_FIXTURE_BYTES,
@@ -21,12 +23,24 @@ from ingest.devtools.fixtures import (
 )
 from ingest.manifest import load_manifest
 from ingest.registry import LoadedSource, discover
-from ingest.sdk import Observation, RawPayload, periods_in_day
+from ingest.runner import scheduled_window
+from ingest.sdk import (
+    Observation,
+    ParseError,
+    RawPayload,
+    SourceClient,
+    periods_in_day,
+)
 from ingest.validate import ValidationFailed, validate
 
 PLACEHOLDER = "CHANGE-ME"
 PLACEHOLDER_DATASET = "change_me"
 ROOT = Path(__file__).resolve().parents[2] / "sources"
+NOW = datetime(2026, 6, 10, 9, 30, tzinfo=UTC)  # the fixed "now" of the fetch check
+HTML_ERROR = (
+    b"<!DOCTYPE html>\n<html><head><title>503 Service Unavailable</title></head>\n"
+    b"<body><h1>Service Unavailable</h1><p>Please try again later.</p></body></html>\n"
+)
 
 
 def discover_all(root: Path = ROOT) -> tuple[dict[str, LoadedSource], str | None]:
@@ -259,4 +273,109 @@ def every_fixture_has_raw_and_meta(src: LoadedSource, ds: str) -> None:
         f"partner file (every fixture is a .raw plus a .meta.json). Delete it and "
         f"record again: ingest record {src.manifest.id} {ds} --date YYYY-MM-DD "
         f"--name {broken[0].name.split('.')[0]}"
+    )
+
+
+def parse_rejects_non_payloads(src: LoadedSource, ds: str) -> None:
+    """An empty body and an HTML error page (both HTTP 200) must raise ParseError."""
+    sid = src.manifest.id
+    found = _payloads(src, ds)
+    base = (
+        found[0][1]
+        if found
+        else RawPayload(
+            content=b"",
+            media_type="text/plain",
+            url=src.manifest.http.base_url,
+            status=200,
+            fetched_at=NOW,
+        )
+    )
+    for what, content in (("an empty body", b""), ("an HTML error page", HTML_ERROR)):
+        raw = base.model_copy(update={"content": content, "media_type": "text/html"})
+        try:
+            got = _parse(src, ds, raw)
+        except ParseError:
+            continue
+        except Exception as e:
+            raise AssertionError(
+                f"sources/{sid}/{ds}: parse raised {type(e).__name__} on {what} "
+                "(HTTP 200). Check first that the response is the document you expect "
+                "(its root element or header line) and raise ParseError otherwise."
+            ) from e
+        raise AssertionError(
+            f"sources/{sid}/{ds}: parse returned {len(got)} observations for {what} "
+            "(HTTP 200) instead of raising ParseError, so an outage would look like a "
+            "day without data. Check first that the response is the document you "
+            "expect (its root element or header line) and raise ParseError otherwise."
+        )
+
+
+def _interval(cron: str) -> timedelta | None:
+    """Time between scheduled runs, when the minute field makes it obvious."""
+    minute, hour = cron.split()[:2]
+    if hour != "*":
+        return None
+    if minute.startswith("*/") and minute[2:].isdigit():
+        return timedelta(minutes=int(minute[2:]))
+    return timedelta(hours=1) if minute.isdigit() else None
+
+
+def fetch_covers_the_scheduled_window(src: LoadedSource, ds: str) -> None:
+    """Run fetch over one scheduled window; every request gets a recorded fixture."""
+    found = _payloads(src, ds)
+    if not found:
+        return  # dataset_has_fixture reports this
+    sid, spec, http = src.manifest.id, src.manifest.datasets[ds], src.manifest.http
+    name, replay = found[0]
+    calls: list[httpx.Request] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        headers = {"Content-Type": replay.media_type}
+        return httpx.Response(replay.status, content=replay.content, headers=headers)
+
+    window = scheduled_window(spec, NOW)
+    where = (
+        f"sources/{sid}/{ds}: over the scheduled window {window.start:%Y-%m-%d %H:%M} "
+        f"to {window.end:%Y-%m-%d %H:%M} UTC (lookback {spec.lookback}, lookahead "
+        f"{spec.lookahead}), with every request answered by fixture '{name}'"
+    )
+    environ = {http.auth.secret_env: "contract-test"} if http.auth else {}
+    with SourceClient(
+        http,
+        transport=httpx.MockTransport(respond),
+        sleep=lambda seconds: None,  # never wait on the rate limiter here
+        now=lambda: NOW,
+        environ=environ,
+    ) as client:
+        try:
+            got = list(src.datasets[ds].fetch(window, client))
+        except Exception as e:
+            raise AssertionError(
+                f"{where}, fetch raised {type(e).__name__}: {e}. Fix fetch in "
+                f"sources/{sid}/scraper.py; try it for real with: ingest run {sid} {ds}"
+            ) from e
+    # Payloads built without a request (the offline example) count as requests too.
+    n = max(len(calls), len(got))
+    days = window.local_days(spec.timezone)
+    assert got, (
+        f"{where}, fetch yielded nothing. Request every local day the window touches: "
+        "loop over window.local_days(TZ)."
+    )
+    if spec.period_indexed:
+        assert n >= len(days), (
+            f"{where}, fetch made {n} request(s) for a window that touches "
+            f"{len(days)} local days ({days[0]} to {days[-1]}). A period_indexed "
+            "dataset needs at least one request per local day: loop over "
+            "window.local_days(TZ)."
+        )
+    interval = _interval(spec.schedule)
+    seconds = n * 60 / http.rate_limit_per_minute
+    assert interval is None or seconds <= interval.total_seconds(), (
+        f"{where}, fetch made {n} requests: at rate_limit_per_minute "
+        f"{http.rate_limit_per_minute} they take {seconds:.0f} s, longer than the "
+        f"{interval} between runs of schedule {spec.schedule!r}. Shorten lookback or "
+        "lookahead, run less often, or make fewer requests per run; raise "
+        "rate_limit_per_minute only if the provider's terms allow it."
     )

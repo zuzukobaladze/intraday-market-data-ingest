@@ -6,7 +6,7 @@ Rules (checked by `make check`): import only `ingest.sdk` and the standard libra
 
 from collections.abc import Iterable
 
-from ingest.sdk import Observation, RawPayload, SourceClient, Window
+from ingest.sdk import Observation, ParseError, RawPayload, SourceClient, Window
 
 
 class MyDataset:
@@ -28,8 +28,13 @@ class MyDataset:
           `period_start_utc(day, index, tz)` from ingest.sdk, which handles 92/100
           period clock-change days.
         - value must be a float, int or None (never a string or Decimal).
-        - raise ParseError if the response is an error document.
+        - raise ParseError if the response is an error document: first check that it
+          is the document you expect (root element, header line); adapt the check
+          below, which turns away an empty body and an HTML error page.
         """
+        head = raw.content.lstrip()[:15].lower()
+        if not head or head.startswith((b"<!doctype html", b"<html")):
+            raise ParseError("empty body or an HTML error page")
         raise NotImplementedError("scraper.py: write parse(), then run ingest golden")
 
 

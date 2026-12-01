@@ -20,21 +20,22 @@ Use the `add-source` skill (`.claude/skills/add-source/SKILL.md`) or run these y
 
 1. Find the provider's terms of use or licence. Stop and ask if they forbid automated access, or if you can find no terms or licence at all. A licence that permits reuse without mentioning automated access (for example CC BY 4.0) is fine.
 2. `uv run ingest new-source <id>` creates `sources/<id>/` and prints the next steps.
-3. Fill `source.yaml`; replace every `CHANGE-ME`. Terms url and licence (`terms.redistribution` from the licence; false when in doubt), rate limit, and per dataset: `schedule`, `timezone`, `lookback`, `lookahead` (if it publishes future periods), `freshness`, `period_indexed` (if periods are numbered 1..N within a local day), and one `series` entry per area and variable with unit, resolution, min and max. Rules of thumb: `lookback` at least as long as the source keeps revising a value, and long enough to cover a missed run; `lookahead` as far ahead as the source publishes (zero for measurements, a day or two for auctions and forecasts); `freshness` the normal publication interval plus a margin, because it drives the staleness alert.
+3. Fill `source.yaml`; replace every `CHANGE-ME`. Terms url and licence (`terms.redistribution` from the licence; false when in doubt), rate limit, and per dataset: `schedule`, `timezone`, `lookback`, `lookahead` (if it publishes future periods), `freshness`, `period_indexed` (required: true if periods are numbered 1..N within a local day), and one `series` entry per area and variable with unit, resolution, min and max. Units and fields are often clear only from a response: declare provisional `series`, record (step 5), then finish the manifest from what was recorded. Rules of thumb: `min`/`max` are market or physical limits (e.g. the harmonised clearing price limits), never the range `golden` prints, because one value outside them fails the whole run; `lookback` at least as long as the source keeps revising a value, and long enough to cover a missed run; `lookahead` as far ahead as the source publishes (zero for measurements, a day or two for auctions and forecasts); `freshness` the normal publication interval plus a margin, because it drives the staleness alert.
    Naming: `area` is the bidding-zone or control-area code as the market uses it (`CZ`, `DE-LU`, `AT`); `variable` is a snake_case name of the quantity, specific enough to stand alone (`dayahead_price`, `system_imbalance`, `ida1_volume`), never including the area or unit; `unit` exactly as the source reports it (`EUR/MWh`, `CZK/MWh`, `MW`, `MWh`); one series per reported quantity.
-4. Write `fetch` in `scraper.py` using only the `client` it is given. Keep each response under 64 KB (one day, one area).
-5. `uv run ingest record <id> <dataset> --date YYYY-MM-DD --name normal`. If `period_indexed`, also record a clock-change day (last Sunday of March or October) with `--name clock-change`.
-6. Write `parse`: pure, bytes in, observations out. Use `period_start_utc` for period numbers. A "not published yet" response makes `parse` return nothing (the run is recorded as empty, which is normal). An error document makes it raise `ParseError` (the run fails).
+4. Write `fetch` in `scraper.py` using only the `client` it is given. Keep each response under 64 KB (one day, one area). The contract runs `fetch` over one scheduled window: at least one request per local day if `period_indexed`, and all requests within `rate_limit_per_minute` before the next run.
+5. `uv run ingest record <id> <dataset> --date YYYY-MM-DD --name normal`. If `period_indexed`, also record a clock-change day (last Sunday of March or October) with `--name clock-change`. A `fetch` that makes several requests per day writes `normal`, `normal-2`, `normal-3`.
+6. Write `parse`: pure, bytes in, observations out. Use `period_start_utc` for period numbers. A "not published yet" response makes `parse` return nothing (the run is recorded as empty, which is normal). An error document makes it raise `ParseError` (the run fails); so must an empty body or an HTML error page (contract check).
 7. `uv run ingest golden <id> <dataset>` writes `expected/` and prints, per fixture, the observation count, first and last delivery time, and per series `N of M periods`, min and max. Compare two or three values and the period counts with the provider's own website: M is the full count for that day at the dataset's resolution (15-minute: 96, or 92/100 on clock-change days; hourly: 24, or 23/25). No test can do this step.
 8. `make check`. Read each failure message; it names the next step.
-9. `uv run ingest check-scope --base origin/main` must say `source change`; then open a pull request with `.github/pull_request_template.md` filled in.
+9. `uv run ingest run <id> <dataset>` twice (needs `make db` and `uv run ingest migrate`); the second run must log `rows_inserted=0`. Paste both log lines into the pull request.
+10. `uv run ingest check-scope --base origin/main` must say `source change` (`--base` takes any ref or commit; without `--head` it also counts uncommitted and untracked files); then open a pull request with `.github/pull_request_template.md` filled in.
 
 ## Rules
 
 Each rule has a reason and the check that enforces it.
 
 - Import only `ingest.sdk`, `defusedxml` (for XML, never `xml.etree`) and the standard-library allowlist in `src/ingest/devtools/source_lint.py`. Reason: a source must not reach the network, disk or platform directly. Check: `ingest lint-sources`, import-linter.
-- No network or clock in a source; use the client and the window. Reason: runs must be replayable. Check: ruff banned-api (`make check`), pytest `--disable-socket`.
+- No network or clock in a source; use the client and the window. Reason: runs must be replayable. Check: ruff banned-api (`make check`; `ingest lint-sources` rejects `noqa`, `type: ignore` and other suppression comments in a source), pytest `--disable-socket`.
 - Datetimes are timezone-aware UTC. Reason: local times are ambiguous on clock-change days. Check: observation model validation, ruff `DTZ`.
 - `parse` is pure and deterministic. Reason: stored payloads are re-parsed later. Check: contract tests (twice-parse and golden comparison).
 - A fixture belongs to its recorded day, is at most 64 KB, and exists for every dataset. Reason: tests must be small and meaningful. Check: contract tests.
@@ -47,6 +48,7 @@ Each rule has a reason and the check that enforces it.
 - Never edit shared code, tests, other sources' fixtures, CI or this file to get green.
 - Never weaken, skip or delete a check.
 - If the contract or a check seems wrong, stop and say so, with what you tried and the exact message.
+- Stop and ask too when the provider states no unit, or no clock-change day can be recorded from it.
 
 ## Shared-code changes
 
@@ -61,5 +63,5 @@ The gate is `.github/workflows/scope.yml`, run from the base branch so a pull re
 - `make check` - format, lint, types, import rules, source lint, tests. Same as CI.
 - `make fmt` - fix formatting. `make db` then `make test-integration` - database tests.
 - `uv run ingest list` - sources and schedules. `uv run ingest lint-sources` - static source lint.
-- `uv run ingest check-scope --base origin/main` - what the scope workflow will say.
+- `uv run ingest check-scope --base origin/main` - what the scope workflow will say (any ref or commit as base).
 - Commands quoted in tool messages omit the `uv run` prefix; add it.

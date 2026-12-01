@@ -34,6 +34,7 @@ def _manifest(unit: str = "MW") -> Manifest:
                     "timezone": "UTC",
                     "lookback": "PT1H",
                     "freshness": "PT1H",
+                    "period_indexed": False,
                     "series": [
                         {
                             "area": "CZ",

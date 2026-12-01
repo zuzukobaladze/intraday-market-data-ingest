@@ -40,7 +40,12 @@ class Prices:
     def parse(self, raw: RawPayload) -> Iterable[Observation]:
         # Pure: bytes in, observations out, so any stored payload can be re-parsed
         # later and tested without a network.
-        for line in raw.content.decode().splitlines()[1:]:  # skip the header
+        lines = raw.content.decode().splitlines()
+        # First check it is the document you expect: an empty body or an HTML error
+        # page must fail the run, never pass as a day without data.
+        if not lines or lines[0] != "date,period,value":
+            raise ParseError(f"not the expected CSV, first line: {lines[:1]!r}")
+        for line in lines[1:]:
             try:
                 day, period, value = line.split(",")
                 # Never add minutes to local midnight yourself: this helper owns the

@@ -14,6 +14,7 @@ from pydantic import (
     ConfigDict,
     Field,
     ValidationError,
+    field_validator,
     model_validator,
 )
 
@@ -96,6 +97,16 @@ class SeriesSpec(_Model):
     min: Bound
     max: Bound
 
+    @field_validator("area", "variable", "unit", mode="before")
+    @classmethod
+    def _not_a_yaml_boolean(cls, value: object) -> object:
+        if isinstance(value, bool):
+            raise ValueError(
+                "YAML reads NO, ON, YES and OFF as true/false: quote it, "
+                'e.g. area: "NO"'
+            )
+        return value
+
     @model_validator(mode="after")
     def _min_below_max(self) -> Self:
         if self.min >= self.max:
@@ -110,7 +121,8 @@ class DatasetSpec(_Model):
     # Data may describe future periods; the scheduled window reaches this far ahead.
     lookahead: NonNegativeDuration = timedelta(0)
     freshness: Duration
-    period_indexed: bool = False
+    # Required: leaving it out silently skipped the clock-change fixture check.
+    period_indexed: bool
     series: Annotated[list[SeriesSpec], Field(min_length=1)]
 
     @model_validator(mode="after")
