@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
@@ -225,3 +226,86 @@ def test_fetch_error_text_never_contains_the_secret() -> None:
         client.get("/x")
     assert TOKEN not in str(info.value)
     assert "REDACTED" in str(info.value)
+
+
+def _ok(request: httpx.Request) -> httpx.Response:
+    return httpx.Response(200)
+
+
+@pytest.mark.parametrize("kind", ["query", "header", "secret_params"])
+def test_secret_never_reaches_logs(kind: str, caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.DEBUG, logger="httpx")
+    caplog.set_level(logging.DEBUG, logger="httpcore")
+    env = {"API_TOKEN": TOKEN}
+    if kind == "secret_params":
+        client = make(_ok, Clock(), secret_params=["key"])
+    else:
+        auth = HttpAuth(
+            kind="query" if kind == "query" else "header",
+            name="k",
+            secret_env="API_TOKEN",
+        )
+        client = make(_ok, Clock(), auth=auth, environ=env)
+    client.get("/x", params={"key": TOKEN})
+    assert TOKEN not in caplog.text
+
+
+@pytest.mark.parametrize("path", ["https://evil.test/x", "//evil.test/x", "http:x"])
+def test_absolute_path_is_rejected_before_any_request(path: str) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise AssertionError("request must not be sent")
+
+    with pytest.raises(FetchError, match="path"):
+        make(handler, Clock()).get(path)
+
+
+def test_redaction_is_case_insensitive() -> None:
+    auth = HttpAuth(kind="query", name="Token", secret_env="API_TOKEN")
+    client = make(
+        _ok, Clock(), auth=auth, secret_params=["key"], environ={"API_TOKEN": TOKEN}
+    )
+    payload = client.get("/x", params={"KEY": "S2", "token": "S3"})
+    assert "S2" not in payload.url
+    assert "S3" not in payload.url
+    assert TOKEN not in payload.url
+
+
+def test_redirect_raises_without_retry() -> None:
+    clock = Clock()
+    handler = sequence(httpx.Response(302, headers={"Location": "https://evil.test/"}))
+    with pytest.raises(FetchError, match="302"):
+        make(handler, clock).get("/x")
+    assert clock.sleeps == []
+
+
+def test_other_http_errors_become_fetch_error_without_retry() -> None:
+    clock = Clock()
+    with pytest.raises(FetchError, match="DecodingError"):
+        make(sequence(httpx.DecodingError("bad gzip")), clock).get("/x")
+    assert clock.sleeps == []
+
+
+def test_absurd_retry_after_is_ignored() -> None:
+    clock = Clock()
+    handler = sequence(
+        httpx.Response(429, headers={"Retry-After": "9" * 5000}), httpx.Response(200)
+    )
+    make(handler, clock).get("/x")
+    assert clock.sleeps == [1]
+
+
+def test_caller_headers_cannot_override_user_agent_or_auth() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200)
+
+    auth = HttpAuth(kind="header", name="X-Api-Key", secret_env="API_TOKEN")
+    client = make(handler, Clock(), auth=auth, environ={"API_TOKEN": TOKEN})
+    client.get(
+        "/x", headers={"user-agent": "evil", "x-api-key": "evil", "Accept": "text/csv"}
+    )
+    assert seen[0].headers["User-Agent"].startswith("intraday-ingest/")
+    assert seen[0].headers["X-Api-Key"] == TOKEN
+    assert seen[0].headers["Accept"] == "text/csv"

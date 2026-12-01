@@ -1,5 +1,6 @@
 """HTTP client for sources."""
 
+import logging
 import os
 import time
 from collections.abc import Callable, Mapping
@@ -7,6 +8,7 @@ from datetime import UTC, datetime
 from importlib.metadata import version
 from types import TracebackType
 from typing import Literal, Self
+from urllib.parse import urlsplit
 
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
@@ -16,6 +18,18 @@ from ingest.sdk.model import RawPayload
 _ATTEMPTS = 4
 _MAX_WAIT = 60.0
 _REDACTED = "REDACTED"
+
+
+# httpx logs every request URL at INFO, query-string secrets included. Drop sub-WARNING
+# records from these two loggers (process-wide; child loggers such as httpcore.http11
+# are not covered, but they log no URLs or header values).
+class _DropBelowWarning(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        return record.levelno >= logging.WARNING
+
+
+for _name in ("httpx", "httpcore"):
+    logging.getLogger(_name).addFilter(_DropBelowWarning())
 
 
 class HttpAuth(BaseModel):
@@ -114,20 +128,29 @@ class SourceClient:
         content: bytes | None,
         meta: Mapping[str, str] | None,
     ) -> RawPayload:
+        parts = urlsplit(path)
+        if parts.scheme or parts.netloc or path.startswith("//"):
+            raise FetchError("path must be relative to the source's base_url")
         query = dict(params or {})
-        send_headers = dict(headers or {})
-        secret_names = set(self._spec.secret_params)
         auth = self._spec.auth
+        # Callers may not override the identifying User-Agent or the auth header.
+        reserved = {"user-agent"} | ({auth.name.lower()} if auth else set())
+        send_headers = {
+            k: v for k, v in (headers or {}).items() if k.lower() not in reserved
+        }
+        secret_names = {n.lower() for n in self._spec.secret_params}
         if auth is not None:
             if auth.secret_env not in self._environ:
                 raise FetchError(f"environment variable {auth.secret_env} is not set")
             secret = self._environ[auth.secret_env]
             if auth.kind == "query":
                 query[auth.name] = secret
-                secret_names.add(auth.name)
+                secret_names.add(auth.name.lower())
             else:
                 send_headers[auth.name] = secret
-        shown = {k: _REDACTED if k in secret_names else v for k, v in query.items()}
+        shown = {
+            k: _REDACTED if k.lower() in secret_names else v for k, v in query.items()
+        }
         url = str(self._client.build_request(method, path, params=shown).url)
 
         wait = 0.0
@@ -143,9 +166,13 @@ class SourceClient:
                 )
             except httpx.TransportError as error:
                 outcome = type(error).__name__
+            except httpx.HTTPError as error:
+                raise FetchError(
+                    f"{method} {url} failed: {type(error).__name__}"
+                ) from None
             else:
                 status = response.status_code
-                if status < 400:
+                if status < 300:
                     return RawPayload(
                         content=response.content,
                         media_type=response.headers.get("Content-Type", "")
@@ -160,7 +187,11 @@ class SourceClient:
                 if status != 429 and status < 500:
                     raise FetchError(f"{method} {url} failed: {outcome}")
                 header = response.headers.get("Retry-After", "")
-                retry_after = int(header) if header.isdecimal() else 0
+                retry_after = (
+                    int(header)
+                    if header.isascii() and header.isdecimal() and len(header) <= 6
+                    else 0
+                )
             wait = min(max(2.0**attempt, retry_after), _MAX_WAIT)
         raise FetchError(f"{method} {url} failed after {_ATTEMPTS} attempts: {outcome}")
 
