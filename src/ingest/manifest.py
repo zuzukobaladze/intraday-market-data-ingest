@@ -47,9 +47,16 @@ def _positive(value: timedelta) -> timedelta:
     return value
 
 
+def _non_negative(value: timedelta) -> timedelta:
+    if value < timedelta(0):
+        raise ValueError("duration must be non-negative")
+    return value
+
+
 Cron = Annotated[str, AfterValidator(_cron)]
 Timezone = Annotated[str, AfterValidator(_timezone)]
 Duration = Annotated[timedelta, AfterValidator(_positive)]
+NonNegativeDuration = Annotated[timedelta, AfterValidator(_non_negative)]
 Identifier = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]*$")]
 Text = Annotated[str, Field(min_length=1)]
 Bound = Annotated[float, Field(allow_inf_nan=False)]
@@ -100,6 +107,8 @@ class DatasetSpec(_Model):
     schedule: Cron
     timezone: Timezone
     lookback: Duration
+    # Data may describe future periods; the scheduled window reaches this far ahead.
+    lookahead: NonNegativeDuration = timedelta(0)
     freshness: Duration
     period_indexed: bool = False
     series: Annotated[list[SeriesSpec], Field(min_length=1)]

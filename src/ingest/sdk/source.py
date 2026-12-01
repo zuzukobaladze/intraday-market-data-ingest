@@ -9,6 +9,11 @@ if TYPE_CHECKING:
     from ingest.sdk.http import SourceClient
 
 
+class ParseError(Exception):
+    """Raise from `parse` when a payload is an error document (e.g. a SOAP fault
+    delivered with HTTP 200), so the run fails instead of looking empty."""
+
+
 class Dataset(Protocol):
     """A source's `scraper.py` exposes `DATASETS: dict[str, Dataset]`."""
 

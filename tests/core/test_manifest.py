@@ -138,3 +138,20 @@ def test_non_finite_bounds(tmp_path: Path, old: str, bad_value: str) -> None:
 def test_unhashable_yaml_key(tmp_path: Path) -> None:
     with pytest.raises(ManifestError, match=r"source\.yaml"):
         load_manifest(write(tmp_path, "? [a, b]\n: 1\n"))
+
+
+def test_lookahead_defaults_to_zero_and_parses(tmp_path: Path) -> None:
+    from datetime import timedelta
+
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    m0 = load_manifest(write(tmp_path / "a", VALID))
+    assert m0.datasets["prices"].lookahead == timedelta(0)
+    text = VALID.replace("lookback: P2D", "lookback: P2D\n    lookahead: P1D")
+    m = load_manifest(write(tmp_path / "b", text))
+    assert m.datasets["prices"].lookahead == timedelta(days=1)
+
+
+def test_negative_lookahead_rejected(tmp_path: Path) -> None:
+    text = VALID.replace("lookback: P2D", "lookback: P2D\n    lookahead: -PT1H")
+    bad(tmp_path, text, "non-negative")
