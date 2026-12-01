@@ -6,6 +6,7 @@ from typing import Any, Literal
 import psycopg
 import pytest
 
+from ingest import db
 from ingest.manifest import Manifest
 from ingest.rawstore import FsRawStore
 from ingest.registry import LoadedSource
@@ -176,11 +177,11 @@ def test_no_observations_is_empty(
 def test_second_payload_failing_parse_fails_run_and_keeps_raw(
     conn: psycopg.Connection, raw: FsRawStore, client: SourceClient, tmp_path: Path
 ) -> None:
-    fake = Fake([payload(b"1.5", 1), payload(b"junk", 1.5)])
+    fake = Fake([payload(b"1.5", 1), payload(b"junk", 1.5), payload(b"2", 2)])
     result = run(fake, conn, raw, client)
     assert result.outcome == "failed"
     assert values(conn) == []
-    assert raw_count(tmp_path) == 2
+    assert raw_count(tmp_path) == 3
     assert last_run(conn)[1] == "failed"
 
 
@@ -295,3 +296,65 @@ def test_reparse_failure_is_recorded(
     assert result.outcome == "failed"
     assert last_run(conn)[:2] == ("reparse", "failed")
     assert values(conn) == [(1.5, False)]
+
+
+def test_mid_fetch_failure_keeps_payloads_already_yielded(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient, tmp_path: Path
+) -> None:
+    class Dying(Fake):
+        def fetch(self, window: Window, client: SourceClient) -> Iterator[RawPayload]:
+            yield payload(b"1", 1)
+            yield payload(b"2", 2)
+            raise FetchError("connection lost")
+
+    result = run(Dying([]), conn, raw, client)
+    assert (result.outcome, result.error) == ("failed", "FetchError: connection lost")
+    assert raw_count(tmp_path) == 2
+    assert values(conn) == []
+    assert last_run(conn)[1] == "failed"
+
+
+def test_database_error_in_load_is_rolled_back_then_recorded(
+    conn: psycopg.Connection,
+    raw: FsRawStore,
+    client: SourceClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def broken(c: psycopg.Connection, rows: Any, **kw: Any) -> int:
+        # A real Postgres error that aborts the transaction (foreign key violation).
+        c.execute(
+            "insert into observation (series_id, delivery_start, known_at, raw_ref,"
+            " run_id) values (-1, now(), now(), 'x', %s)",
+            (kw["run_id"],),
+        )
+        return 0
+
+    monkeypatch.setattr(db, "load_observations", broken)
+    result = run(Fake([payload()]), conn, raw, client)
+    assert result.outcome == "failed"
+    assert result.error is not None
+    assert "ForeignKeyViolation" in result.error
+    assert last_run(conn)[1] == "failed"
+    assert values(conn) == []
+    assert conn.execute("select count(*) from series").fetchone() == (0,)
+    assert conn.execute("select 1").fetchone() == (1,)
+
+
+def test_nul_bytes_in_an_error_do_not_make_it_unrecordable(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    def boom(r: RawPayload) -> list[Observation]:
+        raise ValueError("bad\x00byte")
+
+    result = run(Fake([payload()], boom), conn, raw, client)
+    assert result.outcome == "failed"
+    assert last_run(conn)[4] == "ValueError: badbyte"
+
+
+def test_validation_reasons_name_the_payload(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    result = run(Fake([payload(b"1", 1), payload(b"99", 2)]), conn, raw, client)
+    assert result.error is not None
+    assert "-1.raw" in result.error
+    assert "-0.raw" not in result.error

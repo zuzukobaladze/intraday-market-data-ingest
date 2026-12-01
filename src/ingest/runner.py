@@ -93,6 +93,9 @@ def _run(
     conn: psycopg.Connection,
 ) -> RunResult:
     # Committed alone, so a crashed run still leaves a record and a run id for raw keys.
+    # An interrupted run (KeyboardInterrupt/SystemExit, or a database too broken to
+    # record the failure) keeps its ingest_run row with no outcome; such rows are how
+    # a crashed run is detected.
     run_id = db.start_run(conn, source.manifest.id, dataset_id, kind, window)
     conn.commit()
     try:
@@ -117,7 +120,8 @@ def _run(
         return RunResult(outcome, parsed, inserted, None)
     except Exception as e:
         conn.rollback()
-        error = f"{type(e).__name__}: {e}"[:_MAX_ERROR]
+        # Postgres rejects NUL in text, which would make the failure unrecordable.
+        error = f"{type(e).__name__}: {e}".replace("\x00", "")[:_MAX_ERROR]
         db.finish_run(conn, run_id, "failed", 0, 0, error)
         conn.commit()
         return RunResult("failed", 0, 0, error)
@@ -132,7 +136,11 @@ def _parse_all(
     seen: set[tuple[str, str, datetime, datetime]] = set()
     clashes: list[str] = []
     for payload, ref, backfilled in items:
-        for o in validate(source.datasets[dataset_id].parse(payload), spec):
+        try:
+            valid = validate(source.datasets[dataset_id].parse(payload), spec)
+        except ValidationFailed as e:
+            raise ValidationFailed([f"{ref}: {r}" for r in e.reasons]) from e
+        for o in valid:
             key = (o.area, o.variable, o.delivery_start, payload.fetched_at)
             if key in seen:
                 clashes.append(

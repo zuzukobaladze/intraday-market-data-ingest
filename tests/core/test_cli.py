@@ -252,3 +252,53 @@ def test_backfill_and_reparse_use_the_requested_days(
         datetime(2026, 1, 2, tzinfo=UTC),
         "reparse",
     )
+
+
+def _utc(month: int, day: int, hour: int) -> datetime:
+    return datetime(2026, month, day, hour, tzinfo=UTC)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    ("day", "start", "end"),
+    [
+        # Prague: clocks go back (25 h day) and forward (23 h day).
+        ("2026-10-25", _utc(10, 24, 22), _utc(10, 25, 23)),
+        ("2026-03-29", _utc(3, 28, 23), _utc(3, 29, 22)),
+    ],
+)
+def test_backfill_window_on_clock_change_days(
+    tmp_path: Path,
+    scratch_url: str,
+    conn: psycopg.Connection,
+    monkeypatch: pytest.MonkeyPatch,
+    day: str,
+    start: datetime,
+    end: datetime,
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", scratch_url)
+    good = make_root(tmp_path / "good", GOOD)
+    assert cli(good, "backfill", "demo", "prices", "--from", day, "--to", day) == 0
+    row = conn.execute("select window_start, window_end from ingest_run").fetchone()
+    assert row == (start, end)
+
+
+def test_unreachable_database_is_a_one_line_error_without_the_password(
+    root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:s3cret@127.0.0.1:1/mydb")
+    assert cli(root, "run", "demo", "prices") == 2
+    err = capsys.readouterr().err.strip()
+    assert len(err.splitlines()) == 1
+    assert "s3cret" not in err
+    assert "mydb" in err
+
+
+def test_broken_source_folder_is_a_one_line_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (tmp_path / "sources" / "bad").mkdir(parents=True)
+    assert cli(tmp_path / "sources", "list") == 2
+    err = capsys.readouterr().err.strip()
+    assert len(err.splitlines()) == 1
+    assert "source.yaml" in err

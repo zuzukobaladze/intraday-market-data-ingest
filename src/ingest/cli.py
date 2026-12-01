@@ -12,13 +12,17 @@ from pathlib import Path
 from typing import Literal
 from zoneinfo import ZoneInfo
 
+import psycopg
+import psycopg.conninfo
+
 from ingest import db
 from ingest.devtools import golden as golden_cmd
 from ingest.devtools import record as record_cmd
 from ingest.devtools import scaffold
 from ingest.devtools.fixtures import AuthoringError
+from ingest.manifest import ManifestError
 from ingest.rawstore import FsRawStore
-from ingest.registry import LoadedSource, discover
+from ingest.registry import LoadedSource, RegistryError, discover
 from ingest.runner import RunResult, reparse_dataset, run_dataset, scheduled_window
 from ingest.sdk import SourceClient, Window
 
@@ -71,12 +75,23 @@ def main(
         return int(e.code or 0)
     try:
         return _dispatch(args, now or (lambda: datetime.now(UTC)))
-    except UsageError as e:
+    except (UsageError, RegistryError, ManifestError) as e:
         print(f"ingest: error: {e}", file=sys.stderr)
+        return 2
+    except psycopg.OperationalError:
+        # Never print the URL (it holds the password) or the driver's message.
+        d = psycopg.conninfo.conninfo_to_dict(os.environ.get("DATABASE_URL", ""))
+        print(
+            f"ingest: error: cannot reach the database (host={d.get('host')} "
+            f"dbname={d.get('dbname')})",
+            file=sys.stderr,
+        )
         return 2
 
 
 def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
+    # `ingest list` and the scheduler filter on `enabled`; `ingest run` below
+    # deliberately works on a disabled source, as an explicit operator command.
     if args.command == "list":
         for src in discover(args.sources).values():
             if src.manifest.enabled or args.all:
