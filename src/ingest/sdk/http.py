@@ -1,8 +1,21 @@
 """HTTP client for sources."""
 
-from typing import Literal
+import os
+import time
+from collections.abc import Callable, Mapping
+from datetime import UTC, datetime
+from importlib.metadata import version
+from types import TracebackType
+from typing import Literal, Self
 
+import httpx
 from pydantic import BaseModel, ConfigDict, Field
+
+from ingest.sdk.model import RawPayload
+
+_ATTEMPTS = 4
+_MAX_WAIT = 60.0
+_REDACTED = "REDACTED"
 
 
 class HttpAuth(BaseModel):
@@ -26,5 +39,133 @@ class HttpSpec(BaseModel):
     secret_params: list[str] = []
 
 
+class FetchError(Exception):
+    """A request failed for good; the message never contains a secret."""
+
+
+def _utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
 class SourceClient:
-    """The HTTP client handed to `Dataset.fetch`; implemented in a later task."""
+    """The HTTP client handed to `Dataset.fetch`: polite, retrying, secret-safe."""
+
+    def __init__(
+        self,
+        http: HttpSpec,
+        *,
+        transport: httpx.BaseTransport | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+        now: Callable[[], datetime] = _utc_now,
+        environ: Mapping[str, str] = os.environ,
+    ) -> None:
+        self._spec = http
+        self._sleep = sleep
+        self._now = now
+        self._environ = environ
+        self._last_start: datetime | None = None
+        self._client = httpx.Client(
+            base_url=http.base_url,
+            transport=transport,
+            timeout=30.0,
+            headers={"User-Agent": f"intraday-ingest/{version('ingest')}"},
+        )
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
+        self.close()
+
+    def close(self) -> None:
+        self._client.close()
+
+    def get(
+        self,
+        path: str,
+        *,
+        params: Mapping[str, str] | None = None,
+        headers: Mapping[str, str] | None = None,
+        meta: Mapping[str, str] | None = None,
+    ) -> RawPayload:
+        return self._request("GET", path, params, headers, None, meta)
+
+    def post(
+        self,
+        path: str,
+        *,
+        content: bytes,
+        headers: Mapping[str, str] | None = None,
+        meta: Mapping[str, str] | None = None,
+    ) -> RawPayload:
+        return self._request("POST", path, None, headers, content, meta)
+
+    def _request(
+        self,
+        method: str,
+        path: str,
+        params: Mapping[str, str] | None,
+        headers: Mapping[str, str] | None,
+        content: bytes | None,
+        meta: Mapping[str, str] | None,
+    ) -> RawPayload:
+        query = dict(params or {})
+        send_headers = dict(headers or {})
+        secret_names = set(self._spec.secret_params)
+        auth = self._spec.auth
+        if auth is not None:
+            if auth.secret_env not in self._environ:
+                raise FetchError(f"environment variable {auth.secret_env} is not set")
+            secret = self._environ[auth.secret_env]
+            if auth.kind == "query":
+                query[auth.name] = secret
+                secret_names.add(auth.name)
+            else:
+                send_headers[auth.name] = secret
+        shown = {k: _REDACTED if k in secret_names else v for k, v in query.items()}
+        url = str(self._client.build_request(method, path, params=shown).url)
+
+        wait = 0.0
+        for attempt in range(_ATTEMPTS):
+            wait = max(wait, self._spacing_gap())
+            if wait > 0:
+                self._sleep(wait)
+            self._last_start = self._now()
+            retry_after = 0
+            try:
+                response = self._client.request(
+                    method, path, params=query, headers=send_headers, content=content
+                )
+            except httpx.TransportError as error:
+                outcome = type(error).__name__
+            else:
+                status = response.status_code
+                if status < 400:
+                    return RawPayload(
+                        content=response.content,
+                        media_type=response.headers.get("Content-Type", "")
+                        .split(";")[0]
+                        .strip(),
+                        url=url,
+                        status=status,
+                        fetched_at=self._last_start,
+                        meta=dict(meta or {}),
+                    )
+                outcome = str(status)
+                if status != 429 and status < 500:
+                    raise FetchError(f"{method} {url} failed: {outcome}")
+                header = response.headers.get("Retry-After", "")
+                retry_after = int(header) if header.isdecimal() else 0
+            wait = min(max(2.0**attempt, retry_after), _MAX_WAIT)
+        raise FetchError(f"{method} {url} failed after {_ATTEMPTS} attempts: {outcome}")
+
+    def _spacing_gap(self) -> float:
+        if self._last_start is None:
+            return 0.0
+        interval = 60 / self._spec.rate_limit_per_minute
+        return interval - (self._now() - self._last_start).total_seconds()
