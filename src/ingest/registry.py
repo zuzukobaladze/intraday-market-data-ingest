@@ -1,0 +1,65 @@
+"""Finds source folders and imports their scrapers."""
+
+import hashlib
+import importlib
+import importlib.util
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+import sources
+from ingest.manifest import Manifest, load_manifest
+from ingest.sdk import Dataset
+
+
+class RegistryError(Exception):
+    """A source folder is incomplete or its scraper disagrees with its manifest."""
+
+
+@dataclass(frozen=True)
+class LoadedSource:
+    manifest: Manifest
+    datasets: dict[str, Dataset]
+    path: Path
+
+
+def _import_scraper(root: Path, source_id: str) -> ModuleType:
+    # The repository's own sources are imported normally as `sources.<id>.scraper`.
+    # Any other root is loaded from file under `_sources_<hash of root>.<id>.scraper`,
+    # so same-named sources in different roots never share a module.
+    if root.resolve() == Path(sources.__file__ or "").parent.resolve():
+        return importlib.import_module(f"sources.{source_id}.scraper")
+    tag = hashlib.sha1(str(root.resolve()).encode()).hexdigest()[:8]
+    name = f"_sources_{tag}.{source_id}.scraper"
+    spec = importlib.util.spec_from_file_location(name, root / source_id / "scraper.py")
+    if spec is None or spec.loader is None:
+        raise RegistryError(f"{root / source_id}: cannot load scraper.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def discover(root: Path = Path("sources")) -> dict[str, LoadedSource]:
+    """Load every source folder under `root`, whether or not it is enabled."""
+    found: dict[str, LoadedSource] = {}
+    for folder in sorted(p for p in root.iterdir() if p.is_dir()):
+        if folder.name.startswith(("_", ".")):
+            continue
+        manifest_path = folder / "source.yaml"
+        if not manifest_path.is_file():
+            raise RegistryError(f"{folder}: missing source.yaml")
+        manifest = load_manifest(manifest_path)
+        module = _import_scraper(root, folder.name)
+        declared: Any = getattr(module, "DATASETS", None)
+        if not isinstance(declared, dict):
+            raise RegistryError(f"{folder}: scraper.py must define a DATASETS dict")
+        if set(declared) != set(manifest.datasets):
+            raise RegistryError(
+                f"{folder}: DATASETS keys {sorted(declared)} differ from "
+                f"manifest datasets {sorted(manifest.datasets)}"
+            )
+        found[manifest.id] = LoadedSource(manifest, declared, folder)
+    return found
