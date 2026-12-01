@@ -1,5 +1,6 @@
 """Postgres schema migration and append-only, bitemporal loading of observations."""
 
+import hashlib
 from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
@@ -34,6 +35,8 @@ def migrate(conn: psycopg.Connection, directory: Path | None = None) -> list[str
     files = sorted((directory or _default_migrations()).glob("*.sql"))
     conn.commit()
     with conn.transaction():
+        # The lock also serialises the bootstrap: `if not exists` races on the catalog.
+        conn.execute("select pg_advisory_xact_lock(%s)", (_MIGRATION_LOCK,))
         conn.execute(
             "create table if not exists schema_migration "
             "(name text primary key, "
@@ -51,6 +54,23 @@ def migrate(conn: psycopg.Connection, directory: Path | None = None) -> list[str
             conn.execute("insert into schema_migration (name) values (%s)", (f.name,))
             applied.append(f.name)
     return applied
+
+
+def dataset_lock_key(source: str, dataset: str) -> int:
+    """Signed 64-bit key: the first 8 bytes of sha256("source\\0dataset")."""
+    digest = hashlib.sha256(f"{source}\0{dataset}".encode()).digest()
+    return int.from_bytes(digest[:8], "big", signed=True)
+
+
+def lock_dataset(conn: psycopg.Connection, source: str, dataset: str) -> None:
+    """Take a transaction-scoped advisory lock so one dataset has one writer at a time.
+
+    Scheduled, backfill and reparse jobs for the same dataset all call this at the
+    start of their load transaction; the lock is released at commit or rollback.
+    """
+    conn.execute(
+        "select pg_advisory_xact_lock(%s)", (dataset_lock_key(source, dataset),)
+    )
 
 
 def sync_series(
@@ -161,7 +181,22 @@ def load_observations(
     backfilled: bool,
     reparse: bool = False,
 ) -> int:
-    """Append changed observations (upsert when `reparse`); return rows written."""
+    """Append changed observations (upsert when `reparse`); return rows written.
+
+    Insert-if-changed is only correct with one writer per dataset at a time: callers
+    must hold `lock_dataset`. Needs a connection that is not in autocommit mode.
+    Raises ValueError, before writing, on naive datetimes or on two rows with the
+    same primary key but different values (identical duplicates are collapsed).
+    """
+    seen: dict[tuple[int, datetime, datetime], float | None] = {}
+    for sid, delivered, known, value, published, _ in rows:
+        for t in (delivered, known, published):
+            if t is not None and t.utcoffset() is None:
+                raise ValueError(f"naive datetime in observation row: {t!r}")
+        key = (sid, delivered, known)
+        if key in seen and seen[key] != value:
+            raise ValueError(f"duplicate primary key with different values: {key!r}")
+        seen[key] = value
     conn.execute(
         "create temp table stg (series_id bigint, delivery_start timestamptz, "
         "known_at timestamptz, value double precision, "

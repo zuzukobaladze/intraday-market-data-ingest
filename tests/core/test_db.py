@@ -1,6 +1,8 @@
 import os
+import threading
 import uuid
 from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -22,21 +24,23 @@ def _at(hours: float) -> datetime:
     return T0 + timedelta(hours=hours)
 
 
-@pytest.fixture(scope="session")
-def scratch_url() -> Iterator[str]:
+def _base_url() -> str:
     base = os.environ.get("DATABASE_URL")
     if not base:
         pytest.fail(
             "DATABASE_URL is not set; run `make test-integration` after `make db`"
         )
+    return base
+
+
+@contextmanager
+def _scratch_db() -> Iterator[str]:
+    base = _base_url()
     name = f"ingest_test_{uuid.uuid4().hex[:12]}"
     with psycopg.connect(base, autocommit=True) as admin:
         admin.execute(sql.SQL("create database {}").format(sql.Identifier(name)))
-    url = psycopg.conninfo.make_conninfo(base, dbname=name)
     try:
-        with db.connect(url) as conn:
-            db.migrate(conn)
-        yield url
+        yield psycopg.conninfo.make_conninfo(base, dbname=name)
     finally:
         with psycopg.connect(base, autocommit=True) as admin:
             admin.execute(
@@ -44,6 +48,14 @@ def scratch_url() -> Iterator[str]:
                     sql.Identifier(name)
                 )
             )
+
+
+@pytest.fixture(scope="session")
+def scratch_url() -> Iterator[str]:
+    with _scratch_db() as url:
+        with db.connect(url) as conn:
+            db.migrate(conn)
+        yield url
 
 
 @pytest.fixture
@@ -244,3 +256,175 @@ def test_finish_run_records_outcome(conn: psycopg.Connection, run_id: int) -> No
         "select outcome, rows_parsed, rows_inserted, error from ingest_run"
     ).fetchone()
     assert row == ("ok", 3, 2, None)
+
+
+D1 = D0 + timedelta(hours=1)
+
+
+def _rows(conn: psycopg.Connection, query: str) -> list[tuple[object, ...]]:
+    return conn.execute(query).fetchall()
+
+
+def test_concurrent_first_migrate_on_empty_database() -> None:
+    for _ in range(3):
+        with _scratch_db() as url:
+            errors = _migrate_in_two_threads(url)
+            assert errors == []
+
+
+def _migrate_in_two_threads(url: str) -> list[BaseException]:
+    barrier = threading.Barrier(2)
+    errors: list[BaseException] = []
+
+    def work() -> None:
+        try:
+            with db.connect(url) as c:
+                barrier.wait()
+                db.migrate(c)
+        except BaseException as e:
+            errors.append(e)
+
+    threads = [threading.Thread(target=work) for _ in range(2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    return errors
+
+
+def test_as_of_gap_fill_never_overrides_real_knowledge(
+    conn: psycopg.Connection, sid: int, run_id: int
+) -> None:
+    _load(conn, run_id, [_row(sid, 1, 1.0)])
+    _load(conn, run_id, [_row(sid, 10, 2.0)], backfilled=True)
+    assert _as_of(conn, _at(2), True) == [1.0]
+    assert _as_of(conn, _at(2)) == [1.0]
+    assert _as_of(conn, _at(10), True) == [2.0]
+
+
+def test_as_of_backfilled_only_key_needs_opt_in_before_known_at(
+    conn: psycopg.Connection, sid: int, run_id: int
+) -> None:
+    _load(conn, run_id, [_row(sid, 10, 5.0)], backfilled=True)
+    assert _as_of(conn, _at(2)) == []
+    assert _as_of(conn, _at(2), True) == [5.0]
+    assert _as_of(conn, _at(10)) == [5.0]
+    assert _as_of(conn, _at(10), True) == [5.0]
+
+
+def test_as_of_tie_rule_greatest_known_at_among_visible(
+    conn: psycopg.Connection, sid: int, run_id: int
+) -> None:
+    _load(conn, run_id, [_row(sid, 3, 1.0, pub=_at(2))])
+    _load(conn, run_id, [_row(sid, 5, 2.0, pub=_at(1))])
+    assert _as_of(conn, _at(2.5)) == [2.0]
+
+
+def test_as_of_filtered_query_uses_primary_key_index(
+    conn: psycopg.Connection, sid: int, run_id: int
+) -> None:
+    _load(conn, run_id, [_row(sid, 1, 1.0)])
+    conn.execute("set enable_seqscan = off")
+    plan = "\n".join(
+        r[0]
+        for r in conn.execute(
+            "explain select * from observation_as_of(%s) where series_id = %s "
+            "and delivery_start = %s",
+            (_at(2), sid, D0),
+        ).fetchall()
+    )
+    assert "observation_pkey" in plan or "Index" in plan, plan
+
+
+def _two_by_two(conn: psycopg.Connection, run_id: int) -> tuple[int, int]:
+    a = db.sync_series(conn, _manifest())[("ds", "CZ", "price")]
+    b = conn.execute(
+        "insert into series (source, dataset, area, variable, unit, resolution) "
+        "values ('src','ds','DE','price','MW','15 minutes') returning id"
+    ).fetchone()
+    assert b is not None
+    return a, int(b[0])
+
+
+def test_series_and_delivery_times_are_independent(
+    conn: psycopg.Connection, run_id: int
+) -> None:
+    a, b = _two_by_two(conn, run_id)
+    rows: list[db.Row] = []
+    for s, d, v in [(a, D0, 1.0), (a, D1, 2.0), (b, D0, 3.0), (b, D1, 4.0)]:
+        rows.append((s, d, _at(1), v, None, "r"))
+    assert _load(conn, run_id, rows) == 4
+    # same values later: nothing; one changed (b, D1): exactly one
+    later: list[db.Row] = [
+        (s, d, _at(2), v if (s, d) != (b, D1) else 9.0, None, "r")
+        for s, d, _, v, _, _ in rows
+    ]
+    assert _load(conn, run_id, later) == 1
+    assert _rows(
+        conn,
+        "select series_id, delivery_start, value from observation_latest order by 1, 2",
+    ) == [(a, D0, 1.0), (a, D1, 2.0), (b, D0, 3.0), (b, D1, 9.0)]
+    assert _rows(
+        conn,
+        "select series_id, delivery_start, value "
+        "from observation_as_of('2026-01-01 01:30+00') order by 1, 2",
+    ) == [(a, D0, 1.0), (a, D1, 2.0), (b, D0, 3.0), (b, D1, 4.0)]
+
+
+def test_stored_rows_mixed_with_many_new_rows_in_one_batch(
+    conn: psycopg.Connection, sid: int, run_id: int
+) -> None:
+    _load(conn, run_id, [_row(sid, 3, 2.0)])
+    batch = [
+        _row(sid, 4, 2.0),
+        _row(sid, 5, 1.0),
+        _row(sid, 6, 1.0),
+        _row(sid, 7, 2.0),
+        _row(sid, 2, 9.0),
+        _row(sid, 3, 7.0),
+    ]
+    assert _load(conn, run_id, batch) == 2
+    assert _rows(conn, "select known_at, value from observation order by known_at") == [
+        (_at(3), 2.0),
+        (_at(5), 1.0),
+        (_at(7), 2.0),
+    ]
+
+
+def test_lock_dataset_serialises_one_dataset_only(scratch_url: str) -> None:
+    with db.connect(scratch_url) as c1, db.connect(scratch_url) as c2:
+        db.lock_dataset(c1, "src", "ds")
+
+        def try_lock(conn: psycopg.Connection, src: str, ds: str) -> bool:
+            key = db.dataset_lock_key(src, ds)
+            row = conn.execute(
+                "select pg_try_advisory_xact_lock(%s)", (key,)
+            ).fetchone()
+            assert row is not None
+            conn.rollback()
+            return bool(row[0])
+
+        assert not try_lock(c2, "src", "ds")
+        assert try_lock(c2, "src", "other")
+        c1.commit()
+        assert try_lock(c2, "src", "ds")
+
+
+def test_conflicting_duplicate_primary_key_raises_before_writing(
+    conn: psycopg.Connection, sid: int, run_id: int
+) -> None:
+    with pytest.raises(ValueError, match="duplicate"):
+        _load(conn, run_id, [_row(sid, 1, 1.0), _row(sid, 1, 2.0)])
+    assert _rows(conn, "select * from observation") == []
+    assert _load(conn, run_id, [_row(sid, 1, 1.0), _row(sid, 1, 1.0)]) == 1
+
+
+@pytest.mark.parametrize("field", [1, 2, 4])
+def test_naive_datetime_raises(
+    conn: psycopg.Connection, sid: int, run_id: int, field: int
+) -> None:
+    row = list(_row(sid, 1, 1.0, pub=_at(0)))
+    row[field] = datetime(2026, 1, 1)  # noqa: DTZ001
+    with pytest.raises(ValueError, match="naive"):
+        _load(conn, run_id, [tuple(row)])  # type: ignore[list-item]
+    assert _rows(conn, "select * from observation") == []

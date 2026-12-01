@@ -21,8 +21,10 @@ db:
 	@if docker inspect ingest-dev-db >/dev/null 2>&1; then \
 		port=$$(docker inspect -f '{{(index .HostConfig.PortBindings "5432/tcp" 0).HostPort}}' ingest-dev-db 2>/dev/null); \
 		if [ "$$port" != 54329 ]; then \
-			echo "ingest-dev-db maps port $$port, recreating it on 54329"; \
-			docker container rm --force ingest-dev-db >/dev/null || exit 1; \
+			echo "Container ingest-dev-db maps host port $$port, not 54329." >&2; \
+			echo "Removing it destroys its data, so make db will not do it. To recreate it, run:" >&2; \
+			echo "  docker container rm --force ingest-dev-db && make db" >&2; \
+			exit 1; \
 		fi; \
 	fi
 	@if docker inspect ingest-dev-db >/dev/null 2>&1; then docker start ingest-dev-db >/dev/null || exit 1; \
