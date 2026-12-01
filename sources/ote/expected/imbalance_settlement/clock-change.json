@@ -3,6 +3,706 @@
   "area": "CZ",
   "delivery_start": "2026-10-24T22:00:00Z",
   "source_published_at": null,
+  "value": 89.31094,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-24T22:15:00Z",
+  "source_published_at": null,
+  "value": 80.78972,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-24T22:30:00Z",
+  "source_published_at": null,
+  "value": 74.87423,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-24T22:45:00Z",
+  "source_published_at": null,
+  "value": 74.87028,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-24T23:00:00Z",
+  "source_published_at": null,
+  "value": 83.43567,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-24T23:15:00Z",
+  "source_published_at": null,
+  "value": 75.26777,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-24T23:30:00Z",
+  "source_published_at": null,
+  "value": 97.77565,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-24T23:45:00Z",
+  "source_published_at": null,
+  "value": 90.14968,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T00:00:00Z",
+  "source_published_at": null,
+  "value": 116.46587,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T00:15:00Z",
+  "source_published_at": null,
+  "value": 112.53453,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T00:30:00Z",
+  "source_published_at": null,
+  "value": 118.81592,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T00:45:00Z",
+  "source_published_at": null,
+  "value": 123.41858,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T01:00:00Z",
+  "source_published_at": null,
+  "value": 104.78426,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T01:15:00Z",
+  "source_published_at": null,
+  "value": 106.85788,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T01:30:00Z",
+  "source_published_at": null,
+  "value": 103.17589,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T01:45:00Z",
+  "source_published_at": null,
+  "value": 91.55924,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T02:00:00Z",
+  "source_published_at": null,
+  "value": 95.08055,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T02:15:00Z",
+  "source_published_at": null,
+  "value": 77.82165,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T02:30:00Z",
+  "source_published_at": null,
+  "value": 98.47593,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T02:45:00Z",
+  "source_published_at": null,
+  "value": 95.03776,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T03:00:00Z",
+  "source_published_at": null,
+  "value": 103.95135,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T03:15:00Z",
+  "source_published_at": null,
+  "value": 94.37856,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T03:30:00Z",
+  "source_published_at": null,
+  "value": 96.96113,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T03:45:00Z",
+  "source_published_at": null,
+  "value": 96.24857,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T04:00:00Z",
+  "source_published_at": null,
+  "value": 83.55432,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T04:15:00Z",
+  "source_published_at": null,
+  "value": 78.73722,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T04:30:00Z",
+  "source_published_at": null,
+  "value": 90.70742,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T04:45:00Z",
+  "source_published_at": null,
+  "value": 96.38736,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T05:00:00Z",
+  "source_published_at": null,
+  "value": 127.19301,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T05:15:00Z",
+  "source_published_at": null,
+  "value": 118.12915,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T05:30:00Z",
+  "source_published_at": null,
+  "value": 105.98155,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T05:45:00Z",
+  "source_published_at": null,
+  "value": 95.63305,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T06:00:00Z",
+  "source_published_at": null,
+  "value": 102.34626,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T06:15:00Z",
+  "source_published_at": null,
+  "value": 122.29213,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T06:30:00Z",
+  "source_published_at": null,
+  "value": 92.04928,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T06:45:00Z",
+  "source_published_at": null,
+  "value": 107.45107,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T07:00:00Z",
+  "source_published_at": null,
+  "value": 118.17134,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T07:15:00Z",
+  "source_published_at": null,
+  "value": 115.33223,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T07:30:00Z",
+  "source_published_at": null,
+  "value": 116.19796,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T07:45:00Z",
+  "source_published_at": null,
+  "value": 112.38627,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T08:00:00Z",
+  "source_published_at": null,
+  "value": 121.00824,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T08:15:00Z",
+  "source_published_at": null,
+  "value": 118.58363,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T08:30:00Z",
+  "source_published_at": null,
+  "value": 106.53335,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T08:45:00Z",
+  "source_published_at": null,
+  "value": 122.25304,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T09:00:00Z",
+  "source_published_at": null,
+  "value": 105.92127,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T09:15:00Z",
+  "source_published_at": null,
+  "value": 114.40902,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T09:30:00Z",
+  "source_published_at": null,
+  "value": 133.3089,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T09:45:00Z",
+  "source_published_at": null,
+  "value": 130.65196,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T10:00:00Z",
+  "source_published_at": null,
+  "value": 123.2525,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T10:15:00Z",
+  "source_published_at": null,
+  "value": 129.69819,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T10:30:00Z",
+  "source_published_at": null,
+  "value": 135.09821,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T10:45:00Z",
+  "source_published_at": null,
+  "value": 120.38442,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T11:00:00Z",
+  "source_published_at": null,
+  "value": 148.57533,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T11:15:00Z",
+  "source_published_at": null,
+  "value": 150.43686,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T11:30:00Z",
+  "source_published_at": null,
+  "value": 136.49543,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T11:45:00Z",
+  "source_published_at": null,
+  "value": 145.98809,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T12:00:00Z",
+  "source_published_at": null,
+  "value": 131.60358,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T12:15:00Z",
+  "source_published_at": null,
+  "value": 120.06629,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T12:30:00Z",
+  "source_published_at": null,
+  "value": 115.32449,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T12:45:00Z",
+  "source_published_at": null,
+  "value": 133.63471,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T13:00:00Z",
+  "source_published_at": null,
+  "value": 169.74867,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T13:15:00Z",
+  "source_published_at": null,
+  "value": 160.75078,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T13:30:00Z",
+  "source_published_at": null,
+  "value": 162.4668,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T13:45:00Z",
+  "source_published_at": null,
+  "value": 130.33316,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T14:00:00Z",
+  "source_published_at": null,
+  "value": 154.95071,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T14:15:00Z",
+  "source_published_at": null,
+  "value": 151.69987,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T14:30:00Z",
+  "source_published_at": null,
+  "value": 151.76582,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T14:45:00Z",
+  "source_published_at": null,
+  "value": 135.29101,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T15:00:00Z",
+  "source_published_at": null,
+  "value": 136.5992,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T15:15:00Z",
+  "source_published_at": null,
+  "value": 154.48319,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T15:30:00Z",
+  "source_published_at": null,
+  "value": 145.26301,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T15:45:00Z",
+  "source_published_at": null,
+  "value": 143.3508,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T16:00:00Z",
+  "source_published_at": null,
+  "value": 125.33989,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T16:15:00Z",
+  "source_published_at": null,
+  "value": 126.31334,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T16:30:00Z",
+  "source_published_at": null,
+  "value": 123.16171,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T16:45:00Z",
+  "source_published_at": null,
+  "value": 132.06935,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:00:00Z",
+  "source_published_at": null,
+  "value": 129.73494,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:15:00Z",
+  "source_published_at": null,
+  "value": 114.71124,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:30:00Z",
+  "source_published_at": null,
+  "value": 99.65568,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:45:00Z",
+  "source_published_at": null,
+  "value": 101.90337,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:00:00Z",
+  "source_published_at": null,
+  "value": 92.49526,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:15:00Z",
+  "source_published_at": null,
+  "value": 95.30422,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:30:00Z",
+  "source_published_at": null,
+  "value": 80.30025,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:45:00Z",
+  "source_published_at": null,
+  "value": 96.06887,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:00:00Z",
+  "source_published_at": null,
+  "value": 112.66742,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:15:00Z",
+  "source_published_at": null,
+  "value": 120.06284,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:30:00Z",
+  "source_published_at": null,
+  "value": 110.03106,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:45:00Z",
+  "source_published_at": null,
+  "value": 101.67747,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:00:00Z",
+  "source_published_at": null,
+  "value": 136.29168,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:15:00Z",
+  "source_published_at": null,
+  "value": 153.35172,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:30:00Z",
+  "source_published_at": null,
+  "value": 118.10671,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:45:00Z",
+  "source_published_at": null,
+  "value": 88.96209,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:00:00Z",
+  "source_published_at": null,
+  "value": 71.32866,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:15:00Z",
+  "source_published_at": null,
+  "value": 90.40325,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:30:00Z",
+  "source_published_at": null,
+  "value": 81.84304,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:45:00Z",
+  "source_published_at": null,
+  "value": 80.05469,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:00:00Z",
+  "source_published_at": null,
+  "value": 88.23073,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:15:00Z",
+  "source_published_at": null,
+  "value": 97.51777,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:30:00Z",
+  "source_published_at": null,
+  "value": 102.12757,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:45:00Z",
+  "source_published_at": null,
+  "value": 105.71573,
+  "variable": "absolute_imbalance_sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-24T22:00:00Z",
+  "source_published_at": null,
   "value": -38738.85,
   "variable": "imbalance_cost"
  },
@@ -7698,706 +8398,6 @@
   "source_published_at": null,
   "value": 0.0,
   "variable": "settl_imbalance_price"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-24T22:00:00Z",
-  "source_published_at": null,
-  "value": 89.31094,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-24T22:15:00Z",
-  "source_published_at": null,
-  "value": 80.78972,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-24T22:30:00Z",
-  "source_published_at": null,
-  "value": 74.87423,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-24T22:45:00Z",
-  "source_published_at": null,
-  "value": 74.87028,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-24T23:00:00Z",
-  "source_published_at": null,
-  "value": 83.43567,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-24T23:15:00Z",
-  "source_published_at": null,
-  "value": 75.26777,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-24T23:30:00Z",
-  "source_published_at": null,
-  "value": 97.77565,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-24T23:45:00Z",
-  "source_published_at": null,
-  "value": 90.14968,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T00:00:00Z",
-  "source_published_at": null,
-  "value": 116.46587,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T00:15:00Z",
-  "source_published_at": null,
-  "value": 112.53453,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T00:30:00Z",
-  "source_published_at": null,
-  "value": 118.81592,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T00:45:00Z",
-  "source_published_at": null,
-  "value": 123.41858,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T01:00:00Z",
-  "source_published_at": null,
-  "value": 104.78426,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T01:15:00Z",
-  "source_published_at": null,
-  "value": 106.85788,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T01:30:00Z",
-  "source_published_at": null,
-  "value": 103.17589,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T01:45:00Z",
-  "source_published_at": null,
-  "value": 91.55924,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T02:00:00Z",
-  "source_published_at": null,
-  "value": 95.08055,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T02:15:00Z",
-  "source_published_at": null,
-  "value": 77.82165,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T02:30:00Z",
-  "source_published_at": null,
-  "value": 98.47593,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T02:45:00Z",
-  "source_published_at": null,
-  "value": 95.03776,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T03:00:00Z",
-  "source_published_at": null,
-  "value": 103.95135,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T03:15:00Z",
-  "source_published_at": null,
-  "value": 94.37856,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T03:30:00Z",
-  "source_published_at": null,
-  "value": 96.96113,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T03:45:00Z",
-  "source_published_at": null,
-  "value": 96.24857,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T04:00:00Z",
-  "source_published_at": null,
-  "value": 83.55432,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T04:15:00Z",
-  "source_published_at": null,
-  "value": 78.73722,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T04:30:00Z",
-  "source_published_at": null,
-  "value": 90.70742,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T04:45:00Z",
-  "source_published_at": null,
-  "value": 96.38736,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T05:00:00Z",
-  "source_published_at": null,
-  "value": 127.19301,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T05:15:00Z",
-  "source_published_at": null,
-  "value": 118.12915,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T05:30:00Z",
-  "source_published_at": null,
-  "value": 105.98155,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T05:45:00Z",
-  "source_published_at": null,
-  "value": 95.63305,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T06:00:00Z",
-  "source_published_at": null,
-  "value": 102.34626,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T06:15:00Z",
-  "source_published_at": null,
-  "value": 122.29213,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T06:30:00Z",
-  "source_published_at": null,
-  "value": 92.04928,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T06:45:00Z",
-  "source_published_at": null,
-  "value": 107.45107,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T07:00:00Z",
-  "source_published_at": null,
-  "value": 118.17134,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T07:15:00Z",
-  "source_published_at": null,
-  "value": 115.33223,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T07:30:00Z",
-  "source_published_at": null,
-  "value": 116.19796,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T07:45:00Z",
-  "source_published_at": null,
-  "value": 112.38627,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T08:00:00Z",
-  "source_published_at": null,
-  "value": 121.00824,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T08:15:00Z",
-  "source_published_at": null,
-  "value": 118.58363,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T08:30:00Z",
-  "source_published_at": null,
-  "value": 106.53335,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T08:45:00Z",
-  "source_published_at": null,
-  "value": 122.25304,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T09:00:00Z",
-  "source_published_at": null,
-  "value": 105.92127,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T09:15:00Z",
-  "source_published_at": null,
-  "value": 114.40902,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T09:30:00Z",
-  "source_published_at": null,
-  "value": 133.3089,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T09:45:00Z",
-  "source_published_at": null,
-  "value": 130.65196,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T10:00:00Z",
-  "source_published_at": null,
-  "value": 123.2525,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T10:15:00Z",
-  "source_published_at": null,
-  "value": 129.69819,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T10:30:00Z",
-  "source_published_at": null,
-  "value": 135.09821,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T10:45:00Z",
-  "source_published_at": null,
-  "value": 120.38442,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T11:00:00Z",
-  "source_published_at": null,
-  "value": 148.57533,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T11:15:00Z",
-  "source_published_at": null,
-  "value": 150.43686,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T11:30:00Z",
-  "source_published_at": null,
-  "value": 136.49543,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T11:45:00Z",
-  "source_published_at": null,
-  "value": 145.98809,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T12:00:00Z",
-  "source_published_at": null,
-  "value": 131.60358,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T12:15:00Z",
-  "source_published_at": null,
-  "value": 120.06629,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T12:30:00Z",
-  "source_published_at": null,
-  "value": 115.32449,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T12:45:00Z",
-  "source_published_at": null,
-  "value": 133.63471,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T13:00:00Z",
-  "source_published_at": null,
-  "value": 169.74867,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T13:15:00Z",
-  "source_published_at": null,
-  "value": 160.75078,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T13:30:00Z",
-  "source_published_at": null,
-  "value": 162.4668,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T13:45:00Z",
-  "source_published_at": null,
-  "value": 130.33316,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T14:00:00Z",
-  "source_published_at": null,
-  "value": 154.95071,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T14:15:00Z",
-  "source_published_at": null,
-  "value": 151.69987,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T14:30:00Z",
-  "source_published_at": null,
-  "value": 151.76582,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T14:45:00Z",
-  "source_published_at": null,
-  "value": 135.29101,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T15:00:00Z",
-  "source_published_at": null,
-  "value": 136.5992,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T15:15:00Z",
-  "source_published_at": null,
-  "value": 154.48319,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T15:30:00Z",
-  "source_published_at": null,
-  "value": 145.26301,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T15:45:00Z",
-  "source_published_at": null,
-  "value": 143.3508,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T16:00:00Z",
-  "source_published_at": null,
-  "value": 125.33989,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T16:15:00Z",
-  "source_published_at": null,
-  "value": 126.31334,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T16:30:00Z",
-  "source_published_at": null,
-  "value": 123.16171,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T16:45:00Z",
-  "source_published_at": null,
-  "value": 132.06935,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T17:00:00Z",
-  "source_published_at": null,
-  "value": 129.73494,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T17:15:00Z",
-  "source_published_at": null,
-  "value": 114.71124,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T17:30:00Z",
-  "source_published_at": null,
-  "value": 99.65568,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T17:45:00Z",
-  "source_published_at": null,
-  "value": 101.90337,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T18:00:00Z",
-  "source_published_at": null,
-  "value": 92.49526,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T18:15:00Z",
-  "source_published_at": null,
-  "value": 95.30422,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T18:30:00Z",
-  "source_published_at": null,
-  "value": 80.30025,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T18:45:00Z",
-  "source_published_at": null,
-  "value": 96.06887,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T19:00:00Z",
-  "source_published_at": null,
-  "value": 112.66742,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T19:15:00Z",
-  "source_published_at": null,
-  "value": 120.06284,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T19:30:00Z",
-  "source_published_at": null,
-  "value": 110.03106,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T19:45:00Z",
-  "source_published_at": null,
-  "value": 101.67747,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T20:00:00Z",
-  "source_published_at": null,
-  "value": 136.29168,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T20:15:00Z",
-  "source_published_at": null,
-  "value": 153.35172,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T20:30:00Z",
-  "source_published_at": null,
-  "value": 118.10671,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T20:45:00Z",
-  "source_published_at": null,
-  "value": 88.96209,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T21:00:00Z",
-  "source_published_at": null,
-  "value": 71.32866,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T21:15:00Z",
-  "source_published_at": null,
-  "value": 90.40325,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T21:30:00Z",
-  "source_published_at": null,
-  "value": 81.84304,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T21:45:00Z",
-  "source_published_at": null,
-  "value": 80.05469,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T22:00:00Z",
-  "source_published_at": null,
-  "value": 88.23073,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T22:15:00Z",
-  "source_published_at": null,
-  "value": 97.51777,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T22:30:00Z",
-  "source_published_at": null,
-  "value": 102.12757,
-  "variable": "sum"
- },
- {
-  "area": "CZ",
-  "delivery_start": "2026-10-25T22:45:00Z",
-  "source_published_at": null,
-  "value": 105.71573,
-  "variable": "sum"
  },
  {
   "area": "CZ",

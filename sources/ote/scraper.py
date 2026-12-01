@@ -35,6 +35,7 @@ class _Dataset:
 
     operation = ""
     numeric: frozenset[str] = frozenset()
+    prefix = ""  # makes a generic field name (Price, Volume) stand alone
 
     def params(self, day: date) -> Iterable[tuple[Mapping[str, str], str]]:
         """Yield (extra request elements in WSDL order, meta label) per request."""
@@ -104,7 +105,7 @@ class _Dataset:
                 raise ParseError(f"malformed item {fields!r}: {e!r}") from e
 
     def variable(self, fields: Mapping[str, str], name: str) -> str:
-        return _snake(name)
+        return self.prefix + _snake(name)
 
 
 class IdaPrices(_Dataset):
@@ -122,6 +123,7 @@ class IdaPrices(_Dataset):
 class IntradayContinuous(_Dataset):
     operation = "GetImPricePeriodE"
     numeric = frozenset({"Price", "Volume"})
+    prefix = "intraday_continuous_"
 
     def params(self, day: date) -> Iterable[tuple[Mapping[str, str], str]]:
         yield {}, "all"
@@ -130,6 +132,7 @@ class IntradayContinuous(_Dataset):
 class DayaheadPrices(_Dataset):
     operation = "GetDamPricePeriodE"
     numeric = frozenset({"Price", "HourlyPrice", "VolumeTotal"})
+    prefix = "dayahead_"
 
     def params(self, day: date) -> Iterable[tuple[Mapping[str, str], str]]:
         yield {"PeriodResolution": "PT15M"}, "PT15M"
@@ -157,6 +160,10 @@ class ImbalanceSettlement(_Dataset):
 
     def params(self, day: date) -> Iterable[tuple[Mapping[str, str], str]]:
         yield {"Version": "0"}, "v0"
+
+    def variable(self, fields: Mapping[str, str], name: str) -> str:
+        # "Sum" alone says nothing: it is positive plus absolute negative imbalance.
+        return "absolute_imbalance_sum" if name == "Sum" else _snake(name)
 
 
 DATASETS = {
