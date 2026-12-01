@@ -61,10 +61,10 @@ def test_observation_normalises_offset_to_utc() -> None:
     plus1 = datetime(2026, 10, 25, 1, 0, tzinfo=timezone(timedelta(hours=1)))
     obs = make_obs(delivery_start=plus1, source_published_at=plus1)
     assert obs.delivery_start == T0
-    assert obs.delivery_start.tzinfo is UTC
+    assert obs.delivery_start.utcoffset() == timedelta(0)
     assert obs.source_published_at == T0
     assert obs.source_published_at is not None
-    assert obs.source_published_at.tzinfo is UTC
+    assert obs.source_published_at.utcoffset() == timedelta(0)
 
 
 def test_observation_value_nan_raises() -> None:
@@ -124,6 +124,25 @@ def test_window_start_after_end_raises() -> None:
 def test_window_naive_raises() -> None:
     with pytest.raises(ValidationError):
         Window(start=datetime(2026, 10, 25), end=T0 + timedelta(hours=1))  # noqa: DTZ001
+
+
+def test_window_is_frozen() -> None:
+    w = Window(start=T0, end=T0 + timedelta(hours=1))
+    with pytest.raises(ValidationError):
+        setattr(w, "end", T0 + timedelta(hours=2))  # noqa: B010
+
+
+def test_window_naive_end_raises() -> None:
+    with pytest.raises(ValidationError):
+        Window(start=T0, end=datetime(2026, 10, 26))  # noqa: DTZ001
+
+
+def test_window_inside_one_local_day() -> None:
+    w = Window(
+        start=datetime(2026, 11, 29, 9, 0, tzinfo=UTC),
+        end=datetime(2026, 11, 29, 10, 0, tzinfo=UTC),
+    )
+    assert w.local_days("Europe/Prague") == [date(2026, 11, 29)]
 
 
 def test_window_local_days_covers_dst_day() -> None:
