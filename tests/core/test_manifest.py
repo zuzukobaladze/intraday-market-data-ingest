@@ -96,3 +96,34 @@ def test_non_positive_duration(tmp_path: Path) -> None:
 
 def test_invalid_yaml(tmp_path: Path) -> None:
     bad(tmp_path, "id: [", "source.yaml")
+
+
+def test_dataset_id_must_be_identifier(tmp_path: Path) -> None:
+    bad(tmp_path, VALID.replace("  prices:", '  "../x":'), "datasets")
+
+
+@pytest.mark.parametrize(
+    "old",
+    ["owner: team@example.com", "licence: CC-BY-4.0", "area: CZ,", "unit: EUR,"],
+)
+def test_empty_strings_rejected(tmp_path: Path, old: str) -> None:
+    new = old.split(":")[0] + ': ""' + ("," if old.endswith(",") else "")
+    bad(tmp_path, VALID.replace(old, new, 1), "at least 1 character")
+
+
+def test_duplicate_yaml_key(tmp_path: Path) -> None:
+    bad(tmp_path, VALID + "owner: again\n", "duplicate key.*owner")
+
+
+def test_not_utf8(tmp_path: Path) -> None:
+    p = write(tmp_path, "")
+    p.write_bytes(b"id: \xff\xfe\n")
+    with pytest.raises(ManifestError, match=r"source\.yaml"):
+        load_manifest(p)
+
+
+@pytest.mark.parametrize("old", ["min: -500", "max: 4000"])
+@pytest.mark.parametrize("bad_value", [".nan", ".inf", "-.inf"])
+def test_non_finite_bounds(tmp_path: Path, old: str, bad_value: str) -> None:
+    key = old.split(":")[0]
+    bad(tmp_path, VALID.replace(old, f"{key}: {bad_value}"), "finite")

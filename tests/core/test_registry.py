@@ -1,7 +1,9 @@
+import sys
 from pathlib import Path
 
 import pytest
 
+import sources
 from ingest.registry import RegistryError, discover
 from tests.core.test_manifest import VALID
 
@@ -41,7 +43,23 @@ def test_two_roots_do_not_share_modules(tmp_path: Path) -> None:
     b.mkdir()
     make(a, "demo")
     make(b, "demo")
-    assert discover(a)["demo"].datasets is not discover(b)["demo"].datasets
+    (b / "demo" / "scraper.py").write_text(
+        SCRAPER.replace("Prices", "Other") % "prices"
+    )
+    da = discover(a)["demo"].datasets["prices"]
+    db = discover(b)["demo"].datasets["prices"]
+    assert type(da).__name__ == "Prices"
+    assert type(db).__name__ == "Other"
+    assert type(da).__module__ != type(db).__module__
+
+
+def test_import_error_is_wrapped_and_module_dropped(tmp_path: Path) -> None:
+    make(tmp_path, "demo")
+    (tmp_path / "demo" / "scraper.py").write_text('raise RuntimeError("boom")\n')
+    before = set(sys.modules)
+    with pytest.raises(RegistryError, match=r"demo.*failed to import.*boom"):
+        discover(tmp_path)
+    assert set(sys.modules) == before
 
 
 def test_datasets_key_mismatch(tmp_path: Path) -> None:
@@ -63,5 +81,12 @@ def test_missing_datasets_attribute(tmp_path: Path) -> None:
         discover(tmp_path)
 
 
-def test_default_root_is_repo_sources() -> None:
-    assert discover() == {}
+def test_default_root_is_repo_sources(monkeypatch: pytest.MonkeyPatch) -> None:
+    repo_sources = Path(sources.__file__ or "").parent
+    monkeypatch.chdir(repo_sources.parent)
+    expected = {
+        p.name
+        for p in repo_sources.iterdir()
+        if p.is_dir() and not p.name.startswith(("_", "."))
+    }
+    assert set(discover()) == expected

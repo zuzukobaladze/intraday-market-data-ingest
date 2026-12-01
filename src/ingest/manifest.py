@@ -1,9 +1,10 @@
 """The declarative description of a source (`source.yaml`) and its loader."""
 
 import re
+from collections.abc import Hashable
 from datetime import timedelta
 from pathlib import Path
-from typing import Annotated, Self
+from typing import Annotated, Any, Self
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import yaml
@@ -49,6 +50,23 @@ def _positive(value: timedelta) -> timedelta:
 Cron = Annotated[str, AfterValidator(_cron)]
 Timezone = Annotated[str, AfterValidator(_timezone)]
 Duration = Annotated[timedelta, AfterValidator(_positive)]
+Identifier = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]*$")]
+Text = Annotated[str, Field(min_length=1)]
+Bound = Annotated[float, Field(allow_inf_nan=False)]
+
+
+class _UniqueKeyLoader(yaml.SafeLoader):
+    def construct_mapping(
+        self, node: yaml.MappingNode, deep: bool = False
+    ) -> dict[Hashable, Any]:
+        seen: set[Any] = set()
+        for key_node, _ in node.value:
+            key = self.construct_object(key_node, deep=True)
+            if key in seen:
+                line = key_node.start_mark.line + 1
+                raise yaml.YAMLError(f"duplicate key {key!r} (line {line})")
+            seen.add(key)
+        return super().construct_mapping(node, deep)
 
 
 class _Model(BaseModel):
@@ -57,17 +75,17 @@ class _Model(BaseModel):
 
 class Terms(_Model):
     url: str
-    licence: str
+    licence: Text
     redistribution: bool
 
 
 class SeriesSpec(_Model):
-    area: str
-    variable: str
-    unit: str
+    area: Text
+    variable: Text
+    unit: Text
     resolution: Duration
-    min: float
-    max: float
+    min: Bound
+    max: Bound
 
     @model_validator(mode="after")
     def _min_below_max(self) -> Self:
@@ -94,20 +112,22 @@ class DatasetSpec(_Model):
 
 
 class Manifest(_Model):
-    id: Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]*$")]
-    owner: str
+    id: Identifier
+    owner: Text
     description: str
     enabled: bool = True
     terms: Terms
     http: HttpSpec
-    datasets: dict[str, DatasetSpec]
+    datasets: dict[Identifier, DatasetSpec]
 
 
 def load_manifest(path: Path) -> Manifest:
     """Read and validate `path`; the manifest id must equal its folder name."""
     try:
-        manifest = Manifest.model_validate(yaml.safe_load(path.read_text()))
-    except (OSError, yaml.YAMLError, ValidationError) as e:
+        text = path.read_text(encoding="utf-8")
+        # SafeLoader subclass: still safe loading, plus duplicate-key rejection.
+        manifest = Manifest.model_validate(yaml.load(text, Loader=_UniqueKeyLoader))
+    except (OSError, UnicodeDecodeError, yaml.YAMLError, ValidationError) as e:
         raise ManifestError(f"{path}: {e}") from e
     folder = path.resolve().parent.name
     if manifest.id != folder:

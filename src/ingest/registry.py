@@ -29,16 +29,24 @@ def _import_scraper(root: Path, source_id: str) -> ModuleType:
     # The repository's own sources are imported normally as `sources.<id>.scraper`.
     # Any other root is loaded from file under `_sources_<hash of root>.<id>.scraper`,
     # so same-named sources in different roots never share a module.
+    folder = root / source_id
     if root.resolve() == Path(sources.__file__ or "").parent.resolve():
-        return importlib.import_module(f"sources.{source_id}.scraper")
+        try:
+            return importlib.import_module(f"sources.{source_id}.scraper")
+        except Exception as e:
+            raise RegistryError(f"{folder}: scraper.py failed to import: {e}") from e
     tag = hashlib.sha1(str(root.resolve()).encode()).hexdigest()[:8]
     name = f"_sources_{tag}.{source_id}.scraper"
-    spec = importlib.util.spec_from_file_location(name, root / source_id / "scraper.py")
+    spec = importlib.util.spec_from_file_location(name, folder / "scraper.py")
     if spec is None or spec.loader is None:
         raise RegistryError(f"{root / source_id}: cannot load scraper.py")
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
-    spec.loader.exec_module(module)
+    try:
+        spec.loader.exec_module(module)
+    except Exception as e:
+        sys.modules.pop(name, None)
+        raise RegistryError(f"{folder}: scraper.py failed to import: {e}") from e
     return module
 
 
