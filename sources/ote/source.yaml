@@ -1,0 +1,65 @@
+id: ote
+owner: Platform team
+description: OTE, a.s. (Czech electricity market operator) results of the day-ahead, intraday auction, continuous intraday and imbalance settlement markets.
+terms:
+  url: https://www.ote-cr.cz/en/documentation/term-of-use
+  licence: OTE terms of use; reproduction of content needs OTE consent
+  redistribution: false
+http:
+  base_url: https://www.ote-cr.cz
+  rate_limit_per_minute: 30
+datasets:
+  ida_prices:
+    schedule: "*/10 * * * *"
+    timezone: Europe/Prague
+    lookback: P2D
+    lookahead: P1D
+    freshness: PT12H
+    period_indexed: true
+    series:
+      - {area: CZ, variable: ida1_price, unit: EUR/MWh, resolution: PT15M, min: -9999, max: 9999}
+      - {area: CZ, variable: ida1_volume, unit: MWh, resolution: PT15M, min: 0, max: 100000}
+      - {area: CZ, variable: ida2_price, unit: EUR/MWh, resolution: PT15M, min: -9999, max: 9999}
+      - {area: CZ, variable: ida2_volume, unit: MWh, resolution: PT15M, min: 0, max: 100000}
+      - {area: CZ, variable: ida3_price, unit: EUR/MWh, resolution: PT15M, min: -9999, max: 9999}
+      - {area: CZ, variable: ida3_volume, unit: MWh, resolution: PT15M, min: 0, max: 100000}
+  intraday_continuous:
+    schedule: "*/5 * * * *"
+    timezone: Europe/Prague
+    lookback: P1D
+    freshness: PT1H
+    period_indexed: true
+    series:
+      - {area: CZ, variable: price, unit: EUR/MWh, resolution: PT15M, min: -9999, max: 9999}
+      - {area: CZ, variable: volume, unit: MWh, resolution: PT15M, min: 0, max: 100000}
+  dayahead_prices:
+    schedule: "*/15 * * * *"
+    timezone: Europe/Prague
+    lookback: P2D
+    lookahead: P1D
+    freshness: P1D
+    period_indexed: true
+    series:
+      - {area: CZ, variable: price, unit: EUR/MWh, resolution: PT15M, min: -500, max: 4000}
+      - {area: CZ, variable: hourly_price, unit: EUR/MWh, resolution: PT15M, min: -500, max: 4000}
+      - {area: CZ, variable: volume_total, unit: MWh, resolution: PT15M, min: 0, max: 100000}
+  imbalance_settlement:
+    schedule: "0 * * * *"
+    timezone: Europe/Prague
+    lookback: P4D
+    freshness: P2D
+    period_indexed: true
+    series:
+      - {area: CZ, variable: system_imbalance, unit: MWh, resolution: PT15M, min: -5000, max: 5000}
+      - {area: CZ, variable: sum, unit: MWh, resolution: PT15M, min: 0, max: 10000}
+      - {area: CZ, variable: positive_imbalance, unit: MWh, resolution: PT15M, min: 0, max: 5000}
+      - {area: CZ, variable: negative_imbalance, unit: MWh, resolution: PT15M, min: -5000, max: 0}
+      - {area: CZ, variable: rounded_imbalance, unit: MWh, resolution: PT15M, min: -5000, max: 5000}
+      - {area: CZ, variable: re_cost, unit: CZK, resolution: PT15M, min: -1000000000, max: 1000000000}
+      - {area: CZ, variable: imbalance_cost, unit: CZK, resolution: PT15M, min: -1000000000, max: 1000000000}
+      - {area: CZ, variable: settl_imbalance_price, unit: CZK/MWh, resolution: PT15M, min: -1000000, max: 1000000}
+      - {area: CZ, variable: settl_counter_imbalance_price, unit: CZK/MWh, resolution: PT15M, min: -1000000, max: 1000000}
+      - {area: CZ, variable: price_ware, unit: CZK/MWh, resolution: PT15M, min: -1000000, max: 1000000}
+      - {area: CZ, variable: price_re, unit: CZK/MWh, resolution: PT15M, min: -1000000, max: 1000000}
+      - {area: CZ, variable: price_waim, unit: CZK/MWh, resolution: PT15M, min: -1000000, max: 1000000}
+      - {area: CZ, variable: price_curve, unit: CZK/MWh, resolution: PT15M, min: -1000000, max: 1000000}

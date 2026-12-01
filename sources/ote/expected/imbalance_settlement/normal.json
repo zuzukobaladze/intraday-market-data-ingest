@@ -1,0 +1,8738 @@
+[
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:00:00Z",
+  "source_published_at": null,
+  "value": -71431.32,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:15:00Z",
+  "source_published_at": null,
+  "value": -73663.49,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:30:00Z",
+  "source_published_at": null,
+  "value": -48198.14,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:45:00Z",
+  "source_published_at": null,
+  "value": -57624.58,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:00:00Z",
+  "source_published_at": null,
+  "value": -76916.89,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:15:00Z",
+  "source_published_at": null,
+  "value": -36782.89,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:30:00Z",
+  "source_published_at": null,
+  "value": -31383.3,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:45:00Z",
+  "source_published_at": null,
+  "value": -73820.01,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:00:00Z",
+  "source_published_at": null,
+  "value": -102186.76,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:15:00Z",
+  "source_published_at": null,
+  "value": -81360.11,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:30:00Z",
+  "source_published_at": null,
+  "value": -119120.74,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:45:00Z",
+  "source_published_at": null,
+  "value": -42049.92,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:00:00Z",
+  "source_published_at": null,
+  "value": -78900.18,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:15:00Z",
+  "source_published_at": null,
+  "value": -62789.06,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:30:00Z",
+  "source_published_at": null,
+  "value": 0.0,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:45:00Z",
+  "source_published_at": null,
+  "value": -22965.83,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:00:00Z",
+  "source_published_at": null,
+  "value": -34108.63,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:15:00Z",
+  "source_published_at": null,
+  "value": -23901.8,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:30:00Z",
+  "source_published_at": null,
+  "value": 153.88,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:45:00Z",
+  "source_published_at": null,
+  "value": -48320.06,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:00:00Z",
+  "source_published_at": null,
+  "value": -95053.7,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:15:00Z",
+  "source_published_at": null,
+  "value": -173723.75,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:30:00Z",
+  "source_published_at": null,
+  "value": -50425.8,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:45:00Z",
+  "source_published_at": null,
+  "value": -141536.47,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:00:00Z",
+  "source_published_at": null,
+  "value": 0.0,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:15:00Z",
+  "source_published_at": null,
+  "value": -14513.99,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:30:00Z",
+  "source_published_at": null,
+  "value": -187714.35,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:45:00Z",
+  "source_published_at": null,
+  "value": -188068.49,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:00:00Z",
+  "source_published_at": null,
+  "value": -133952.23,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:15:00Z",
+  "source_published_at": null,
+  "value": -189515.55,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:30:00Z",
+  "source_published_at": null,
+  "value": -209466.12,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:45:00Z",
+  "source_published_at": null,
+  "value": -231239.12,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:00:00Z",
+  "source_published_at": null,
+  "value": -229507.79,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:15:00Z",
+  "source_published_at": null,
+  "value": -394955.45,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:30:00Z",
+  "source_published_at": null,
+  "value": -418968.29,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:45:00Z",
+  "source_published_at": null,
+  "value": -398847.39,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:00:00Z",
+  "source_published_at": null,
+  "value": -148962.21,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:15:00Z",
+  "source_published_at": null,
+  "value": -88101.74,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:30:00Z",
+  "source_published_at": null,
+  "value": -214581.85,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:45:00Z",
+  "source_published_at": null,
+  "value": -131437.25,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:00:00Z",
+  "source_published_at": null,
+  "value": -230850.47,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:15:00Z",
+  "source_published_at": null,
+  "value": -222405.77,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:30:00Z",
+  "source_published_at": null,
+  "value": -241537.46,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:45:00Z",
+  "source_published_at": null,
+  "value": -238266.72,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:00:00Z",
+  "source_published_at": null,
+  "value": -279576.43,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:15:00Z",
+  "source_published_at": null,
+  "value": -198200.8,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:30:00Z",
+  "source_published_at": null,
+  "value": -83678.95,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:45:00Z",
+  "source_published_at": null,
+  "value": -88897.83,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:00:00Z",
+  "source_published_at": null,
+  "value": -172227.72,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:15:00Z",
+  "source_published_at": null,
+  "value": -87518.58,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:30:00Z",
+  "source_published_at": null,
+  "value": -117015.67,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:45:00Z",
+  "source_published_at": null,
+  "value": -183369.56,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:00:00Z",
+  "source_published_at": null,
+  "value": -52640.74,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:15:00Z",
+  "source_published_at": null,
+  "value": -35095.5,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:30:00Z",
+  "source_published_at": null,
+  "value": -64440.99,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:45:00Z",
+  "source_published_at": null,
+  "value": -101927.51,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:00:00Z",
+  "source_published_at": null,
+  "value": -344506.09,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:15:00Z",
+  "source_published_at": null,
+  "value": -392926.78,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:30:00Z",
+  "source_published_at": null,
+  "value": -393944.19,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:45:00Z",
+  "source_published_at": null,
+  "value": -429181.29,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:00:00Z",
+  "source_published_at": null,
+  "value": -236573.63,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:15:00Z",
+  "source_published_at": null,
+  "value": -295112.11,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:30:00Z",
+  "source_published_at": null,
+  "value": -260644.66,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:45:00Z",
+  "source_published_at": null,
+  "value": -531398.65,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:00:00Z",
+  "source_published_at": null,
+  "value": -688376.91,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:15:00Z",
+  "source_published_at": null,
+  "value": -888244.55,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:30:00Z",
+  "source_published_at": null,
+  "value": -744062.22,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:45:00Z",
+  "source_published_at": null,
+  "value": -619787.6,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:00:00Z",
+  "source_published_at": null,
+  "value": -699857.75,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:15:00Z",
+  "source_published_at": null,
+  "value": -554296.81,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:30:00Z",
+  "source_published_at": null,
+  "value": -599287.23,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:45:00Z",
+  "source_published_at": null,
+  "value": -574665.74,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:00:00Z",
+  "source_published_at": null,
+  "value": -438957.57,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:15:00Z",
+  "source_published_at": null,
+  "value": -429970.91,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:30:00Z",
+  "source_published_at": null,
+  "value": -373203.04,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:45:00Z",
+  "source_published_at": null,
+  "value": -298475.51,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:00:00Z",
+  "source_published_at": null,
+  "value": -221168.44,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:15:00Z",
+  "source_published_at": null,
+  "value": -308894.74,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:30:00Z",
+  "source_published_at": null,
+  "value": -283102.65,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:45:00Z",
+  "source_published_at": null,
+  "value": -335295.38,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:00:00Z",
+  "source_published_at": null,
+  "value": -260837.74,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:15:00Z",
+  "source_published_at": null,
+  "value": -279147.24,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:30:00Z",
+  "source_published_at": null,
+  "value": -146947.82,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:45:00Z",
+  "source_published_at": null,
+  "value": -238578.38,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:00:00Z",
+  "source_published_at": null,
+  "value": -312733.6,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:15:00Z",
+  "source_published_at": null,
+  "value": -266657.72,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:30:00Z",
+  "source_published_at": null,
+  "value": -65087.19,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:45:00Z",
+  "source_published_at": null,
+  "value": -43438.14,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:00:00Z",
+  "source_published_at": null,
+  "value": -163354.12,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:15:00Z",
+  "source_published_at": null,
+  "value": -141489.9,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:30:00Z",
+  "source_published_at": null,
+  "value": -152821.57,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:45:00Z",
+  "source_published_at": null,
+  "value": -114168.77,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:00:00Z",
+  "source_published_at": null,
+  "value": -170827.92,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:15:00Z",
+  "source_published_at": null,
+  "value": -194842.54,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:30:00Z",
+  "source_published_at": null,
+  "value": -185271.3,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:45:00Z",
+  "source_published_at": null,
+  "value": -128732.09,
+  "variable": "imbalance_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:00:00Z",
+  "source_published_at": null,
+  "value": -53.02269,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:15:00Z",
+  "source_published_at": null,
+  "value": -44.9003,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:30:00Z",
+  "source_published_at": null,
+  "value": -48.96208,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:45:00Z",
+  "source_published_at": null,
+  "value": -46.70644,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:00:00Z",
+  "source_published_at": null,
+  "value": -50.04671,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:15:00Z",
+  "source_published_at": null,
+  "value": -44.0286,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:30:00Z",
+  "source_published_at": null,
+  "value": -36.73298,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:45:00Z",
+  "source_published_at": null,
+  "value": -45.48231,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:00:00Z",
+  "source_published_at": null,
+  "value": -52.5817,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:15:00Z",
+  "source_published_at": null,
+  "value": -54.08435,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:30:00Z",
+  "source_published_at": null,
+  "value": -57.77124,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:45:00Z",
+  "source_published_at": null,
+  "value": -51.08038,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:00:00Z",
+  "source_published_at": null,
+  "value": -57.57491,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:15:00Z",
+  "source_published_at": null,
+  "value": -52.19098,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:30:00Z",
+  "source_published_at": null,
+  "value": -45.69377,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:45:00Z",
+  "source_published_at": null,
+  "value": -47.22734,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:00:00Z",
+  "source_published_at": null,
+  "value": -45.5668,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:15:00Z",
+  "source_published_at": null,
+  "value": -46.23351,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:30:00Z",
+  "source_published_at": null,
+  "value": -46.17705,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:45:00Z",
+  "source_published_at": null,
+  "value": -52.00156,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:00:00Z",
+  "source_published_at": null,
+  "value": -58.77872,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:15:00Z",
+  "source_published_at": null,
+  "value": -64.54468,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:30:00Z",
+  "source_published_at": null,
+  "value": -47.9477,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:45:00Z",
+  "source_published_at": null,
+  "value": -61.88999,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:00:00Z",
+  "source_published_at": null,
+  "value": -48.10569,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:15:00Z",
+  "source_published_at": null,
+  "value": -44.24197,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:30:00Z",
+  "source_published_at": null,
+  "value": -59.31531,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:45:00Z",
+  "source_published_at": null,
+  "value": -65.98123,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:00:00Z",
+  "source_published_at": null,
+  "value": -57.15903,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:15:00Z",
+  "source_published_at": null,
+  "value": -54.0998,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:30:00Z",
+  "source_published_at": null,
+  "value": -55.76583,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:45:00Z",
+  "source_published_at": null,
+  "value": -58.2427,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:00:00Z",
+  "source_published_at": null,
+  "value": -59.60541,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:15:00Z",
+  "source_published_at": null,
+  "value": -74.49445,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:30:00Z",
+  "source_published_at": null,
+  "value": -79.09147,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:45:00Z",
+  "source_published_at": null,
+  "value": -85.0083,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:00:00Z",
+  "source_published_at": null,
+  "value": -75.30018,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:15:00Z",
+  "source_published_at": null,
+  "value": -71.20062,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:30:00Z",
+  "source_published_at": null,
+  "value": -84.18489,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:45:00Z",
+  "source_published_at": null,
+  "value": -84.18205,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:00:00Z",
+  "source_published_at": null,
+  "value": -102.05882,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:15:00Z",
+  "source_published_at": null,
+  "value": -101.07751,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:30:00Z",
+  "source_published_at": null,
+  "value": -106.61364,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:45:00Z",
+  "source_published_at": null,
+  "value": -103.99608,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:00:00Z",
+  "source_published_at": null,
+  "value": -100.80078,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:15:00Z",
+  "source_published_at": null,
+  "value": -87.66734,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:30:00Z",
+  "source_published_at": null,
+  "value": -74.96628,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:45:00Z",
+  "source_published_at": null,
+  "value": -87.64065,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:00:00Z",
+  "source_published_at": null,
+  "value": -90.03828,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:15:00Z",
+  "source_published_at": null,
+  "value": -82.13541,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:30:00Z",
+  "source_published_at": null,
+  "value": -81.82897,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:45:00Z",
+  "source_published_at": null,
+  "value": -85.1098,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:00:00Z",
+  "source_published_at": null,
+  "value": -87.70263,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:15:00Z",
+  "source_published_at": null,
+  "value": -100.58458,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:30:00Z",
+  "source_published_at": null,
+  "value": -97.62051,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:45:00Z",
+  "source_published_at": null,
+  "value": -99.00858,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:00:00Z",
+  "source_published_at": null,
+  "value": -107.31517,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:15:00Z",
+  "source_published_at": null,
+  "value": -110.00513,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:30:00Z",
+  "source_published_at": null,
+  "value": -106.3869,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:45:00Z",
+  "source_published_at": null,
+  "value": -99.75803,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:00:00Z",
+  "source_published_at": null,
+  "value": -85.56767,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:15:00Z",
+  "source_published_at": null,
+  "value": -82.81112,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:30:00Z",
+  "source_published_at": null,
+  "value": -80.43563,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:45:00Z",
+  "source_published_at": null,
+  "value": -94.34571,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:00:00Z",
+  "source_published_at": null,
+  "value": -102.86073,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:15:00Z",
+  "source_published_at": null,
+  "value": -106.06648,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:30:00Z",
+  "source_published_at": null,
+  "value": -89.57105,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:45:00Z",
+  "source_published_at": null,
+  "value": -79.45729,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:00:00Z",
+  "source_published_at": null,
+  "value": -81.65866,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:15:00Z",
+  "source_published_at": null,
+  "value": -73.26987,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:30:00Z",
+  "source_published_at": null,
+  "value": -79.90068,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:45:00Z",
+  "source_published_at": null,
+  "value": -82.72044,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:00:00Z",
+  "source_published_at": null,
+  "value": -72.84434,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:15:00Z",
+  "source_published_at": null,
+  "value": -68.61235,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:30:00Z",
+  "source_published_at": null,
+  "value": -61.8042,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:45:00Z",
+  "source_published_at": null,
+  "value": -59.58943,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:00:00Z",
+  "source_published_at": null,
+  "value": -51.3831,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:15:00Z",
+  "source_published_at": null,
+  "value": -58.71806,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:30:00Z",
+  "source_published_at": null,
+  "value": -67.44791,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:45:00Z",
+  "source_published_at": null,
+  "value": -72.23592,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:00:00Z",
+  "source_published_at": null,
+  "value": -60.32247,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:15:00Z",
+  "source_published_at": null,
+  "value": -56.6647,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:30:00Z",
+  "source_published_at": null,
+  "value": -45.67074,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:45:00Z",
+  "source_published_at": null,
+  "value": -49.61617,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:00:00Z",
+  "source_published_at": null,
+  "value": -53.63863,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:15:00Z",
+  "source_published_at": null,
+  "value": -54.10033,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:30:00Z",
+  "source_published_at": null,
+  "value": -36.22138,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:45:00Z",
+  "source_published_at": null,
+  "value": -44.67699,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:00:00Z",
+  "source_published_at": null,
+  "value": -47.02458,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:15:00Z",
+  "source_published_at": null,
+  "value": -49.63362,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:30:00Z",
+  "source_published_at": null,
+  "value": -51.25923,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:45:00Z",
+  "source_published_at": null,
+  "value": -51.86316,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:00:00Z",
+  "source_published_at": null,
+  "value": -55.41087,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:15:00Z",
+  "source_published_at": null,
+  "value": -53.95976,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:30:00Z",
+  "source_published_at": null,
+  "value": -53.26834,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:45:00Z",
+  "source_published_at": null,
+  "value": -51.92194,
+  "variable": "negative_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:00:00Z",
+  "source_published_at": null,
+  "value": 38.81016,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:15:00Z",
+  "source_published_at": null,
+  "value": 30.36955,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:30:00Z",
+  "source_published_at": null,
+  "value": 39.91797,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:45:00Z",
+  "source_published_at": null,
+  "value": 34.87638,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:00:00Z",
+  "source_published_at": null,
+  "value": 34.76617,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:15:00Z",
+  "source_published_at": null,
+  "value": 37.02747,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:30:00Z",
+  "source_published_at": null,
+  "value": 30.31855,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:45:00Z",
+  "source_published_at": null,
+  "value": 30.52697,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:00:00Z",
+  "source_published_at": null,
+  "value": 31.71005,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:15:00Z",
+  "source_published_at": null,
+  "value": 37.52863,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:30:00Z",
+  "source_published_at": null,
+  "value": 33.28307,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:45:00Z",
+  "source_published_at": null,
+  "value": 42.43308,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:00:00Z",
+  "source_published_at": null,
+  "value": 41.13905,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:15:00Z",
+  "source_published_at": null,
+  "value": 39.03984,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:30:00Z",
+  "source_published_at": null,
+  "value": 46.33984,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:45:00Z",
+  "source_published_at": null,
+  "value": 42.73543,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:00:00Z",
+  "source_published_at": null,
+  "value": 39.39834,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:15:00Z",
+  "source_published_at": null,
+  "value": 41.09907,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:30:00Z",
+  "source_published_at": null,
+  "value": 46.23248,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:45:00Z",
+  "source_published_at": null,
+  "value": 41.78292,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:00:00Z",
+  "source_published_at": null,
+  "value": 39.5992,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:15:00Z",
+  "source_published_at": null,
+  "value": 31.37857,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:30:00Z",
+  "source_published_at": null,
+  "value": 38.40596,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:45:00Z",
+  "source_published_at": null,
+  "value": 34.82234,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:00:00Z",
+  "source_published_at": null,
+  "value": 53.28309,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:15:00Z",
+  "source_published_at": null,
+  "value": 41.96751,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:30:00Z",
+  "source_published_at": null,
+  "value": 31.62842,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:45:00Z",
+  "source_published_at": null,
+  "value": 38.49773,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:00:00Z",
+  "source_published_at": null,
+  "value": 39.82791,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:15:00Z",
+  "source_published_at": null,
+  "value": 30.13109,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:30:00Z",
+  "source_published_at": null,
+  "value": 28.89325,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:45:00Z",
+  "source_published_at": null,
+  "value": 28.23347,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:00:00Z",
+  "source_published_at": null,
+  "value": 30.77625,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:15:00Z",
+  "source_published_at": null,
+  "value": 30.16296,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:30:00Z",
+  "source_published_at": null,
+  "value": 32.51791,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:45:00Z",
+  "source_published_at": null,
+  "value": 42.62097,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:00:00Z",
+  "source_published_at": null,
+  "value": 58.76132,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:15:00Z",
+  "source_published_at": null,
+  "value": 61.19106,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:30:00Z",
+  "source_published_at": null,
+  "value": 59.72373,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:45:00Z",
+  "source_published_at": null,
+  "value": 67.98143,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:00:00Z",
+  "source_published_at": null,
+  "value": 74.00257,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:15:00Z",
+  "source_published_at": null,
+  "value": 73.81866,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:30:00Z",
+  "source_published_at": null,
+  "value": 76.78341,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:45:00Z",
+  "source_published_at": null,
+  "value": 74.33247,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:00:00Z",
+  "source_published_at": null,
+  "value": 66.49907,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:15:00Z",
+  "source_published_at": null,
+  "value": 63.19587,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:30:00Z",
+  "source_published_at": null,
+  "value": 64.62183,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:45:00Z",
+  "source_published_at": null,
+  "value": 78.05603,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:00:00Z",
+  "source_published_at": null,
+  "value": 68.48786,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:15:00Z",
+  "source_published_at": null,
+  "value": 71.19828,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:30:00Z",
+  "source_published_at": null,
+  "value": 67.91733,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:45:00Z",
+  "source_published_at": null,
+  "value": 63.83982,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:00:00Z",
+  "source_published_at": null,
+  "value": 82.23936,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:15:00Z",
+  "source_published_at": null,
+  "value": 96.82254,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:30:00Z",
+  "source_published_at": null,
+  "value": 90.73032,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:45:00Z",
+  "source_published_at": null,
+  "value": 88.12986,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:00:00Z",
+  "source_published_at": null,
+  "value": 69.92417,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:15:00Z",
+  "source_published_at": null,
+  "value": 69.24991,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:30:00Z",
+  "source_published_at": null,
+  "value": 66.47377,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:45:00Z",
+  "source_published_at": null,
+  "value": 56.55602,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:00:00Z",
+  "source_published_at": null,
+  "value": 60.55608,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:15:00Z",
+  "source_published_at": null,
+  "value": 51.99352,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:30:00Z",
+  "source_published_at": null,
+  "value": 52.02229,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:45:00Z",
+  "source_published_at": null,
+  "value": 41.7939,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:00:00Z",
+  "source_published_at": null,
+  "value": 33.17186,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:15:00Z",
+  "source_published_at": null,
+  "value": 23.39963,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:30:00Z",
+  "source_published_at": null,
+  "value": 20.08013,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:45:00Z",
+  "source_published_at": null,
+  "value": 22.51575,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:00:00Z",
+  "source_published_at": null,
+  "value": 18.6263,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:15:00Z",
+  "source_published_at": null,
+  "value": 20.91687,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:30:00Z",
+  "source_published_at": null,
+  "value": 23.48507,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:45:00Z",
+  "source_published_at": null,
+  "value": 28.37719,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:00:00Z",
+  "source_published_at": null,
+  "value": 29.05071,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:15:00Z",
+  "source_published_at": null,
+  "value": 25.65508,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:30:00Z",
+  "source_published_at": null,
+  "value": 26.30936,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:45:00Z",
+  "source_published_at": null,
+  "value": 29.61891,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:00:00Z",
+  "source_published_at": null,
+  "value": 28.26535,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:15:00Z",
+  "source_published_at": null,
+  "value": 26.52328,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:30:00Z",
+  "source_published_at": null,
+  "value": 37.41282,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:45:00Z",
+  "source_published_at": null,
+  "value": 35.88,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:00:00Z",
+  "source_published_at": null,
+  "value": 30.32795,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:15:00Z",
+  "source_published_at": null,
+  "value": 23.93202,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:30:00Z",
+  "source_published_at": null,
+  "value": 28.39396,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:45:00Z",
+  "source_published_at": null,
+  "value": 21.3165,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:00:00Z",
+  "source_published_at": null,
+  "value": 19.39085,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:15:00Z",
+  "source_published_at": null,
+  "value": 22.91408,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:30:00Z",
+  "source_published_at": null,
+  "value": 27.53309,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:45:00Z",
+  "source_published_at": null,
+  "value": 38.79206,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:00:00Z",
+  "source_published_at": null,
+  "value": 23.80385,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:15:00Z",
+  "source_published_at": null,
+  "value": 29.26994,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:30:00Z",
+  "source_published_at": null,
+  "value": 30.98773,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:45:00Z",
+  "source_published_at": null,
+  "value": 35.13033,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:00:00Z",
+  "source_published_at": null,
+  "value": 28.89439,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:15:00Z",
+  "source_published_at": null,
+  "value": 23.3968,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:30:00Z",
+  "source_published_at": null,
+  "value": 24.2085,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:45:00Z",
+  "source_published_at": null,
+  "value": 31.42692,
+  "variable": "positive_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:00:00Z",
+  "source_published_at": null,
+  "value": 5025.94,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:15:00Z",
+  "source_published_at": null,
+  "value": 4845.11,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:30:00Z",
+  "source_published_at": null,
+  "value": 4876.11,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:45:00Z",
+  "source_published_at": null,
+  "value": 4797.83,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:00:00Z",
+  "source_published_at": null,
+  "value": 4739.85,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:15:00Z",
+  "source_published_at": null,
+  "value": 5253.85,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:30:00Z",
+  "source_published_at": null,
+  "value": 4892.61,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:45:00Z",
+  "source_published_at": null,
+  "value": 4724.68,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:00:00Z",
+  "source_published_at": null,
+  "value": 4895.96,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:15:00Z",
+  "source_published_at": null,
+  "value": 4626.52,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:30:00Z",
+  "source_published_at": null,
+  "value": 4405.65,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:45:00Z",
+  "source_published_at": null,
+  "value": 3968.16,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:00:00Z",
+  "source_published_at": null,
+  "value": 4635.84,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:15:00Z",
+  "source_published_at": null,
+  "value": 4162.1,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:30:00Z",
+  "source_published_at": null,
+  "value": 3210.04,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:45:00Z",
+  "source_published_at": null,
+  "value": 5112.71,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:00:00Z",
+  "source_published_at": null,
+  "value": 4871.25,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:15:00Z",
+  "source_published_at": null,
+  "value": 4275.61,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:30:00Z",
+  "source_published_at": null,
+  "value": 2775.99,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:45:00Z",
+  "source_published_at": null,
+  "value": 4532.2,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:00:00Z",
+  "source_published_at": null,
+  "value": 4675.3,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:15:00Z",
+  "source_published_at": null,
+  "value": 5237.99,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:30:00Z",
+  "source_published_at": null,
+  "value": 5284.76,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:45:00Z",
+  "source_published_at": null,
+  "value": 4847.02,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:00:00Z",
+  "source_published_at": null,
+  "value": 2336.75,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:15:00Z",
+  "source_published_at": null,
+  "value": 6260.43,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:30:00Z",
+  "source_published_at": null,
+  "value": 6560.76,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:45:00Z",
+  "source_published_at": null,
+  "value": 6096.06,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:00:00Z",
+  "source_published_at": null,
+  "value": 6999.54,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:15:00Z",
+  "source_published_at": null,
+  "value": 7707.31,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:30:00Z",
+  "source_published_at": null,
+  "value": 7330.77,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:45:00Z",
+  "source_published_at": null,
+  "value": 7273.93,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:00:00Z",
+  "source_published_at": null,
+  "value": 7193.13,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:15:00Z",
+  "source_published_at": null,
+  "value": 8909.14,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:30:00Z",
+  "source_published_at": null,
+  "value": 8995.84,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:45:00Z",
+  "source_published_at": null,
+  "value": 9409.59,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:00:00Z",
+  "source_published_at": null,
+  "value": 9006.8,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:15:00Z",
+  "source_published_at": null,
+  "value": 8801.76,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:30:00Z",
+  "source_published_at": null,
+  "value": 8772.35,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:45:00Z",
+  "source_published_at": null,
+  "value": 7311.18,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:00:00Z",
+  "source_published_at": null,
+  "value": 6717.32,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:15:00Z",
+  "source_published_at": null,
+  "value": 6936.69,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:30:00Z",
+  "source_published_at": null,
+  "value": 6034.84,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:45:00Z",
+  "source_published_at": null,
+  "value": 5776.87,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:00:00Z",
+  "source_published_at": null,
+  "value": 6169.31,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:15:00Z",
+  "source_published_at": null,
+  "value": 7593.49,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:30:00Z",
+  "source_published_at": null,
+  "value": 7462.76,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:45:00Z",
+  "source_published_at": null,
+  "value": 7309.88,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:00:00Z",
+  "source_published_at": null,
+  "value": 5142.08,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:15:00Z",
+  "source_published_at": null,
+  "value": 7105.55,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:30:00Z",
+  "source_published_at": null,
+  "value": 8411.35,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:45:00Z",
+  "source_published_at": null,
+  "value": 8621.05,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:00:00Z",
+  "source_published_at": null,
+  "value": 9635.39,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:15:00Z",
+  "source_published_at": null,
+  "value": 9322.06,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:30:00Z",
+  "source_published_at": null,
+  "value": 9250.65,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:45:00Z",
+  "source_published_at": null,
+  "value": 9267.66,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:00:00Z",
+  "source_published_at": null,
+  "value": 9213.61,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:15:00Z",
+  "source_published_at": null,
+  "value": 9544.61,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:30:00Z",
+  "source_published_at": null,
+  "value": 9854.24,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:45:00Z",
+  "source_published_at": null,
+  "value": 9934.29,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:00:00Z",
+  "source_published_at": null,
+  "value": 9458.56,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:15:00Z",
+  "source_published_at": null,
+  "value": 9100.82,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:30:00Z",
+  "source_published_at": null,
+  "value": 8691.39,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:45:00Z",
+  "source_published_at": null,
+  "value": 9889.2,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:00:00Z",
+  "source_published_at": null,
+  "value": 9718.93,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:15:00Z",
+  "source_published_at": null,
+  "value": 10744.87,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:30:00Z",
+  "source_published_at": null,
+  "value": 10707.33,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:45:00Z",
+  "source_published_at": null,
+  "value": 10884.63,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:00:00Z",
+  "source_published_at": null,
+  "value": 11103.15,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:15:00Z",
+  "source_published_at": null,
+  "value": 10211.06,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:30:00Z",
+  "source_published_at": null,
+  "value": 9404.36,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:45:00Z",
+  "source_published_at": null,
+  "value": 9357.56,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:00:00Z",
+  "source_published_at": null,
+  "value": 8066.37,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:15:00Z",
+  "source_published_at": null,
+  "value": 8599.86,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:30:00Z",
+  "source_published_at": null,
+  "value": 10514.29,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:45:00Z",
+  "source_published_at": null,
+  "value": 9307.02,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:00:00Z",
+  "source_published_at": null,
+  "value": 6939.24,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:15:00Z",
+  "source_published_at": null,
+  "value": 7697.77,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:30:00Z",
+  "source_published_at": null,
+  "value": 7725.72,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:45:00Z",
+  "source_published_at": null,
+  "value": 7720.34,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:00:00Z",
+  "source_published_at": null,
+  "value": 5659.18,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:15:00Z",
+  "source_published_at": null,
+  "value": 6899.65,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:30:00Z",
+  "source_published_at": null,
+  "value": 6497.35,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:45:00Z",
+  "source_published_at": null,
+  "value": 5745.41,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:00:00Z",
+  "source_published_at": null,
+  "value": 8567.0,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:15:00Z",
+  "source_published_at": null,
+  "value": 8550.49,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:30:00Z",
+  "source_published_at": null,
+  "value": 5975.56,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:45:00Z",
+  "source_published_at": null,
+  "value": 5960.42,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:00:00Z",
+  "source_published_at": null,
+  "value": 5534.5,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:15:00Z",
+  "source_published_at": null,
+  "value": 5936.86,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:30:00Z",
+  "source_published_at": null,
+  "value": 5773.25,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:45:00Z",
+  "source_published_at": null,
+  "value": 6170.83,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:00:00Z",
+  "source_published_at": null,
+  "value": 6111.25,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:15:00Z",
+  "source_published_at": null,
+  "value": 4584.41,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:30:00Z",
+  "source_published_at": null,
+  "value": 4642.52,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:45:00Z",
+  "source_published_at": null,
+  "value": 4910.85,
+  "variable": "price_curve"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:00:00Z",
+  "source_published_at": null,
+  "value": 4944.56,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:15:00Z",
+  "source_published_at": null,
+  "value": 4767.26,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:30:00Z",
+  "source_published_at": null,
+  "value": 5329.23,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:45:00Z",
+  "source_published_at": null,
+  "value": 4731.8,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:00:00Z",
+  "source_published_at": null,
+  "value": 4656.48,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:15:00Z",
+  "source_published_at": null,
+  "value": 5214.54,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:30:00Z",
+  "source_published_at": null,
+  "value": 4858.47,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:45:00Z",
+  "source_published_at": null,
+  "value": 4641.8,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:00:00Z",
+  "source_published_at": null,
+  "value": 4783.4,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:15:00Z",
+  "source_published_at": null,
+  "value": 4537.14,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:30:00Z",
+  "source_published_at": null,
+  "value": 4272.29,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:45:00Z",
+  "source_published_at": null,
+  "value": 3922.83,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:00:00Z",
+  "source_published_at": null,
+  "value": 4547.41,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:15:00Z",
+  "source_published_at": null,
+  "value": 4092.3,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:30:00Z",
+  "source_published_at": null,
+  "value": 0.0,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:45:00Z",
+  "source_published_at": null,
+  "value": 5087.62,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:00:00Z",
+  "source_published_at": null,
+  "value": 5529.52,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:15:00Z",
+  "source_published_at": null,
+  "value": 4248.81,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:30:00Z",
+  "source_published_at": null,
+  "value": 2780.04,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:45:00Z",
+  "source_published_at": null,
+  "value": 4477.71,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:00:00Z",
+  "source_published_at": null,
+  "value": 4573.57,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:15:00Z",
+  "source_published_at": null,
+  "value": 5055.83,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:30:00Z",
+  "source_published_at": null,
+  "value": 5235.57,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:45:00Z",
+  "source_published_at": null,
+  "value": 4694.63,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:00:00Z",
+  "source_published_at": null,
+  "value": 0.0,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:15:00Z",
+  "source_published_at": null,
+  "value": 6381.29,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:30:00Z",
+  "source_published_at": null,
+  "value": 6779.9,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:45:00Z",
+  "source_published_at": null,
+  "value": 6555.9,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:00:00Z",
+  "source_published_at": null,
+  "value": 7729.0,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:15:00Z",
+  "source_published_at": null,
+  "value": 7906.79,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:30:00Z",
+  "source_published_at": null,
+  "value": 7794.79,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:45:00Z",
+  "source_published_at": null,
+  "value": 7532.14,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:00:00Z",
+  "source_published_at": null,
+  "value": 7322.56,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:15:00Z",
+  "source_published_at": null,
+  "value": 8803.8,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:30:00Z",
+  "source_published_at": null,
+  "value": 8844.88,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:45:00Z",
+  "source_published_at": null,
+  "value": 9176.25,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:00:00Z",
+  "source_published_at": null,
+  "value": 8954.44,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:15:00Z",
+  "source_published_at": null,
+  "value": 8746.58,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:30:00Z",
+  "source_published_at": null,
+  "value": 8637.51,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:45:00Z",
+  "source_published_at": null,
+  "value": 7875.73,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:00:00Z",
+  "source_published_at": null,
+  "value": 6562.99,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:15:00Z",
+  "source_published_at": null,
+  "value": 6787.97,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:30:00Z",
+  "source_published_at": null,
+  "value": 5867.49,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:45:00Z",
+  "source_published_at": null,
+  "value": 5613.89,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:00:00Z",
+  "source_published_at": null,
+  "value": 5980.71,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:15:00Z",
+  "source_published_at": null,
+  "value": 7462.2,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:30:00Z",
+  "source_published_at": null,
+  "value": 7403.26,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:45:00Z",
+  "source_published_at": null,
+  "value": 9275.05,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:00:00Z",
+  "source_published_at": null,
+  "value": 5057.54,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:15:00Z",
+  "source_published_at": null,
+  "value": 7044.51,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:30:00Z",
+  "source_published_at": null,
+  "value": 8335.24,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:45:00Z",
+  "source_published_at": null,
+  "value": 8503.25,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:00:00Z",
+  "source_published_at": null,
+  "value": 9609.59,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:15:00Z",
+  "source_published_at": null,
+  "value": 9328.85,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:30:00Z",
+  "source_published_at": null,
+  "value": 9352.57,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:45:00Z",
+  "source_published_at": null,
+  "value": 9369.44,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:00:00Z",
+  "source_published_at": null,
+  "value": 9015.82,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:15:00Z",
+  "source_published_at": null,
+  "value": 9641.14,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:30:00Z",
+  "source_published_at": null,
+  "value": 9870.04,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:45:00Z",
+  "source_published_at": null,
+  "value": 9808.66,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:00:00Z",
+  "source_published_at": null,
+  "value": 9330.32,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:15:00Z",
+  "source_published_at": null,
+  "value": 9576.09,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:30:00Z",
+  "source_published_at": null,
+  "value": 9173.32,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:45:00Z",
+  "source_published_at": null,
+  "value": 10111.9,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:00:00Z",
+  "source_published_at": null,
+  "value": 9877.86,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:15:00Z",
+  "source_published_at": null,
+  "value": 10341.77,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:30:00Z",
+  "source_published_at": null,
+  "value": 10324.66,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:45:00Z",
+  "source_published_at": null,
+  "value": 10572.39,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:00:00Z",
+  "source_published_at": null,
+  "value": 10759.47,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:15:00Z",
+  "source_published_at": null,
+  "value": 9945.6,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:30:00Z",
+  "source_published_at": null,
+  "value": 9628.67,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:45:00Z",
+  "source_published_at": null,
+  "value": 10229.53,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:00:00Z",
+  "source_published_at": null,
+  "value": 9579.76,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:15:00Z",
+  "source_published_at": null,
+  "value": 9374.34,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:30:00Z",
+  "source_published_at": null,
+  "value": 10322.21,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:45:00Z",
+  "source_published_at": null,
+  "value": 9592.23,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:00:00Z",
+  "source_published_at": null,
+  "value": 6807.78,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:15:00Z",
+  "source_published_at": null,
+  "value": 7502.55,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:30:00Z",
+  "source_published_at": null,
+  "value": 7538.5,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:45:00Z",
+  "source_published_at": null,
+  "value": 7943.96,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:00:00Z",
+  "source_published_at": null,
+  "value": 5485.26,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:15:00Z",
+  "source_published_at": null,
+  "value": 8389.78,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:30:00Z",
+  "source_published_at": null,
+  "value": 6397.18,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:45:00Z",
+  "source_published_at": null,
+  "value": 5588.7,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:00:00Z",
+  "source_published_at": null,
+  "value": 9131.5,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:15:00Z",
+  "source_published_at": null,
+  "value": 8377.06,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:30:00Z",
+  "source_published_at": null,
+  "value": 5926.18,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:45:00Z",
+  "source_published_at": null,
+  "value": 5924.22,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:00:00Z",
+  "source_published_at": null,
+  "value": 5403.09,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:15:00Z",
+  "source_published_at": null,
+  "value": 5823.22,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:30:00Z",
+  "source_published_at": null,
+  "value": 7538.74,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:45:00Z",
+  "source_published_at": null,
+  "value": 6079.76,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:00:00Z",
+  "source_published_at": null,
+  "value": 5965.8,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:15:00Z",
+  "source_published_at": null,
+  "value": 4416.33,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:30:00Z",
+  "source_published_at": null,
+  "value": 4482.85,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:45:00Z",
+  "source_published_at": null,
+  "value": 4798.56,
+  "variable": "price_re"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:00:00Z",
+  "source_published_at": null,
+  "value": 4974.1,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:15:00Z",
+  "source_published_at": null,
+  "value": 5069.49,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:30:00Z",
+  "source_published_at": null,
+  "value": 4872.8,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:45:00Z",
+  "source_published_at": null,
+  "value": 4871.03,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:00:00Z",
+  "source_published_at": null,
+  "value": 5033.65,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:15:00Z",
+  "source_published_at": null,
+  "value": 4918.02,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:30:00Z",
+  "source_published_at": null,
+  "value": 4879.78,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:45:00Z",
+  "source_published_at": null,
+  "value": 4936.03,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:00:00Z",
+  "source_published_at": null,
+  "value": 4888.43,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:15:00Z",
+  "source_published_at": null,
+  "value": 4914.32,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:30:00Z",
+  "source_published_at": null,
+  "value": 4864.42,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:45:00Z",
+  "source_published_at": null,
+  "value": 4862.78,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:00:00Z",
+  "source_published_at": null,
+  "value": 4800.49,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:15:00Z",
+  "source_published_at": null,
+  "value": 4774.42,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:30:00Z",
+  "source_published_at": null,
+  "value": 4291.28,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:45:00Z",
+  "source_published_at": null,
+  "value": 4759.88,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:00:00Z",
+  "source_published_at": null,
+  "value": 4642.53,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:15:00Z",
+  "source_published_at": null,
+  "value": 4655.19,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:30:00Z",
+  "source_published_at": null,
+  "value": 4244.52,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:45:00Z",
+  "source_published_at": null,
+  "value": 4728.62,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:00:00Z",
+  "source_published_at": null,
+  "value": 4956.0,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:15:00Z",
+  "source_published_at": null,
+  "value": 5023.23,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:30:00Z",
+  "source_published_at": null,
+  "value": 5121.19,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:45:00Z",
+  "source_published_at": null,
+  "value": 5228.99,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:00:00Z",
+  "source_published_at": null,
+  "value": 5164.35,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:15:00Z",
+  "source_published_at": null,
+  "value": 6335.76,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:30:00Z",
+  "source_published_at": null,
+  "value": 6672.82,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:45:00Z",
+  "source_published_at": null,
+  "value": 6842.96,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:00:00Z",
+  "source_published_at": null,
+  "value": 7162.03,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:15:00Z",
+  "source_published_at": null,
+  "value": 7439.09,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:30:00Z",
+  "source_published_at": null,
+  "value": 7598.37,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:45:00Z",
+  "source_published_at": null,
+  "value": 7705.6,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:00:00Z",
+  "source_published_at": null,
+  "value": 7960.96,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:15:00Z",
+  "source_published_at": null,
+  "value": 8038.91,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:30:00Z",
+  "source_published_at": null,
+  "value": 8064.43,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:45:00Z",
+  "source_published_at": null,
+  "value": 8030.03,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:00:00Z",
+  "source_published_at": null,
+  "value": 8349.24,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:15:00Z",
+  "source_published_at": null,
+  "value": 8317.07,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:30:00Z",
+  "source_published_at": null,
+  "value": 8359.16,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:45:00Z",
+  "source_published_at": null,
+  "value": 8113.1,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:00:00Z",
+  "source_published_at": null,
+  "value": 8228.13,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:15:00Z",
+  "source_published_at": null,
+  "value": 8159.03,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:30:00Z",
+  "source_published_at": null,
+  "value": 8097.07,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:45:00Z",
+  "source_published_at": null,
+  "value": 8032.29,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:00:00Z",
+  "source_published_at": null,
+  "value": 8150.51,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:15:00Z",
+  "source_published_at": null,
+  "value": 8099.26,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:30:00Z",
+  "source_published_at": null,
+  "value": 8089.26,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:45:00Z",
+  "source_published_at": null,
+  "value": 8092.04,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:00:00Z",
+  "source_published_at": null,
+  "value": 7991.85,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:15:00Z",
+  "source_published_at": null,
+  "value": 8001.97,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:30:00Z",
+  "source_published_at": null,
+  "value": 8183.45,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:45:00Z",
+  "source_published_at": null,
+  "value": 8277.49,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:00:00Z",
+  "source_published_at": null,
+  "value": 8708.17,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:15:00Z",
+  "source_published_at": null,
+  "value": 8497.73,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:30:00Z",
+  "source_published_at": null,
+  "value": 8532.55,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:45:00Z",
+  "source_published_at": null,
+  "value": 8443.39,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:00:00Z",
+  "source_published_at": null,
+  "value": 8506.85,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:15:00Z",
+  "source_published_at": null,
+  "value": 8539.78,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:30:00Z",
+  "source_published_at": null,
+  "value": 8605.68,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:45:00Z",
+  "source_published_at": null,
+  "value": 8711.2,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:00:00Z",
+  "source_published_at": null,
+  "value": 8926.99,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:15:00Z",
+  "source_published_at": null,
+  "value": 8996.53,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:30:00Z",
+  "source_published_at": null,
+  "value": 9076.6,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:45:00Z",
+  "source_published_at": null,
+  "value": 9141.62,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:00:00Z",
+  "source_published_at": null,
+  "value": 9540.39,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:15:00Z",
+  "source_published_at": null,
+  "value": 9554.29,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:30:00Z",
+  "source_published_at": null,
+  "value": 9599.1,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:45:00Z",
+  "source_published_at": null,
+  "value": 9661.15,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:00:00Z",
+  "source_published_at": null,
+  "value": 10537.06,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:15:00Z",
+  "source_published_at": null,
+  "value": 10587.68,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:30:00Z",
+  "source_published_at": null,
+  "value": 10622.72,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:45:00Z",
+  "source_published_at": null,
+  "value": 10574.74,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:00:00Z",
+  "source_published_at": null,
+  "value": 10023.32,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:15:00Z",
+  "source_published_at": null,
+  "value": 10009.27,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:30:00Z",
+  "source_published_at": null,
+  "value": 9989.54,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:45:00Z",
+  "source_published_at": null,
+  "value": 9958.97,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:00:00Z",
+  "source_published_at": null,
+  "value": 9567.04,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:15:00Z",
+  "source_published_at": null,
+  "value": 9594.56,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:30:00Z",
+  "source_published_at": null,
+  "value": 9425.73,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:45:00Z",
+  "source_published_at": null,
+  "value": 9222.58,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:00:00Z",
+  "source_published_at": null,
+  "value": 8696.18,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:15:00Z",
+  "source_published_at": null,
+  "value": 8528.09,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:30:00Z",
+  "source_published_at": null,
+  "value": 8505.51,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:45:00Z",
+  "source_published_at": null,
+  "value": 8430.43,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:00:00Z",
+  "source_published_at": null,
+  "value": 7788.39,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:15:00Z",
+  "source_published_at": null,
+  "value": 7632.36,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:30:00Z",
+  "source_published_at": null,
+  "value": 7491.37,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:45:00Z",
+  "source_published_at": null,
+  "value": 7381.25,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:00:00Z",
+  "source_published_at": null,
+  "value": 7034.84,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:15:00Z",
+  "source_published_at": null,
+  "value": 6948.15,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:30:00Z",
+  "source_published_at": null,
+  "value": 6909.69,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:45:00Z",
+  "source_published_at": null,
+  "value": 6823.04,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:00:00Z",
+  "source_published_at": null,
+  "value": 6442.33,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:15:00Z",
+  "source_published_at": null,
+  "value": 6375.12,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:30:00Z",
+  "source_published_at": null,
+  "value": 6375.51,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:45:00Z",
+  "source_published_at": null,
+  "value": 6281.14,
+  "variable": "price_waim"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:00:00Z",
+  "source_published_at": null,
+  "value": 6367.46,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:15:00Z",
+  "source_published_at": null,
+  "value": 4941.9,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:30:00Z",
+  "source_published_at": null,
+  "value": 5689.8,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:45:00Z",
+  "source_published_at": null,
+  "value": 4947.13,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:00:00Z",
+  "source_published_at": null,
+  "value": 5112.74,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:15:00Z",
+  "source_published_at": null,
+  "value": 5306.19,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:30:00Z",
+  "source_published_at": null,
+  "value": 5113.58,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:45:00Z",
+  "source_published_at": null,
+  "value": 4857.94,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:00:00Z",
+  "source_published_at": null,
+  "value": 4886.04,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:15:00Z",
+  "source_published_at": null,
+  "value": 4945.79,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:30:00Z",
+  "source_published_at": null,
+  "value": 4366.32,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:45:00Z",
+  "source_published_at": null,
+  "value": 4055.17,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:00:00Z",
+  "source_published_at": null,
+  "value": 5192.25,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:15:00Z",
+  "source_published_at": null,
+  "value": 4592.24,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:30:00Z",
+  "source_published_at": null,
+  "value": -984.94,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:45:00Z",
+  "source_published_at": null,
+  "value": 5609.75,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:00:00Z",
+  "source_published_at": null,
+  "value": 5474.98,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:15:00Z",
+  "source_published_at": null,
+  "value": 4552.21,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:30:00Z",
+  "source_published_at": null,
+  "value": -3489.56,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:45:00Z",
+  "source_published_at": null,
+  "value": 4966.62,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:00:00Z",
+  "source_published_at": null,
+  "value": 4953.91,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:15:00Z",
+  "source_published_at": null,
+  "value": 5091.22,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:30:00Z",
+  "source_published_at": null,
+  "value": 7618.79,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:45:00Z",
+  "source_published_at": null,
+  "value": 5398.88,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:00:00Z",
+  "source_published_at": null,
+  "value": -11001.89,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:15:00Z",
+  "source_published_at": null,
+  "value": 12269.63,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:30:00Z",
+  "source_published_at": null,
+  "value": 6443.45,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:45:00Z",
+  "source_published_at": null,
+  "value": 6005.2,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:00:00Z",
+  "source_published_at": null,
+  "value": 6980.8,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:15:00Z",
+  "source_published_at": null,
+  "value": 7577.29,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:30:00Z",
+  "source_published_at": null,
+  "value": 7190.88,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:45:00Z",
+  "source_published_at": null,
+  "value": 7122.76,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:00:00Z",
+  "source_published_at": null,
+  "value": 7049.1,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:15:00Z",
+  "source_published_at": null,
+  "value": 8675.58,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:30:00Z",
+  "source_published_at": null,
+  "value": 8748.94,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:45:00Z",
+  "source_published_at": null,
+  "value": 9186.03,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:00:00Z",
+  "source_published_at": null,
+  "value": 8906.91,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:15:00Z",
+  "source_published_at": null,
+  "value": 8761.37,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:30:00Z",
+  "source_published_at": null,
+  "value": 8704.11,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:45:00Z",
+  "source_published_at": null,
+  "value": 7288.92,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:00:00Z",
+  "source_published_at": null,
+  "value": 6652.55,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:15:00Z",
+  "source_published_at": null,
+  "value": 6868.58,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:30:00Z",
+  "source_published_at": null,
+  "value": 5908.02,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:45:00Z",
+  "source_published_at": null,
+  "value": 5646.4,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:00:00Z",
+  "source_published_at": null,
+  "value": 6009.06,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:15:00Z",
+  "source_published_at": null,
+  "value": 7512.09,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:30:00Z",
+  "source_published_at": null,
+  "value": 7493.48,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:45:00Z",
+  "source_published_at": null,
+  "value": 6957.03,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:00:00Z",
+  "source_published_at": null,
+  "value": 5068.06,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:15:00Z",
+  "source_published_at": null,
+  "value": 6807.89,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:30:00Z",
+  "source_published_at": null,
+  "value": 8121.29,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:45:00Z",
+  "source_published_at": null,
+  "value": 8448.87,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:00:00Z",
+  "source_published_at": null,
+  "value": 9760.26,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:15:00Z",
+  "source_published_at": null,
+  "value": 9225.12,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:30:00Z",
+  "source_published_at": null,
+  "value": 9263.82,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:45:00Z",
+  "source_published_at": null,
+  "value": 9254.03,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:00:00Z",
+  "source_published_at": null,
+  "value": 9086.28,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:15:00Z",
+  "source_published_at": null,
+  "value": 9351.96,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:30:00Z",
+  "source_published_at": null,
+  "value": 9557.4,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:45:00Z",
+  "source_published_at": null,
+  "value": 9724.13,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:00:00Z",
+  "source_published_at": null,
+  "value": 9369.39,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:15:00Z",
+  "source_published_at": null,
+  "value": 8974.46,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:30:00Z",
+  "source_published_at": null,
+  "value": 8561.16,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:45:00Z",
+  "source_published_at": null,
+  "value": 9610.5,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:00:00Z",
+  "source_published_at": null,
+  "value": 9338.36,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:15:00Z",
+  "source_published_at": null,
+  "value": 10284.79,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:30:00Z",
+  "source_published_at": null,
+  "value": 10320.8,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:45:00Z",
+  "source_published_at": null,
+  "value": 10561.37,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:00:00Z",
+  "source_published_at": null,
+  "value": 10751.02,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:15:00Z",
+  "source_published_at": null,
+  "value": 9924.35,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:30:00Z",
+  "source_published_at": null,
+  "value": 9103.66,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:45:00Z",
+  "source_published_at": null,
+  "value": 9051.81,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:00:00Z",
+  "source_published_at": null,
+  "value": 7782.47,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:15:00Z",
+  "source_published_at": null,
+  "value": 8355.73,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:30:00Z",
+  "source_published_at": null,
+  "value": 10319.82,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:45:00Z",
+  "source_published_at": null,
+  "value": 9117.95,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:00:00Z",
+  "source_published_at": null,
+  "value": 6791.31,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:15:00Z",
+  "source_published_at": null,
+  "value": 7711.42,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:30:00Z",
+  "source_published_at": null,
+  "value": 7690.17,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:45:00Z",
+  "source_published_at": null,
+  "value": 7494.4,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:00:00Z",
+  "source_published_at": null,
+  "value": 5689.03,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:15:00Z",
+  "source_published_at": null,
+  "value": 6748.88,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:30:00Z",
+  "source_published_at": null,
+  "value": 6468.9,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:45:00Z",
+  "source_published_at": null,
+  "value": 5620.49,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:00:00Z",
+  "source_published_at": null,
+  "value": 8406.45,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:15:00Z",
+  "source_published_at": null,
+  "value": 8437.28,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:30:00Z",
+  "source_published_at": null,
+  "value": 5982.65,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:45:00Z",
+  "source_published_at": null,
+  "value": 6155.17,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:00:00Z",
+  "source_published_at": null,
+  "value": 5599.19,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:15:00Z",
+  "source_published_at": null,
+  "value": 5891.74,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:30:00Z",
+  "source_published_at": null,
+  "value": 5684.08,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:45:00Z",
+  "source_published_at": null,
+  "value": 6064.39,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:00:00Z",
+  "source_published_at": null,
+  "value": 6068.86,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:15:00Z",
+  "source_published_at": null,
+  "value": 4471.57,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:30:00Z",
+  "source_published_at": null,
+  "value": 4603.91,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:45:00Z",
+  "source_published_at": null,
+  "value": 5004.05,
+  "variable": "price_ware"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:00:00Z",
+  "source_published_at": null,
+  "value": 94222.28,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:15:00Z",
+  "source_published_at": null,
+  "value": 69952.17,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:30:00Z",
+  "source_published_at": null,
+  "value": 51901.13,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:45:00Z",
+  "source_published_at": null,
+  "value": 59400.15,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:00:00Z",
+  "source_published_at": null,
+  "value": 77504.28,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:15:00Z",
+  "source_published_at": null,
+  "value": 37933.07,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:30:00Z",
+  "source_published_at": null,
+  "value": 31746.2,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:45:00Z",
+  "source_published_at": null,
+  "value": 73213.34,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:00:00Z",
+  "source_published_at": null,
+  "value": 99996.62,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:15:00Z",
+  "source_published_at": null,
+  "value": 80378.0,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:30:00Z",
+  "source_published_at": null,
+  "value": 105878.89,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:45:00Z",
+  "source_published_at": null,
+  "value": 33423.53,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:00:00Z",
+  "source_published_at": null,
+  "value": 83485.0,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:15:00Z",
+  "source_published_at": null,
+  "value": 58280.24,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:30:00Z",
+  "source_published_at": null,
+  "value": 1423.0,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:45:00Z",
+  "source_published_at": null,
+  "value": 25593.42,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:00:00Z",
+  "source_published_at": null,
+  "value": 32435.14,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:15:00Z",
+  "source_published_at": null,
+  "value": 22182.55,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:30:00Z",
+  "source_published_at": null,
+  "value": 4032.96,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:45:00Z",
+  "source_published_at": null,
+  "value": 49209.57,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:00:00Z",
+  "source_published_at": null,
+  "value": 91631.31,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:15:00Z",
+  "source_published_at": null,
+  "value": 168626.34,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:30:00Z",
+  "source_published_at": null,
+  "value": 68144.16,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:45:00Z",
+  "source_published_at": null,
+  "value": 149597.32,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:00:00Z",
+  "source_published_at": null,
+  "value": 56614.87,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:15:00Z",
+  "source_published_at": null,
+  "value": 25006.74,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:30:00Z",
+  "source_published_at": null,
+  "value": 179891.46,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:45:00Z",
+  "source_published_at": null,
+  "value": 165729.45,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:00:00Z",
+  "source_published_at": null,
+  "value": 119541.34,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:15:00Z",
+  "source_published_at": null,
+  "value": 187774.57,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:30:00Z",
+  "source_published_at": null,
+  "value": 198424.98,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:45:00Z",
+  "source_published_at": null,
+  "value": 217626.54,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:00:00Z",
+  "source_published_at": null,
+  "value": 203341.56,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:15:00Z",
+  "source_published_at": null,
+  "value": 385665.08,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:30:00Z",
+  "source_published_at": null,
+  "value": 408182.55,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:45:00Z",
+  "source_published_at": null,
+  "value": 389737.96,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:00:00Z",
+  "source_published_at": null,
+  "value": 148955.23,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:15:00Z",
+  "source_published_at": null,
+  "value": 87912.04,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:30:00Z",
+  "source_published_at": null,
+  "value": 213408.47,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:45:00Z",
+  "source_published_at": null,
+  "value": 118776.79,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:00:00Z",
+  "source_published_at": null,
+  "value": 186673.41,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:15:00Z",
+  "source_published_at": null,
+  "value": 185728.08,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:30:00Z",
+  "source_published_at": null,
+  "value": 179769.59,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:45:00Z",
+  "source_published_at": null,
+  "value": 167319.46,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:00:00Z",
+  "source_published_at": null,
+  "value": 206056.47,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:15:00Z",
+  "source_published_at": null,
+  "value": 179329.66,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:30:00Z",
+  "source_published_at": null,
+  "value": 81072.72,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:45:00Z",
+  "source_published_at": null,
+  "value": 67796.27,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:00:00Z",
+  "source_published_at": null,
+  "value": 109679.62,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:15:00Z",
+  "source_published_at": null,
+  "value": 75558.83,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:30:00Z",
+  "source_published_at": null,
+  "value": 112398.0,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:45:00Z",
+  "source_published_at": null,
+  "value": 180966.96,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:00:00Z",
+  "source_published_at": null,
+  "value": 45788.03,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:15:00Z",
+  "source_published_at": null,
+  "value": 27584.89,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:30:00Z",
+  "source_published_at": null,
+  "value": 46644.67,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:45:00Z",
+  "source_published_at": null,
+  "value": 69472.39,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:00:00Z",
+  "source_published_at": null,
+  "value": 326763.68,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:15:00Z",
+  "source_published_at": null,
+  "value": 365207.31,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:30:00Z",
+  "source_published_at": null,
+  "value": 380096.2,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:45:00Z",
+  "source_published_at": null,
+  "value": 408491.71,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:00:00Z",
+  "source_published_at": null,
+  "value": 218475.78,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:15:00Z",
+  "source_published_at": null,
+  "value": 260811.49,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:30:00Z",
+  "source_published_at": null,
+  "value": 247952.73,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:45:00Z",
+  "source_published_at": null,
+  "value": 502690.68,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:00:00Z",
+  "source_published_at": null,
+  "value": 653611.65,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:15:00Z",
+  "source_published_at": null,
+  "value": 851637.41,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:30:00Z",
+  "source_published_at": null,
+  "value": 718098.22,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:45:00Z",
+  "source_published_at": null,
+  "value": 599584.29,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:00:00Z",
+  "source_published_at": null,
+  "value": 671814.02,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:15:00Z",
+  "source_published_at": null,
+  "value": 515195.15,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:30:00Z",
+  "source_published_at": null,
+  "value": 507507.98,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:45:00Z",
+  "source_published_at": null,
+  "value": 499241.91,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:00:00Z",
+  "source_published_at": null,
+  "value": 339314.74,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:15:00Z",
+  "source_published_at": null,
+  "value": 364503.24,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:30:00Z",
+  "source_published_at": null,
+  "value": 377392.13,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:45:00Z",
+  "source_published_at": null,
+  "value": 282880.33,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:00:00Z",
+  "source_published_at": null,
+  "value": 162328.62,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:15:00Z",
+  "source_published_at": null,
+  "value": 273720.21,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:30:00Z",
+  "source_published_at": null,
+  "value": 261782.93,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:45:00Z",
+  "source_published_at": null,
+  "value": 299100.32,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:00:00Z",
+  "source_published_at": null,
+  "value": 179898.4,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:15:00Z",
+  "source_published_at": null,
+  "value": 223766.18,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:30:00Z",
+  "source_published_at": null,
+  "value": 117826.87,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:45:00Z",
+  "source_published_at": null,
+  "value": 160144.54,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:00:00Z",
+  "source_published_at": null,
+  "value": 292573.58,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:15:00Z",
+  "source_published_at": null,
+  "value": 266051.58,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:30:00Z",
+  "source_published_at": null,
+  "value": 53724.15,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:45:00Z",
+  "source_published_at": null,
+  "value": 40517.65,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:00:00Z",
+  "source_published_at": null,
+  "value": 133782.1,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:15:00Z",
+  "source_published_at": null,
+  "value": 121740.79,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:30:00Z",
+  "source_published_at": null,
+  "value": 114905.53,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:45:00Z",
+  "source_published_at": null,
+  "value": 100423.69,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:00:00Z",
+  "source_published_at": null,
+  "value": 160504.9,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:15:00Z",
+  "source_published_at": null,
+  "value": 136653.34,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:30:00Z",
+  "source_published_at": null,
+  "value": 133659.48,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:45:00Z",
+  "source_published_at": null,
+  "value": 102166.5,
+  "variable": "re_cost"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:00:00Z",
+  "source_published_at": null,
+  "value": -0.59447,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:15:00Z",
+  "source_published_at": null,
+  "value": 0.36675,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:30:00Z",
+  "source_published_at": null,
+  "value": -0.08889,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:45:00Z",
+  "source_published_at": null,
+  "value": -0.18994,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:00:00Z",
+  "source_published_at": null,
+  "value": 0.11354,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:15:00Z",
+  "source_published_at": null,
+  "value": -0.15887,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:30:00Z",
+  "source_published_at": null,
+  "value": 0.19843,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:45:00Z",
+  "source_published_at": null,
+  "value": -0.13266,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:00:00Z",
+  "source_published_at": null,
+  "value": 0.39365,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:15:00Z",
+  "source_published_at": null,
+  "value": 0.28572,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:30:00Z",
+  "source_published_at": null,
+  "value": 0.22917,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:45:00Z",
+  "source_published_at": null,
+  "value": 0.4003,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:00:00Z",
+  "source_published_at": null,
+  "value": 0.34086,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:15:00Z",
+  "source_published_at": null,
+  "value": 0.44514,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:30:00Z",
+  "source_published_at": null,
+  "value": 0.78693,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:45:00Z",
+  "source_published_at": null,
+  "value": -0.08809,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:00:00Z",
+  "source_published_at": null,
+  "value": 0.22846,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:15:00Z",
+  "source_published_at": null,
+  "value": 0.23944,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:30:00Z",
+  "source_published_at": null,
+  "value": 1.08057,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:45:00Z",
+  "source_published_at": null,
+  "value": 0.29164,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:00:00Z",
+  "source_published_at": null,
+  "value": 0.67252,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:15:00Z",
+  "source_published_at": null,
+  "value": 0.03411,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:30:00Z",
+  "source_published_at": null,
+  "value": 0.58874,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:45:00Z",
+  "source_published_at": null,
+  "value": -0.65835,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:00:00Z",
+  "source_published_at": null,
+  "value": -0.0784,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:15:00Z",
+  "source_published_at": null,
+  "value": 0.21346,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:30:00Z",
+  "source_published_at": null,
+  "value": -0.28811,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:45:00Z",
+  "source_published_at": null,
+  "value": -0.1955,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:00:00Z",
+  "source_published_at": null,
+  "value": 0.14512,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:15:00Z",
+  "source_published_at": null,
+  "value": -0.82429,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:30:00Z",
+  "source_published_at": null,
+  "value": -0.73342,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:45:00Z",
+  "source_published_at": null,
+  "value": -0.57777,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:00:00Z",
+  "source_published_at": null,
+  "value": -0.04584,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:15:00Z",
+  "source_published_at": null,
+  "value": -0.16851,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:30:00Z",
+  "source_published_at": null,
+  "value": -0.15044,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:45:00Z",
+  "source_published_at": null,
+  "value": -0.12767,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:00:00Z",
+  "source_published_at": null,
+  "value": -0.25114,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:15:00Z",
+  "source_published_at": null,
+  "value": -0.12944,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:30:00Z",
+  "source_published_at": null,
+  "value": -0.16584,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:45:00Z",
+  "source_published_at": null,
+  "value": -0.19338,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:00:00Z",
+  "source_published_at": null,
+  "value": -0.06475,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:15:00Z",
+  "source_published_at": null,
+  "value": 0.15685,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:30:00Z",
+  "source_published_at": null,
+  "value": -0.64177,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:45:00Z",
+  "source_published_at": null,
+  "value": -0.03739,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:00:00Z",
+  "source_published_at": null,
+  "value": -0.03429,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:15:00Z",
+  "source_published_at": null,
+  "value": 0.58247,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:30:00Z",
+  "source_published_at": null,
+  "value": -0.52055,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:45:00Z",
+  "source_published_at": null,
+  "value": -0.20838,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:00:00Z",
+  "source_published_at": null,
+  "value": -0.16958,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:15:00Z",
+  "source_published_at": null,
+  "value": -0.25987,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:30:00Z",
+  "source_published_at": null,
+  "value": -0.03636,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:45:00Z",
+  "source_published_at": null,
+  "value": -0.25802,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:00:00Z",
+  "source_published_at": null,
+  "value": 0.68827,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:15:00Z",
+  "source_published_at": null,
+  "value": 0.63604,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:30:00Z",
+  "source_published_at": null,
+  "value": 1.69919,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:45:00Z",
+  "source_published_at": null,
+  "value": 3.19272,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:00:00Z",
+  "source_published_at": null,
+  "value": 1.261,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:15:00Z",
+  "source_published_at": null,
+  "value": 1.59422,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:30:00Z",
+  "source_published_at": null,
+  "value": 0.06013,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:45:00Z",
+  "source_published_at": null,
+  "value": 1.09301,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:00:00Z",
+  "source_published_at": null,
+  "value": 1.58559,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:15:00Z",
+  "source_published_at": null,
+  "value": 1.6426,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:30:00Z",
+  "source_published_at": null,
+  "value": -0.65566,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:45:00Z",
+  "source_published_at": null,
+  "value": 0.17881,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:00:00Z",
+  "source_published_at": null,
+  "value": -0.34213,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:15:00Z",
+  "source_published_at": null,
+  "value": -0.18115,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:30:00Z",
+  "source_published_at": null,
+  "value": -0.10408,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:45:00Z",
+  "source_published_at": null,
+  "value": 0.16354,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:00:00Z",
+  "source_published_at": null,
+  "value": 0.52136,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:15:00Z",
+  "source_published_at": null,
+  "value": 0.401,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:30:00Z",
+  "source_published_at": null,
+  "value": 0.64561,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:45:00Z",
+  "source_published_at": null,
+  "value": -0.84775,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:00:00Z",
+  "source_published_at": null,
+  "value": 0.14463,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:15:00Z",
+  "source_published_at": null,
+  "value": -0.68673,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:30:00Z",
+  "source_published_at": null,
+  "value": -1.09216,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:45:00Z",
+  "source_published_at": null,
+  "value": -1.07048,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:00:00Z",
+  "source_published_at": null,
+  "value": -0.82925,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:15:00Z",
+  "source_published_at": null,
+  "value": -3.33122,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:30:00Z",
+  "source_published_at": null,
+  "value": -4.00691,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:45:00Z",
+  "source_published_at": null,
+  "value": -3.56508,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:00:00Z",
+  "source_published_at": null,
+  "value": -1.64148,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:15:00Z",
+  "source_published_at": null,
+  "value": -0.44332,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:30:00Z",
+  "source_published_at": null,
+  "value": -0.97022,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:45:00Z",
+  "source_published_at": null,
+  "value": -0.24433,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:00:00Z",
+  "source_published_at": null,
+  "value": -0.61822,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:15:00Z",
+  "source_published_at": null,
+  "value": -0.37775,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:30:00Z",
+  "source_published_at": null,
+  "value": -0.31271,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:45:00Z",
+  "source_published_at": null,
+  "value": -0.72707,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:00:00Z",
+  "source_published_at": null,
+  "value": -0.69427,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:15:00Z",
+  "source_published_at": null,
+  "value": -0.31932,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:30:00Z",
+  "source_published_at": null,
+  "value": 0.0455,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:45:00Z",
+  "source_published_at": null,
+  "value": 0.15983,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:00:00Z",
+  "source_published_at": null,
+  "value": 0.07048,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:15:00Z",
+  "source_published_at": null,
+  "value": 0.01096,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:30:00Z",
+  "source_published_at": null,
+  "value": 0.02484,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:45:00Z",
+  "source_published_at": null,
+  "value": 0.08602,
+  "variable": "rounded_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:00:00Z",
+  "source_published_at": null,
+  "value": 5025.94,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:15:00Z",
+  "source_published_at": null,
+  "value": 5069.49,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:30:00Z",
+  "source_published_at": null,
+  "value": 5329.23,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:45:00Z",
+  "source_published_at": null,
+  "value": 4871.03,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:00:00Z",
+  "source_published_at": null,
+  "value": 5033.65,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:15:00Z",
+  "source_published_at": null,
+  "value": 5253.85,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:30:00Z",
+  "source_published_at": null,
+  "value": 4892.61,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:45:00Z",
+  "source_published_at": null,
+  "value": 4936.03,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:00:00Z",
+  "source_published_at": null,
+  "value": 4895.96,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:15:00Z",
+  "source_published_at": null,
+  "value": 4914.32,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:30:00Z",
+  "source_published_at": null,
+  "value": 4864.42,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:45:00Z",
+  "source_published_at": null,
+  "value": 4862.78,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:00:00Z",
+  "source_published_at": null,
+  "value": 4800.49,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:15:00Z",
+  "source_published_at": null,
+  "value": 4774.42,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:30:00Z",
+  "source_published_at": null,
+  "value": 0.0,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:45:00Z",
+  "source_published_at": null,
+  "value": 5112.71,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:00:00Z",
+  "source_published_at": null,
+  "value": 5529.52,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:15:00Z",
+  "source_published_at": null,
+  "value": 4655.19,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:30:00Z",
+  "source_published_at": null,
+  "value": 2775.99,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:45:00Z",
+  "source_published_at": null,
+  "value": 4728.62,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:00:00Z",
+  "source_published_at": null,
+  "value": 4956.0,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:15:00Z",
+  "source_published_at": null,
+  "value": 5237.99,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:30:00Z",
+  "source_published_at": null,
+  "value": 5284.76,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:45:00Z",
+  "source_published_at": null,
+  "value": 5228.99,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:00:00Z",
+  "source_published_at": null,
+  "value": 0.0,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:15:00Z",
+  "source_published_at": null,
+  "value": 6381.29,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:30:00Z",
+  "source_published_at": null,
+  "value": 6779.9,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:45:00Z",
+  "source_published_at": null,
+  "value": 6842.96,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:00:00Z",
+  "source_published_at": null,
+  "value": 7729.0,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:15:00Z",
+  "source_published_at": null,
+  "value": 7906.79,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:30:00Z",
+  "source_published_at": null,
+  "value": 7794.79,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:45:00Z",
+  "source_published_at": null,
+  "value": 7705.6,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:00:00Z",
+  "source_published_at": null,
+  "value": 7960.96,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:15:00Z",
+  "source_published_at": null,
+  "value": 8909.14,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:30:00Z",
+  "source_published_at": null,
+  "value": 8995.84,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:45:00Z",
+  "source_published_at": null,
+  "value": 9409.59,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:00:00Z",
+  "source_published_at": null,
+  "value": 9006.8,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:15:00Z",
+  "source_published_at": null,
+  "value": 8801.76,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:30:00Z",
+  "source_published_at": null,
+  "value": 8772.35,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:45:00Z",
+  "source_published_at": null,
+  "value": 8113.1,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:00:00Z",
+  "source_published_at": null,
+  "value": 8228.13,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:15:00Z",
+  "source_published_at": null,
+  "value": 8159.03,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:30:00Z",
+  "source_published_at": null,
+  "value": 8097.07,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:45:00Z",
+  "source_published_at": null,
+  "value": 8032.29,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:00:00Z",
+  "source_published_at": null,
+  "value": 8150.51,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:15:00Z",
+  "source_published_at": null,
+  "value": 8099.26,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:30:00Z",
+  "source_published_at": null,
+  "value": 8089.26,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:45:00Z",
+  "source_published_at": null,
+  "value": 9275.05,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:00:00Z",
+  "source_published_at": null,
+  "value": 7991.85,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:15:00Z",
+  "source_published_at": null,
+  "value": 8001.97,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:30:00Z",
+  "source_published_at": null,
+  "value": 8411.35,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:45:00Z",
+  "source_published_at": null,
+  "value": 8621.05,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:00:00Z",
+  "source_published_at": null,
+  "value": 9635.39,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:15:00Z",
+  "source_published_at": null,
+  "value": 9328.85,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:30:00Z",
+  "source_published_at": null,
+  "value": 9352.57,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:45:00Z",
+  "source_published_at": null,
+  "value": 9369.44,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:00:00Z",
+  "source_published_at": null,
+  "value": 9213.61,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:15:00Z",
+  "source_published_at": null,
+  "value": 9641.14,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:30:00Z",
+  "source_published_at": null,
+  "value": 9870.04,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:45:00Z",
+  "source_published_at": null,
+  "value": 9934.29,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:00:00Z",
+  "source_published_at": null,
+  "value": 9458.56,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:15:00Z",
+  "source_published_at": null,
+  "value": 9576.09,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:30:00Z",
+  "source_published_at": null,
+  "value": 9173.32,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:45:00Z",
+  "source_published_at": null,
+  "value": 10111.9,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:00:00Z",
+  "source_published_at": null,
+  "value": 9877.86,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:15:00Z",
+  "source_published_at": null,
+  "value": 10744.87,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:30:00Z",
+  "source_published_at": null,
+  "value": 10707.33,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:45:00Z",
+  "source_published_at": null,
+  "value": 10884.63,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:00:00Z",
+  "source_published_at": null,
+  "value": 11103.15,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:15:00Z",
+  "source_published_at": null,
+  "value": 10587.68,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:30:00Z",
+  "source_published_at": null,
+  "value": 10622.72,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:45:00Z",
+  "source_published_at": null,
+  "value": 10574.74,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:00:00Z",
+  "source_published_at": null,
+  "value": 10023.32,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:15:00Z",
+  "source_published_at": null,
+  "value": 10009.27,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:30:00Z",
+  "source_published_at": null,
+  "value": 10514.29,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:45:00Z",
+  "source_published_at": null,
+  "value": 9958.97,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:00:00Z",
+  "source_published_at": null,
+  "value": 9567.04,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:15:00Z",
+  "source_published_at": null,
+  "value": 9594.56,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:30:00Z",
+  "source_published_at": null,
+  "value": 9425.73,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:45:00Z",
+  "source_published_at": null,
+  "value": 9222.58,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:00:00Z",
+  "source_published_at": null,
+  "value": 8696.18,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:15:00Z",
+  "source_published_at": null,
+  "value": 8528.09,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:30:00Z",
+  "source_published_at": null,
+  "value": 8505.51,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:45:00Z",
+  "source_published_at": null,
+  "value": 8430.43,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:00:00Z",
+  "source_published_at": null,
+  "value": 9131.5,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:15:00Z",
+  "source_published_at": null,
+  "value": 8550.49,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:30:00Z",
+  "source_published_at": null,
+  "value": 7491.37,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:45:00Z",
+  "source_published_at": null,
+  "value": 7381.25,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:00:00Z",
+  "source_published_at": null,
+  "value": 7034.84,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:15:00Z",
+  "source_published_at": null,
+  "value": 6948.15,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:30:00Z",
+  "source_published_at": null,
+  "value": 7538.74,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:45:00Z",
+  "source_published_at": null,
+  "value": 6823.04,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:00:00Z",
+  "source_published_at": null,
+  "value": 6442.33,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:15:00Z",
+  "source_published_at": null,
+  "value": 6375.12,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:30:00Z",
+  "source_published_at": null,
+  "value": 6375.51,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:45:00Z",
+  "source_published_at": null,
+  "value": 6281.14,
+  "variable": "settl_counter_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:00:00Z",
+  "source_published_at": null,
+  "value": 5025.94,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:15:00Z",
+  "source_published_at": null,
+  "value": 5069.49,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:30:00Z",
+  "source_published_at": null,
+  "value": 5329.23,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:45:00Z",
+  "source_published_at": null,
+  "value": 4871.03,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:00:00Z",
+  "source_published_at": null,
+  "value": 5033.65,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:15:00Z",
+  "source_published_at": null,
+  "value": 5253.85,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:30:00Z",
+  "source_published_at": null,
+  "value": 4892.61,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:45:00Z",
+  "source_published_at": null,
+  "value": 4936.03,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:00:00Z",
+  "source_published_at": null,
+  "value": 4895.96,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:15:00Z",
+  "source_published_at": null,
+  "value": 4914.32,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:30:00Z",
+  "source_published_at": null,
+  "value": 4864.42,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:45:00Z",
+  "source_published_at": null,
+  "value": 4862.78,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:00:00Z",
+  "source_published_at": null,
+  "value": 4800.49,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:15:00Z",
+  "source_published_at": null,
+  "value": 4774.42,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:30:00Z",
+  "source_published_at": null,
+  "value": 0.0,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:45:00Z",
+  "source_published_at": null,
+  "value": 5112.71,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:00:00Z",
+  "source_published_at": null,
+  "value": 5529.52,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:15:00Z",
+  "source_published_at": null,
+  "value": 4655.19,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:30:00Z",
+  "source_published_at": null,
+  "value": 2775.99,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:45:00Z",
+  "source_published_at": null,
+  "value": 4728.62,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:00:00Z",
+  "source_published_at": null,
+  "value": 4956.0,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:15:00Z",
+  "source_published_at": null,
+  "value": 5237.99,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:30:00Z",
+  "source_published_at": null,
+  "value": 5284.76,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:45:00Z",
+  "source_published_at": null,
+  "value": 5228.99,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:00:00Z",
+  "source_published_at": null,
+  "value": 0.0,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:15:00Z",
+  "source_published_at": null,
+  "value": 6381.29,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:30:00Z",
+  "source_published_at": null,
+  "value": 6779.9,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:45:00Z",
+  "source_published_at": null,
+  "value": 6842.96,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:00:00Z",
+  "source_published_at": null,
+  "value": 7729.0,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:15:00Z",
+  "source_published_at": null,
+  "value": 7906.79,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:30:00Z",
+  "source_published_at": null,
+  "value": 7794.79,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:45:00Z",
+  "source_published_at": null,
+  "value": 7705.6,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:00:00Z",
+  "source_published_at": null,
+  "value": 7960.96,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:15:00Z",
+  "source_published_at": null,
+  "value": 8909.14,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:30:00Z",
+  "source_published_at": null,
+  "value": 8995.84,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:45:00Z",
+  "source_published_at": null,
+  "value": 9409.59,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:00:00Z",
+  "source_published_at": null,
+  "value": 9006.8,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:15:00Z",
+  "source_published_at": null,
+  "value": 8801.76,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:30:00Z",
+  "source_published_at": null,
+  "value": 8772.35,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:45:00Z",
+  "source_published_at": null,
+  "value": 8113.1,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:00:00Z",
+  "source_published_at": null,
+  "value": 8228.13,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:15:00Z",
+  "source_published_at": null,
+  "value": 8159.03,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:30:00Z",
+  "source_published_at": null,
+  "value": 8097.07,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:45:00Z",
+  "source_published_at": null,
+  "value": 8032.29,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:00:00Z",
+  "source_published_at": null,
+  "value": 8150.51,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:15:00Z",
+  "source_published_at": null,
+  "value": 8099.26,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:30:00Z",
+  "source_published_at": null,
+  "value": 8089.26,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:45:00Z",
+  "source_published_at": null,
+  "value": 9275.05,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:00:00Z",
+  "source_published_at": null,
+  "value": 7991.85,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:15:00Z",
+  "source_published_at": null,
+  "value": 8001.97,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:30:00Z",
+  "source_published_at": null,
+  "value": 8411.35,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:45:00Z",
+  "source_published_at": null,
+  "value": 8621.05,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:00:00Z",
+  "source_published_at": null,
+  "value": 9635.39,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:15:00Z",
+  "source_published_at": null,
+  "value": 9328.85,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:30:00Z",
+  "source_published_at": null,
+  "value": 9352.57,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:45:00Z",
+  "source_published_at": null,
+  "value": 9369.44,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:00:00Z",
+  "source_published_at": null,
+  "value": 9213.61,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:15:00Z",
+  "source_published_at": null,
+  "value": 9641.14,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:30:00Z",
+  "source_published_at": null,
+  "value": 9870.04,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:45:00Z",
+  "source_published_at": null,
+  "value": 9934.29,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:00:00Z",
+  "source_published_at": null,
+  "value": 9458.56,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:15:00Z",
+  "source_published_at": null,
+  "value": 9576.09,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:30:00Z",
+  "source_published_at": null,
+  "value": 9173.32,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:45:00Z",
+  "source_published_at": null,
+  "value": 10111.9,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:00:00Z",
+  "source_published_at": null,
+  "value": 9877.86,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:15:00Z",
+  "source_published_at": null,
+  "value": 10744.87,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:30:00Z",
+  "source_published_at": null,
+  "value": 10707.33,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:45:00Z",
+  "source_published_at": null,
+  "value": 10884.63,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:00:00Z",
+  "source_published_at": null,
+  "value": 11103.15,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:15:00Z",
+  "source_published_at": null,
+  "value": 10587.68,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:30:00Z",
+  "source_published_at": null,
+  "value": 10622.72,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:45:00Z",
+  "source_published_at": null,
+  "value": 10574.74,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:00:00Z",
+  "source_published_at": null,
+  "value": 10023.32,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:15:00Z",
+  "source_published_at": null,
+  "value": 10009.27,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:30:00Z",
+  "source_published_at": null,
+  "value": 10514.29,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:45:00Z",
+  "source_published_at": null,
+  "value": 9958.97,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:00:00Z",
+  "source_published_at": null,
+  "value": 9567.04,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:15:00Z",
+  "source_published_at": null,
+  "value": 9594.56,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:30:00Z",
+  "source_published_at": null,
+  "value": 9425.73,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:45:00Z",
+  "source_published_at": null,
+  "value": 9222.58,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:00:00Z",
+  "source_published_at": null,
+  "value": 8696.18,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:15:00Z",
+  "source_published_at": null,
+  "value": 8528.09,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:30:00Z",
+  "source_published_at": null,
+  "value": 8505.51,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:45:00Z",
+  "source_published_at": null,
+  "value": 8430.43,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:00:00Z",
+  "source_published_at": null,
+  "value": 9131.5,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:15:00Z",
+  "source_published_at": null,
+  "value": 8550.49,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:30:00Z",
+  "source_published_at": null,
+  "value": 7491.37,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:45:00Z",
+  "source_published_at": null,
+  "value": 7381.25,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:00:00Z",
+  "source_published_at": null,
+  "value": 7034.84,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:15:00Z",
+  "source_published_at": null,
+  "value": 6948.15,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:30:00Z",
+  "source_published_at": null,
+  "value": 7538.74,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:45:00Z",
+  "source_published_at": null,
+  "value": 6823.04,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:00:00Z",
+  "source_published_at": null,
+  "value": 6442.33,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:15:00Z",
+  "source_published_at": null,
+  "value": 6375.12,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:30:00Z",
+  "source_published_at": null,
+  "value": 6375.51,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:45:00Z",
+  "source_published_at": null,
+  "value": 6281.14,
+  "variable": "settl_imbalance_price"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:00:00Z",
+  "source_published_at": null,
+  "value": 91.83285,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:15:00Z",
+  "source_published_at": null,
+  "value": 75.26985,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:30:00Z",
+  "source_published_at": null,
+  "value": 88.88005,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:45:00Z",
+  "source_published_at": null,
+  "value": 81.58282,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:00:00Z",
+  "source_published_at": null,
+  "value": 84.81288,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:15:00Z",
+  "source_published_at": null,
+  "value": 81.05607,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:30:00Z",
+  "source_published_at": null,
+  "value": 67.05153,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:45:00Z",
+  "source_published_at": null,
+  "value": 76.00928,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:00:00Z",
+  "source_published_at": null,
+  "value": 84.29175,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:15:00Z",
+  "source_published_at": null,
+  "value": 91.61298,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:30:00Z",
+  "source_published_at": null,
+  "value": 91.05431,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:45:00Z",
+  "source_published_at": null,
+  "value": 93.51346,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:00:00Z",
+  "source_published_at": null,
+  "value": 98.71396,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:15:00Z",
+  "source_published_at": null,
+  "value": 91.23082,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:30:00Z",
+  "source_published_at": null,
+  "value": 92.03361,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:45:00Z",
+  "source_published_at": null,
+  "value": 89.96277,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:00:00Z",
+  "source_published_at": null,
+  "value": 84.96514,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:15:00Z",
+  "source_published_at": null,
+  "value": 87.33258,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:30:00Z",
+  "source_published_at": null,
+  "value": 92.40953,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:45:00Z",
+  "source_published_at": null,
+  "value": 93.78448,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:00:00Z",
+  "source_published_at": null,
+  "value": 98.37792,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:15:00Z",
+  "source_published_at": null,
+  "value": 95.92325,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:30:00Z",
+  "source_published_at": null,
+  "value": 86.35366,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:45:00Z",
+  "source_published_at": null,
+  "value": 96.71233,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:00:00Z",
+  "source_published_at": null,
+  "value": 101.38878,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:15:00Z",
+  "source_published_at": null,
+  "value": 86.20948,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:30:00Z",
+  "source_published_at": null,
+  "value": 90.94373,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:45:00Z",
+  "source_published_at": null,
+  "value": 104.47896,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:00:00Z",
+  "source_published_at": null,
+  "value": 96.98694,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:15:00Z",
+  "source_published_at": null,
+  "value": 84.23089,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:30:00Z",
+  "source_published_at": null,
+  "value": 84.65908,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:45:00Z",
+  "source_published_at": null,
+  "value": 86.47617,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:00:00Z",
+  "source_published_at": null,
+  "value": 90.38166,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:15:00Z",
+  "source_published_at": null,
+  "value": 104.65741,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:30:00Z",
+  "source_published_at": null,
+  "value": 111.60938,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:45:00Z",
+  "source_published_at": null,
+  "value": 127.62927,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:00:00Z",
+  "source_published_at": null,
+  "value": 134.0615,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:15:00Z",
+  "source_published_at": null,
+  "value": 132.39168,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:30:00Z",
+  "source_published_at": null,
+  "value": 143.90862,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:45:00Z",
+  "source_published_at": null,
+  "value": 152.16348,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:00:00Z",
+  "source_published_at": null,
+  "value": 176.06139,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:15:00Z",
+  "source_published_at": null,
+  "value": 174.89617,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:30:00Z",
+  "source_published_at": null,
+  "value": 183.39705,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:45:00Z",
+  "source_published_at": null,
+  "value": 178.32855,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:00:00Z",
+  "source_published_at": null,
+  "value": 167.29985,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:15:00Z",
+  "source_published_at": null,
+  "value": 150.86321,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:30:00Z",
+  "source_published_at": null,
+  "value": 139.58811,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:45:00Z",
+  "source_published_at": null,
+  "value": 165.69668,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:00:00Z",
+  "source_published_at": null,
+  "value": 158.52614,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:15:00Z",
+  "source_published_at": null,
+  "value": 153.33369,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:30:00Z",
+  "source_published_at": null,
+  "value": 149.7463,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:45:00Z",
+  "source_published_at": null,
+  "value": 148.94962,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:00:00Z",
+  "source_published_at": null,
+  "value": 169.94199,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:15:00Z",
+  "source_published_at": null,
+  "value": 197.40712,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:30:00Z",
+  "source_published_at": null,
+  "value": 188.35083,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:45:00Z",
+  "source_published_at": null,
+  "value": 187.13844,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:00:00Z",
+  "source_published_at": null,
+  "value": 177.23934,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:15:00Z",
+  "source_published_at": null,
+  "value": 179.25504,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:30:00Z",
+  "source_published_at": null,
+  "value": 172.86067,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:45:00Z",
+  "source_published_at": null,
+  "value": 156.31405,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:00:00Z",
+  "source_published_at": null,
+  "value": 146.12375,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:15:00Z",
+  "source_published_at": null,
+  "value": 134.80464,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:30:00Z",
+  "source_published_at": null,
+  "value": 132.45792,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:45:00Z",
+  "source_published_at": null,
+  "value": 136.13961,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:00:00Z",
+  "source_published_at": null,
+  "value": 136.03259,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:15:00Z",
+  "source_published_at": null,
+  "value": 129.46611,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:30:00Z",
+  "source_published_at": null,
+  "value": 109.65118,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:45:00Z",
+  "source_published_at": null,
+  "value": 101.97304,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:00:00Z",
+  "source_published_at": null,
+  "value": 100.28496,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:15:00Z",
+  "source_published_at": null,
+  "value": 94.18674,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:30:00Z",
+  "source_published_at": null,
+  "value": 103.38575,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:45:00Z",
+  "source_published_at": null,
+  "value": 111.09763,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:00:00Z",
+  "source_published_at": null,
+  "value": 101.89505,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:15:00Z",
+  "source_published_at": null,
+  "value": 94.26743,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:30:00Z",
+  "source_published_at": null,
+  "value": 88.11356,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:45:00Z",
+  "source_published_at": null,
+  "value": 89.20834,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:00:00Z",
+  "source_published_at": null,
+  "value": 79.64845,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:15:00Z",
+  "source_published_at": null,
+  "value": 85.24134,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:30:00Z",
+  "source_published_at": null,
+  "value": 104.86073,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:45:00Z",
+  "source_published_at": null,
+  "value": 108.11592,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:00:00Z",
+  "source_published_at": null,
+  "value": 90.65042,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:15:00Z",
+  "source_published_at": null,
+  "value": 80.59672,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:30:00Z",
+  "source_published_at": null,
+  "value": 74.0647,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:45:00Z",
+  "source_published_at": null,
+  "value": 70.93267,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:00:00Z",
+  "source_published_at": null,
+  "value": 73.02948,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:15:00Z",
+  "source_published_at": null,
+  "value": 77.01441,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:30:00Z",
+  "source_published_at": null,
+  "value": 63.75447,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:45:00Z",
+  "source_published_at": null,
+  "value": 83.46905,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:00:00Z",
+  "source_published_at": null,
+  "value": 70.82843,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:15:00Z",
+  "source_published_at": null,
+  "value": 78.90356,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:30:00Z",
+  "source_published_at": null,
+  "value": 82.24696,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:45:00Z",
+  "source_published_at": null,
+  "value": 86.99349,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:00:00Z",
+  "source_published_at": null,
+  "value": 84.30526,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:15:00Z",
+  "source_published_at": null,
+  "value": 77.35656,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:30:00Z",
+  "source_published_at": null,
+  "value": 77.47684,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:45:00Z",
+  "source_published_at": null,
+  "value": 83.34886,
+  "variable": "sum"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:00:00Z",
+  "source_published_at": null,
+  "value": -14.79745,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:15:00Z",
+  "source_published_at": null,
+  "value": -14.15491,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:30:00Z",
+  "source_published_at": null,
+  "value": -9.12178,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-25T23:45:00Z",
+  "source_published_at": null,
+  "value": -12.00699,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:00:00Z",
+  "source_published_at": null,
+  "value": -15.15904,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:15:00Z",
+  "source_published_at": null,
+  "value": -7.14883,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:30:00Z",
+  "source_published_at": null,
+  "value": -6.20821,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T00:45:00Z",
+  "source_published_at": null,
+  "value": -15.07086,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:00:00Z",
+  "source_published_at": null,
+  "value": -20.46577,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:15:00Z",
+  "source_published_at": null,
+  "value": -16.2518,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:30:00Z",
+  "source_published_at": null,
+  "value": -24.24898,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T01:45:00Z",
+  "source_published_at": null,
+  "value": -8.2422,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:00:00Z",
+  "source_published_at": null,
+  "value": -16.07875,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:15:00Z",
+  "source_published_at": null,
+  "value": -12.691,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:30:00Z",
+  "source_published_at": null,
+  "value": 1.44475,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T02:45:00Z",
+  "source_published_at": null,
+  "value": -4.56231,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:00:00Z",
+  "source_published_at": null,
+  "value": -5.92424,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:15:00Z",
+  "source_published_at": null,
+  "value": -4.87292,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:30:00Z",
+  "source_published_at": null,
+  "value": 1.15572,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T03:45:00Z",
+  "source_published_at": null,
+  "value": -9.90805,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:00:00Z",
+  "source_published_at": null,
+  "value": -18.49675,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:15:00Z",
+  "source_published_at": null,
+  "value": -33.12097,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:30:00Z",
+  "source_published_at": null,
+  "value": -8.94422,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T04:45:00Z",
+  "source_published_at": null,
+  "value": -27.70893,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:00:00Z",
+  "source_published_at": null,
+  "value": 5.14592,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:15:00Z",
+  "source_published_at": null,
+  "value": -2.0381,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:30:00Z",
+  "source_published_at": null,
+  "value": -27.91846,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T05:45:00Z",
+  "source_published_at": null,
+  "value": -27.59762,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:00:00Z",
+  "source_published_at": null,
+  "value": -17.1243,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:15:00Z",
+  "source_published_at": null,
+  "value": -24.78121,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:30:00Z",
+  "source_published_at": null,
+  "value": -27.59395,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T06:45:00Z",
+  "source_published_at": null,
+  "value": -30.55366,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:00:00Z",
+  "source_published_at": null,
+  "value": -28.84644,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:15:00Z",
+  "source_published_at": null,
+  "value": -44.45405,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:30:00Z",
+  "source_published_at": null,
+  "value": -46.65506,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T07:45:00Z",
+  "source_published_at": null,
+  "value": -42.42723,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:00:00Z",
+  "source_published_at": null,
+  "value": -16.72354,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:15:00Z",
+  "source_published_at": null,
+  "value": -10.03405,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:30:00Z",
+  "source_published_at": null,
+  "value": -24.51811,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T08:45:00Z",
+  "source_published_at": null,
+  "value": -16.29552,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:00:00Z",
+  "source_published_at": null,
+  "value": -28.06043,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:15:00Z",
+  "source_published_at": null,
+  "value": -27.04024,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:30:00Z",
+  "source_published_at": null,
+  "value": -30.42806,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T09:45:00Z",
+  "source_published_at": null,
+  "value": -29.63294,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:00:00Z",
+  "source_published_at": null,
+  "value": -34.29093,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:15:00Z",
+  "source_published_at": null,
+  "value": -23.87213,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:30:00Z",
+  "source_published_at": null,
+  "value": -10.81909,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T10:45:00Z",
+  "source_published_at": null,
+  "value": -9.745,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:00:00Z",
+  "source_published_at": null,
+  "value": -21.64132,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:15:00Z",
+  "source_published_at": null,
+  "value": -11.09871,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:30:00Z",
+  "source_published_at": null,
+  "value": -13.83991,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T11:45:00Z",
+  "source_published_at": null,
+  "value": -21.41906,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:00:00Z",
+  "source_published_at": null,
+  "value": -4.69127,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:15:00Z",
+  "source_published_at": null,
+  "value": -2.99019,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:30:00Z",
+  "source_published_at": null,
+  "value": -5.03514,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T12:45:00Z",
+  "source_published_at": null,
+  "value": -7.50725,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:00:00Z",
+  "source_published_at": null,
+  "value": -35.96229,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:15:00Z",
+  "source_published_at": null,
+  "value": -39.0514,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:30:00Z",
+  "source_published_at": null,
+  "value": -39.76983,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T13:45:00Z",
+  "source_published_at": null,
+  "value": -42.00801,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:00:00Z",
+  "source_published_at": null,
+  "value": -23.31803,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:15:00Z",
+  "source_published_at": null,
+  "value": -29.0615,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:30:00Z",
+  "source_published_at": null,
+  "value": -28.96251,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T14:45:00Z",
+  "source_published_at": null,
+  "value": -52.30636,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:00:00Z",
+  "source_published_at": null,
+  "value": -69.99209,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:15:00Z",
+  "source_published_at": null,
+  "value": -82.80552,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:30:00Z",
+  "source_published_at": null,
+  "value": -69.57776,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T15:45:00Z",
+  "source_published_at": null,
+  "value": -56.77144,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:00:00Z",
+  "source_published_at": null,
+  "value": -62.48836,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:15:00Z",
+  "source_published_at": null,
+  "value": -51.9122,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:30:00Z",
+  "source_published_at": null,
+  "value": -55.74763,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T16:45:00Z",
+  "source_published_at": null,
+  "value": -55.15377,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:00:00Z",
+  "source_published_at": null,
+  "value": -43.59984,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:15:00Z",
+  "source_published_at": null,
+  "value": -43.6231,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:30:00Z",
+  "source_published_at": null,
+  "value": -36.56961,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T17:45:00Z",
+  "source_published_at": null,
+  "value": -31.02455,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:00:00Z",
+  "source_published_at": null,
+  "value": -23.90237,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:15:00Z",
+  "source_published_at": null,
+  "value": -35.49541,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:30:00Z",
+  "source_published_at": null,
+  "value": -34.04123,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T18:45:00Z",
+  "source_published_at": null,
+  "value": -39.90979,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:00:00Z",
+  "source_published_at": null,
+  "value": -31.62198,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:15:00Z",
+  "source_published_at": null,
+  "value": -33.156,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:30:00Z",
+  "source_published_at": null,
+  "value": -18.21435,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T19:45:00Z",
+  "source_published_at": null,
+  "value": -28.49298,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:00:00Z",
+  "source_published_at": null,
+  "value": -34.80343,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:15:00Z",
+  "source_published_at": null,
+  "value": -31.53285,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:30:00Z",
+  "source_published_at": null,
+  "value": -8.97998,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T20:45:00Z",
+  "source_published_at": null,
+  "value": -6.5827,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:00:00Z",
+  "source_published_at": null,
+  "value": -23.89308,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:15:00Z",
+  "source_published_at": null,
+  "value": -20.66295,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:30:00Z",
+  "source_published_at": null,
+  "value": -20.21531,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T21:45:00Z",
+  "source_published_at": null,
+  "value": -16.55956,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:00:00Z",
+  "source_published_at": null,
+  "value": -26.44725,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:15:00Z",
+  "source_published_at": null,
+  "value": -30.56043,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:30:00Z",
+  "source_published_at": null,
+  "value": -29.03171,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-11-26T22:45:00Z",
+  "source_published_at": null,
+  "value": -20.41673,
+  "variable": "system_imbalance"
+ }
+]

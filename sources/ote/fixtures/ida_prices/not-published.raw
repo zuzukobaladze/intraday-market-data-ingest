@@ -1,0 +1,1 @@
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><GetIDAPricePeriodEResponse xmlns="http://www.ote-cr.cz/schema/service/public"><Result/></GetIDAPricePeriodEResponse></soap:Body></soap:Envelope>
