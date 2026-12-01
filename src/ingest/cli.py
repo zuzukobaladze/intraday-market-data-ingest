@@ -18,7 +18,7 @@ import psycopg.conninfo
 from ingest import db
 from ingest.devtools import golden as golden_cmd
 from ingest.devtools import record as record_cmd
-from ingest.devtools import scaffold
+from ingest.devtools import scaffold, scope
 from ingest.devtools.fixtures import AuthoringError, FetchFailed
 from ingest.devtools.source_lint import lint_sources
 from ingest.manifest import ManifestError
@@ -50,6 +50,9 @@ def _parser() -> argparse.ArgumentParser:
             )
             c.add_argument("--to", dest="end", type=date.fromisoformat, required=True)
     sub.add_parser("lint-sources")
+    cs = sub.add_parser("check-scope")
+    cs.add_argument("--base", required=True, help="git ref the branch is compared to")
+    cs.add_argument("--allow-shared", action="store_true")
     sub.add_parser("new-source").add_argument("id")
     rec = sub.add_parser("record")
     rec.add_argument("source")
@@ -104,6 +107,8 @@ def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
         violations = lint_sources(args.sources)
         print("\n".join(violations) or "sources: no violations")
         return 1 if violations else 0
+    if args.command == "check-scope":
+        return _check_scope(args.base, args.allow_shared)
     if args.command in ("new-source", "record", "golden"):
         return _author(args)
     url = os.environ.get("DATABASE_URL")
@@ -152,6 +157,27 @@ def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
                 )
     _log(source, args, window, result, time.monotonic() - started)
     return 1 if result.outcome == "failed" else 0
+
+
+def _check_scope(base: str, allow_shared: bool) -> int:
+    try:
+        changed = scope.changed_paths(base)
+    except AuthoringError as e:
+        raise UsageError(str(e)) from e
+    kind = scope.classify(changed)
+    print(f"scope: {kind} change ({len(changed)} files)")
+    if kind == "source" or allow_shared:
+        return 0
+    outside = scope.out_of_scope(changed)
+    if outside:
+        print("A source change may touch only sources/<id>/. Out of scope:")
+        print("\n".join(f"  {p}" for p in outside))
+    else:
+        touched = ", ".join(sorted(scope.sources_touched(changed)))
+        print(f"One pull request, one source; this one touches: {touched}")
+    print("If this is a deliberate shared-code change, add the pull request label")
+    print("`shared-change` (it also needs the integration tests).")
+    return 1
 
 
 def _author(args: argparse.Namespace) -> int:
