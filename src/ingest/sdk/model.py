@@ -31,19 +31,21 @@ class Observation(BaseModel):
     area: str
     variable: str
     delivery_start: UtcDatetime
-    value: Annotated[float | None, Field(allow_inf_nan=False)]
+    # strict: no "1.5" or True slipping through as a number (ints still allowed)
+    value: Annotated[float | None, Field(strict=True, allow_inf_nan=False)]
     source_published_at: UtcDatetime | None = None
 
 
 class RawPayload(BaseModel):
     """An HTTP response exactly as received, kept so it can be parsed again later."""
 
+    # Frozen but not hashable: `meta` is a dict.
     model_config = ConfigDict(frozen=True)
 
     content: bytes
     media_type: str
     url: str
-    status: int
+    status: Annotated[int, Field(strict=True)]
     fetched_at: UtcDatetime
     meta: dict[str, str] = Field(default_factory=dict)
 

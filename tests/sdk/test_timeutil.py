@@ -4,6 +4,7 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 from hypothesis import example, given
 from hypothesis import strategies as st
+
 from ingest.sdk.timeutil import period_start_utc, periods_in_day
 
 PRG = "Europe/Prague"
@@ -107,3 +108,11 @@ def test_periods_are_contiguous_and_cover_the_day(day: date) -> None:
     assert starts[-1] + timedelta(minutes=15) == period_start_utc(
         day + timedelta(days=1), 1, PRG
     )
+
+
+@pytest.mark.parametrize("resolution", [timedelta(0), timedelta(minutes=-15)])
+def test_non_positive_resolution_raises(resolution: timedelta) -> None:
+    with pytest.raises(ValueError):
+        periods_in_day(date(2026, 11, 29), PRG, resolution)
+    with pytest.raises(ValueError):
+        period_start_utc(date(2026, 11, 29), 1, PRG, resolution)

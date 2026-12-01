@@ -19,6 +19,9 @@ def periods_in_day(
     day: date, tz: str, resolution: timedelta = DEFAULT_RESOLUTION
 ) -> int:
     """Number of periods in the local calendar day `day` (e.g. 92, 96 or 100)."""
+    # Also guards period_start_utc, which calls this first.
+    if resolution <= timedelta(0):
+        raise ValueError(f"resolution must be positive, got {resolution}")
     day_start = _local_midnight_utc(day, tz)
     next_day_start = _local_midnight_utc(day + timedelta(days=1), tz)
     return (next_day_start - day_start) // resolution

@@ -187,3 +187,27 @@ def test_dataset_protocol_accepts_matching_class() -> None:
     # mypy checks the structural match; at runtime just exercise it.
     ds: Dataset = _MinimalDataset()
     assert list(ds.parse(make_raw())) == [make_obs()]
+
+
+def test_observation_value_numeric_string_raises() -> None:
+    with pytest.raises(ValidationError):
+        make_obs(value="1.5")
+
+
+def test_observation_value_bool_raises() -> None:
+    with pytest.raises(ValidationError):
+        make_obs(value=True)
+
+
+def test_observation_value_int_accepted_as_float() -> None:
+    assert make_obs(value=3).value == 3.0
+
+
+def test_raw_payload_status_bool_raises() -> None:
+    with pytest.raises(ValidationError):
+        make_raw(status=True)
+
+
+def test_raw_payload_status_string_raises() -> None:
+    with pytest.raises(ValidationError):
+        make_raw(status="200")
