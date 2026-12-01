@@ -1,0 +1,93 @@
+[project]
+name = "ingest"
+version = "0.1.0"
+description = "Platform for scraping public intraday electricity-market data"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "pydantic>=2,<3",
+    "httpx",
+    "defusedxml",
+    "psycopg[binary]>=3",
+    "PyYAML",
+]
+
+[project.scripts]
+ingest = "ingest.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-socket",
+    "hypothesis",
+    "ruff",
+    "mypy",
+    "import-linter",
+    "types-PyYAML",
+    "types-defusedxml",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ingest"]
+
+[tool.ruff]
+src = ["src", "."]
+extend-exclude = ["docs", ".superpowers"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DTZ", "TID", "SIM", "RUF"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"httpx".msg = "Sources must use the SDK, not httpx."
+"requests".msg = "Sources must use the SDK, not requests."
+"urllib".msg = "Sources must use the SDK, not urllib."
+"socket".msg = "Sources must use the SDK, not socket."
+"boto3".msg = "Sources must use the SDK, not boto3."
+"psycopg".msg = "Sources must use the SDK, not psycopg."
+"subprocess".msg = "Sources must not spawn processes."
+"datetime.datetime.now".msg = "Sources must use the SDK clock."
+"datetime.datetime.utcnow".msg = "Sources must use the SDK clock."
+"datetime.datetime.today".msg = "Sources must use the SDK clock."
+"datetime.date.today".msg = "Sources must use the SDK clock."
+"time.time".msg = "Sources must use the SDK clock."
+
+[tool.ruff.lint.per-file-ignores]
+"src/ingest/**" = ["TID251"]
+"tests/**" = ["TID251"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["src", "sources", "tests"]
+explicit_package_bases = true
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+addopts = "--disable-socket --allow-hosts=127.0.0.1,localhost,::1 --strict-markers"
+markers = ["integration: needs the development database"]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.importlinter]
+root_packages = ["ingest", "sources"]
+
+[[tool.importlinter.contracts]]
+name = "Sources may import only ingest.sdk"
+type = "forbidden"
+source_modules = ["sources"]
+forbidden_modules = ["ingest"]
+allow_indirect_imports = true
+ignore_imports = ["sources.** -> ingest.sdk", "sources.** -> ingest.sdk.**"]
+unmatched_ignore_imports_alerting = "none"
+
+[[tool.importlinter.contracts]]
+name = "Shared code must not import sources, except the registry"
+type = "forbidden"
+source_modules = ["ingest"]
+forbidden_modules = ["sources"]
+allow_indirect_imports = true
+ignore_imports = ["ingest.registry -> sources.**", "ingest.registry -> sources"]
+unmatched_ignore_imports_alerting = "none"
