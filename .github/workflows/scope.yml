@@ -1,0 +1,42 @@
+# Path-scope check: a source change may touch only sources/<id>/, one source per pull
+# request; anything else needs the `shared-change` label.
+#
+# Runs on pull_request_target so the checker and this workflow always come from the
+# BASE branch: a pull request cannot edit its own judge. For that reason no pull-request
+# code is checked out or executed (only `git fetch` of its commits, then a diff of
+# paths), no dependencies are installed, and no secrets are used.
+#
+# Honest limit: this job always REPORTS. Making a red result BLOCK a merge needs it
+# marked as a required status check in the repository settings (availability depends on
+# the hosting plan), or a reviewer who looks at it.
+name: scope
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scope-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      BASE_REF: ${{ github.base_ref }}
+      SHARED_CHANGE: ${{ contains(github.event.pull_request.labels.*.name, 'shared-change') }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git fetch origin "refs/pull/$PR_NUMBER/head:refs/remotes/pr/head"
+      - run: |
+          flag=""
+          if [ "$SHARED_CHANGE" = "true" ]; then flag="--allow-shared"; fi
+          python3 src/ingest/devtools/scope.py --base "origin/$BASE_REF" --head refs/remotes/pr/head $flag
