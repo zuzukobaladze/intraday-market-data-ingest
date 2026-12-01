@@ -34,6 +34,7 @@ class _Dataset:
     """Subclasses set `operation`, `numeric`, `params`; `variable` may be overridden."""
 
     operation = ""
+    numeric: frozenset[str] = frozenset()
 
     def params(self, day: date) -> Iterable[tuple[Mapping[str, str], str]]:
         """Yield (extra request elements in WSDL order, meta label) per request."""
@@ -77,9 +78,17 @@ class _Dataset:
             if el.tag.rpartition("}")[2] == "Fault":
                 text = " ".join(t.strip() for t in el.itertext() if t.strip())
                 raise ParseError(f"SOAP fault: {text}")
+        if root.find(f".//{{{NS}}}Result") is None:
+            raise ParseError("no OTE Result element")
         for item in root.iter(f"{{{NS}}}Item"):
             fields = {c.tag.rpartition("}")[2]: (c.text or "").strip() for c in item}
             try:
+                if fields["PeriodResolution"] != "PT15M":
+                    raise ParseError(
+                        f"unexpected resolution {fields['PeriodResolution']}"
+                    )
+                if "Auction" in fields and fields["Auction"] != raw.meta.get("request"):
+                    raise ParseError(f"auction {fields['Auction']} was not requested")
                 start = period_start_utc(
                     date.fromisoformat(fields["Date"]), int(fields["PeriodIndex"]), TZ
                 )
@@ -93,8 +102,6 @@ class _Dataset:
                         )
             except (KeyError, ValueError) as e:
                 raise ParseError(f"malformed item {fields!r}: {e!r}") from e
-
-    numeric: frozenset[str] = frozenset()
 
     def variable(self, fields: Mapping[str, str], name: str) -> str:
         return _snake(name)

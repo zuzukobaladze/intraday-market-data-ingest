@@ -27,6 +27,7 @@ datasets:
     schedule: "*/5 * * * *"
     timezone: Europe/Prague
     lookback: P1D
+    lookahead: P1D
     freshness: PT1H
     period_indexed: true
     series:
@@ -40,8 +41,8 @@ datasets:
     freshness: P1D
     period_indexed: true
     series:
-      - {area: CZ, variable: price, unit: EUR/MWh, resolution: PT15M, min: -500, max: 4000}
-      - {area: CZ, variable: hourly_price, unit: EUR/MWh, resolution: PT15M, min: -500, max: 4000}
+      - {area: CZ, variable: price, unit: EUR/MWh, resolution: PT15M, min: -500, max: 4000}  # bounds track the SDAC harmonised clearing price limits (-500..4000); raise if they move
+      - {area: CZ, variable: hourly_price, unit: EUR/MWh, resolution: PT15M, min: -500, max: 4000}  # an hourly value repeated on each quarter-hour
       - {area: CZ, variable: volume_total, unit: MWh, resolution: PT15M, min: 0, max: 100000}
   imbalance_settlement:
     schedule: "0 * * * *"
