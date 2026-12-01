@@ -1,0 +1,23 @@
+# The reference source: no network, generated data. Copy this folder's shape, not its
+# values. `enabled: false` keeps it out of `ingest list` and out of deployment.
+id: example
+owner: Platform team
+description: Offline reference source with generated day-ahead prices, used by the contract tests.
+enabled: false
+terms:
+  url: https://example.invalid/terms
+  licence: Generated data, no provider
+  redistribution: true
+http:
+  base_url: https://example.invalid
+  rate_limit_per_minute: 60
+datasets:
+  prices:
+    schedule: "0 * * * *"
+    timezone: Europe/Prague
+    lookback: P1D
+    lookahead: P1D
+    freshness: PT3H
+    period_indexed: true  # periods are numbered 1..N within a local day: needs a clock-change fixture
+    series:
+      - {area: CZ, variable: price, unit: EUR/MWh, resolution: PT15M, min: -500, max: 4000}
