@@ -169,3 +169,14 @@ def test_guard_blocks_ignored_paths_under_dot_claude(repo: Path) -> None:
     # An agent must not be able to write the override file, even where git ignores it.
     assert guard(repo, ".claude/settings.local.json").returncode == 2
     assert guard(repo, "scratch/notes.md").returncode == 0
+
+
+@pytest.mark.parametrize(
+    "rel",
+    [".CLAUDE/settings.local.json", ".Claude/settings.local.json", "."],
+)
+def test_guard_dot_claude_is_case_insensitive_and_root_is_blocked(
+    repo: Path, rel: str
+) -> None:
+    (repo / ".gitignore").write_text(".CLAUDE/\n.Claude/\n")
+    assert guard(repo, rel).returncode == 2

@@ -66,7 +66,7 @@ def main() -> int:
         return 0
     # Never under .claude/: settings.local.json is often git-ignored and holds the
     # override.
-    if rel.parts[0] != ".claude" and is_ignored(root, path):
+    if rel.parts and rel.parts[0].casefold() != ".claude" and is_ignored(root, path):
         return 0
     print(MESSAGE.format(path=rel), file=sys.stderr)
     return 2

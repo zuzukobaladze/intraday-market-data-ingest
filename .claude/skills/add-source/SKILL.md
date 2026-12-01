@@ -33,7 +33,7 @@ Open the provider's website for the recorded day. Compare two or three values an
 
 ## Stop and ask the human when
 
-- the terms forbid or do not mention automated access;
+- the terms forbid automated access, or you can find no terms or licence at all;
 - the data needs a login, key or payment;
 - a check fails and the only fix you see is outside `sources/<id>/`, or in a test, another source's fixture, CI or config;
 - the contract (SDK, manifest fields) cannot express the source.
