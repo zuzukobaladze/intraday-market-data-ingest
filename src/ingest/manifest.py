@@ -62,10 +62,12 @@ class _UniqueKeyLoader(yaml.SafeLoader):
         seen: set[Any] = set()
         for key_node, _ in node.value:
             key = self.construct_object(key_node, deep=True)
-            if key in seen:
+            # Unhashable keys are left for super() to reject as a YAMLError.
+            if isinstance(key, Hashable) and key in seen:
                 line = key_node.start_mark.line + 1
                 raise yaml.YAMLError(f"duplicate key {key!r} (line {line})")
-            seen.add(key)
+            if isinstance(key, Hashable):
+                seen.add(key)
         return super().construct_mapping(node, deep)
 
 

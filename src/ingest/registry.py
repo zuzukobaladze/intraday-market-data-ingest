@@ -39,7 +39,7 @@ def _import_scraper(root: Path, source_id: str) -> ModuleType:
     name = f"_sources_{tag}.{source_id}.scraper"
     spec = importlib.util.spec_from_file_location(name, folder / "scraper.py")
     if spec is None or spec.loader is None:
-        raise RegistryError(f"{root / source_id}: cannot load scraper.py")
+        raise RegistryError(f"{folder}: cannot load scraper.py")
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     try:

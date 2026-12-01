@@ -90,3 +90,21 @@ def test_default_root_is_repo_sources(monkeypatch: pytest.MonkeyPatch) -> None:
         if p.is_dir() and not p.name.startswith(("_", "."))
     }
     assert set(discover()) == expected
+
+
+def test_repo_path_import_error_is_wrapped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Point the "repository sources package" at a temporary folder.
+    monkeypatch.setattr(sources, "__path__", [str(tmp_path)])
+    monkeypatch.setattr(sources, "__file__", str(tmp_path / "__init__.py"))
+    make(tmp_path, "zz_tmp")
+    (tmp_path / "zz_tmp" / "scraper.py").write_text('raise RuntimeError("boom")\n')
+    before = set(sys.modules)
+    try:
+        with pytest.raises(RegistryError, match=r"zz_tmp.*failed to import.*boom"):
+            discover(tmp_path)
+        assert "sources.zz_tmp.scraper" not in sys.modules
+    finally:
+        for m in set(sys.modules) - before:
+            del sys.modules[m]

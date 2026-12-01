@@ -104,7 +104,13 @@ def test_dataset_id_must_be_identifier(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     "old",
-    ["owner: team@example.com", "licence: CC-BY-4.0", "area: CZ,", "unit: EUR,"],
+    [
+        "owner: team@example.com",
+        "licence: CC-BY-4.0",
+        "area: CZ,",
+        "variable: price,",
+        "unit: EUR,",
+    ],
 )
 def test_empty_strings_rejected(tmp_path: Path, old: str) -> None:
     new = old.split(":")[0] + ': ""' + ("," if old.endswith(",") else "")
@@ -127,3 +133,8 @@ def test_not_utf8(tmp_path: Path) -> None:
 def test_non_finite_bounds(tmp_path: Path, old: str, bad_value: str) -> None:
     key = old.split(":")[0]
     bad(tmp_path, VALID.replace(old, f"{key}: {bad_value}"), "finite")
+
+
+def test_unhashable_yaml_key(tmp_path: Path) -> None:
+    with pytest.raises(ManifestError, match=r"source\.yaml"):
+        load_manifest(write(tmp_path, "? [a, b]\n: 1\n"))
