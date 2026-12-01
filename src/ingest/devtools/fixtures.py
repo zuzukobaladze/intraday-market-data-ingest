@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from ingest.rawstore import decode_payload, encode_sidecar
+from ingest.rawstore import RawStoreError, decode_payload, encode_sidecar
 from ingest.sdk import Observation, RawPayload
 
 NAME = re.compile(r"[a-z0-9][a-z0-9_-]*")
@@ -100,11 +100,17 @@ def off_day_message(
 
 def read_fixture(source: Path, dataset: str, name: str) -> RawPayload:
     base = fixture_dir(source, dataset) / name
-    return decode_payload(
-        base.with_suffix(".raw").read_bytes(),
-        base.with_suffix(".meta.json").read_bytes(),
-        f"{base}.raw",
-    )
+    try:
+        return decode_payload(
+            base.with_suffix(".raw").read_bytes(),
+            base.with_suffix(".meta.json").read_bytes(),
+            f"{base}.raw",
+        )
+    except RawStoreError as e:
+        raise AuthoringError(
+            f"{e}. Fixtures are never edited by hand; record it again: ingest record "
+            f"{source.name} {dataset} --date YYYY-MM-DD --name {name}"
+        ) from e
 
 
 def write_fixture(

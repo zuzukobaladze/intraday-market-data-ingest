@@ -32,6 +32,8 @@ def _parse(source: LoadedSource, dataset: str, name: str) -> list[Observation]:
         ) from e
     except FileNotFoundError as e:
         raise AuthoringError(f"fixture '{name}' not found: {e.filename}") from e
+    except AuthoringError:
+        raise
     except Exception as e:
         raise AuthoringError(
             f"parse failed on fixture '{name}': {type(e).__name__}: {e}"

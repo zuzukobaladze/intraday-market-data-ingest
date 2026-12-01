@@ -5,6 +5,7 @@ from pathlib import Path
 import psycopg
 import pytest
 
+from ingest import db
 from ingest.cli import main
 from ingest.manifest import DatasetSpec
 from ingest.runner import scheduled_window
@@ -187,6 +188,7 @@ def test_run_exit_codes_window_and_log(
     )
     line = caplog.messages[-1]
     for part in (
+        "run_id=1 ",
         "source=demo",
         "dataset=prices",
         "kind=scheduled",
@@ -196,8 +198,10 @@ def test_run_exit_codes_window_and_log(
         "duration",
     ):
         assert part in line
-    bad = make_root(tmp_path / "bad", "raise ParseError('fault')")
+    bad = make_root(tmp_path / "bad", "raise ParseError('fault\\nsecond line')")
     assert cli(bad, "run", "demo", "prices") == 1
+    line = caplog.messages[-1]
+    assert "run_id=2 " in line and line.endswith("error=ParseError: fault")
 
 
 @pytest.mark.integration
@@ -307,3 +311,61 @@ def test_broken_source_folder_is_a_one_line_error(
     err = capsys.readouterr().err.strip()
     assert len(err.splitlines()) == 1
     assert "source.yaml" in err
+
+
+def test_malformed_database_url_is_a_one_line_error_without_the_password(
+    root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "u:s3cret@127.0.0.1")  # ProgrammingError
+    assert cli(root, "run", "demo", "prices") == 2
+    err = capsys.readouterr().err.strip()
+    assert len(err.splitlines()) == 1
+    assert "s3cret" not in err and "cannot reach the database" in err
+
+
+def test_connect_has_a_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: dict[str, object] = {}
+
+    def fake(url: str, **kw: object) -> None:
+        seen.update(kw)
+        raise psycopg.ProgrammingError("bad url postgresql://u:s3cret@h")
+
+    monkeypatch.setattr(psycopg, "connect", fake)
+    with pytest.raises(db.ConnectError) as e:
+        db.connect("postgresql://u:s3cret@h")
+    assert seen["connect_timeout"] == 10
+    assert "s3cret" not in str(e.value)
+
+
+def test_commands_load_only_the_requested_source(
+    root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    broken = root / "zzz"
+    broken.mkdir()
+    (broken / "source.yaml").write_text(SOURCE_YAML.replace("id: demo", "id: zzz"))
+    (broken / "scraper.py").write_text("raise RuntimeError('broken source')\n")
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:s3cret@127.0.0.1:1/mydb")
+    assert cli(root, "run", "demo", "prices") == 2
+    assert "cannot reach the database" in capsys.readouterr().err
+    assert cli(root, "golden", "demo", "prices") == 2
+    assert "has no fixture" in capsys.readouterr().err
+    assert cli(root, "run", "nope", "prices") == 2
+    assert "valid sources: demo, zzz" in capsys.readouterr().err
+    assert cli(root, "list") == 2  # list still loads (and reports) every source
+
+
+def test_default_sources_directory_does_not_depend_on_the_cwd(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    assert main(["list", "--all"]) == 0
+    out = capsys.readouterr().out
+    assert "example prices" in out and "ote " in out
+
+
+def test_missing_sources_directory_is_a_one_line_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert cli(tmp_path / "nope", "list") == 2
+    err = capsys.readouterr().err.strip()
+    assert len(err.splitlines()) == 1 and "not found" in err

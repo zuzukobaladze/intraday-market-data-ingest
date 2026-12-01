@@ -18,7 +18,7 @@ http:
   auth:
     kind: header
     name: X-Key
-    secret_env: DEMO_KEY
+    secret_env: INGEST_SECRET_DEMO_KEY
 datasets:
   prices:
     schedule: "*/15 * * * *"
@@ -168,3 +168,32 @@ def test_yaml_boolean_area_gets_a_quoting_hint(tmp_path: Path, word: str) -> Non
         VALID.replace("area: DE", f"area: {word}"),
         r'quote it, e\.g\. area: "NO"',
     )
+
+
+@pytest.mark.parametrize(
+    "name", ["DATABASE_URL", "DEMO_KEY", "INGEST_SECRET_", "ingest_secret_key"]
+)
+def test_secret_env_must_be_an_ingest_secret(tmp_path: Path, name: str) -> None:
+    bad(tmp_path, VALID.replace("INGEST_SECRET_DEMO_KEY", name), "INGEST_SECRET_")
+
+
+@pytest.mark.parametrize("resolution", ["PT2H", "P1D"])
+def test_resolution_above_an_hour_is_not_supported_yet(
+    tmp_path: Path, resolution: str
+) -> None:
+    text = VALID.replace("resolution: PT15M", f"resolution: {resolution}", 1)
+    bad(tmp_path, text, "resolutions above PT1H are not supported yet")
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("url: https://example.com/terms", 'url: ""'),
+        ("url: https://example.com/terms", "url: ftp://example.com/terms"),
+        ("url: https://example.com/terms", "url: example.com/terms"),
+        ("base_url: https://example.com/api", "base_url: ftp://example.com"),
+        ("base_url: https://example.com/api", 'base_url: ""'),
+    ],
+)
+def test_urls_must_be_http_or_https(tmp_path: Path, old: str, new: str) -> None:
+    bad(tmp_path, VALID.replace(old, new), r"http:// or https://")

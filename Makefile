@@ -14,9 +14,8 @@ fmt:
 
 export DATABASE_URL ?= postgresql://ingest:ingest@localhost:54329/ingest
 
-# Exit code 5 means "no tests collected", which is fine while none exist.
 test-integration:
-	uv run pytest -m integration; code=$$?; [ $$code -eq 5 ] || exit $$code
+	uv run pytest -m integration
 
 db:
 	@if docker inspect ingest-dev-db >/dev/null 2>&1; then \

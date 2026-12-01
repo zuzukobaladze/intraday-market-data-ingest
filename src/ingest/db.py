@@ -26,8 +26,16 @@ def _default_migrations() -> Path:
     )
 
 
+class ConnectError(Exception):
+    """The database could not be reached; the message never quotes the URL."""
+
+
 def connect(url: str) -> psycopg.Connection:
-    return psycopg.connect(url)
+    try:
+        return psycopg.connect(url, connect_timeout=10)
+    except psycopg.Error:
+        # libpq's message can quote the connection string, password included.
+        raise ConnectError("cannot connect to the database") from None
 
 
 def migrate(conn: psycopg.Connection, directory: Path | None = None) -> list[str]:

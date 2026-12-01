@@ -13,6 +13,9 @@ import sources
 from ingest.manifest import Manifest, load_manifest
 from ingest.sdk import Dataset
 
+# The installed `sources` package, so commands work from any directory.
+DEFAULT_ROOT = Path(sources.__file__ or "").parent
+
 
 class RegistryError(Exception):
     """A source folder is incomplete or its scraper disagrees with its manifest."""
@@ -50,24 +53,34 @@ def _import_scraper(root: Path, source_id: str) -> ModuleType:
     return module
 
 
-def discover(root: Path = Path("sources")) -> dict[str, LoadedSource]:
+def source_ids(root: Path = DEFAULT_ROOT) -> list[str]:
+    """Names of the source folders under `root`, without loading any of them."""
+    if not root.is_dir():
+        raise RegistryError(f"sources directory {root} not found")
+    return sorted(
+        p.name for p in root.iterdir() if p.is_dir() and p.name[0] not in "_."
+    )
+
+
+def load_source(root: Path, source_id: str) -> LoadedSource:
+    """Load one source folder, so a broken neighbour cannot stop it."""
+    folder = root / source_id
+    manifest_path = folder / "source.yaml"
+    if not manifest_path.is_file():
+        raise RegistryError(f"{folder}: missing source.yaml")
+    manifest = load_manifest(manifest_path)
+    module = _import_scraper(root, source_id)
+    declared: Any = getattr(module, "DATASETS", None)
+    if not isinstance(declared, dict):
+        raise RegistryError(f"{folder}: scraper.py must define a DATASETS dict")
+    if set(declared) != set(manifest.datasets):
+        raise RegistryError(
+            f"{folder}: DATASETS keys {sorted(declared)} differ from "
+            f"manifest datasets {sorted(manifest.datasets)}"
+        )
+    return LoadedSource(manifest, declared, folder)
+
+
+def discover(root: Path = DEFAULT_ROOT) -> dict[str, LoadedSource]:
     """Load every source folder under `root`, whether or not it is enabled."""
-    found: dict[str, LoadedSource] = {}
-    for folder in sorted(p for p in root.iterdir() if p.is_dir()):
-        if folder.name.startswith(("_", ".")):
-            continue
-        manifest_path = folder / "source.yaml"
-        if not manifest_path.is_file():
-            raise RegistryError(f"{folder}: missing source.yaml")
-        manifest = load_manifest(manifest_path)
-        module = _import_scraper(root, folder.name)
-        declared: Any = getattr(module, "DATASETS", None)
-        if not isinstance(declared, dict):
-            raise RegistryError(f"{folder}: scraper.py must define a DATASETS dict")
-        if set(declared) != set(manifest.datasets):
-            raise RegistryError(
-                f"{folder}: DATASETS keys {sorted(declared)} differ from "
-                f"manifest datasets {sorted(manifest.datasets)}"
-            )
-        found[manifest.id] = LoadedSource(manifest, declared, folder)
-    return found
+    return {i: load_source(root, i) for i in source_ids(root)}

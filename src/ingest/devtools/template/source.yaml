@@ -5,7 +5,7 @@ owner: CHANGE-ME                     # team or person who answers when it breaks
 description: CHANGE-ME               # one sentence: whose data, what it contains
 # enabled: false                     # uncomment to keep it out of `ingest list` and deployment
 terms:                               # read the provider's terms before scraping
-  url: CHANGE-ME                     # page where the terms are published
+  url: https://CHANGE-ME             # page where the terms are published
   licence: CHANGE-ME                 # e.g. "CC BY 4.0" or "free to use, attribution"
   redistribution: false              # may we republish the data? true only if the terms say so
 http:

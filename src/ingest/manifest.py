@@ -18,7 +18,7 @@ from pydantic import (
     model_validator,
 )
 
-from ingest.sdk.http import HttpSpec
+from ingest.sdk.http import HttpSpec, HttpUrl
 
 _CRON_FIELD = re.compile(r"^[0-9*/,\-]+$")
 
@@ -84,7 +84,7 @@ class _Model(BaseModel):
 
 
 class Terms(_Model):
-    url: str
+    url: HttpUrl
     licence: Text
     redistribution: bool
 
@@ -96,6 +96,14 @@ class SeriesSpec(_Model):
     resolution: Duration
     min: Bound
     max: Bound
+
+    @field_validator("resolution")
+    @classmethod
+    def _at_most_an_hour(cls, value: timedelta) -> timedelta:
+        # Validation aligns periods to the UTC epoch, wrong for local daily periods.
+        if value > timedelta(hours=1):
+            raise ValueError("resolutions above PT1H are not supported yet")
+        return value
 
     @field_validator("area", "variable", "unit", mode="before")
     @classmethod

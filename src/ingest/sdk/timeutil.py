@@ -11,7 +11,8 @@ from zoneinfo import ZoneInfo
 DEFAULT_RESOLUTION = timedelta(minutes=15)
 
 
-def _local_midnight_utc(day: date, tz: str) -> datetime:
+def local_midnight_utc(day: date, tz: str) -> datetime:
+    """UTC instant of local midnight at the start of `day` in `tz`."""
     return datetime.combine(day, time.min, tzinfo=ZoneInfo(tz)).astimezone(UTC)
 
 
@@ -22,8 +23,8 @@ def periods_in_day(
     # Also guards period_start_utc, which calls this first.
     if resolution <= timedelta(0):
         raise ValueError(f"resolution must be positive, got {resolution}")
-    day_start = _local_midnight_utc(day, tz)
-    next_day_start = _local_midnight_utc(day + timedelta(days=1), tz)
+    day_start = local_midnight_utc(day, tz)
+    next_day_start = local_midnight_utc(day + timedelta(days=1), tz)
     return (next_day_start - day_start) // resolution
 
 
@@ -34,4 +35,4 @@ def period_start_utc(
     count = periods_in_day(day, tz, resolution)
     if not 1 <= index <= count:
         raise ValueError(f"period index {index} outside 1..{count} on {day}")
-    return _local_midnight_utc(day, tz) + (index - 1) * resolution
+    return local_midnight_utc(day, tz) + (index - 1) * resolution

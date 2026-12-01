@@ -7,11 +7,11 @@ from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
 from importlib.metadata import version
 from types import TracebackType
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 from urllib.parse import urlsplit
 
 import httpx
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from ingest.sdk.model import RawPayload
 
@@ -32,6 +32,16 @@ for _name in ("httpx", "httpcore"):
     logging.getLogger(_name).addFilter(_DropBelowWarning())
 
 
+def _http_url(value: str) -> str:
+    parts = urlsplit(value)
+    if parts.scheme not in ("http", "https") or not parts.netloc:
+        raise ValueError(f"must be an http:// or https:// URL: {value!r}")
+    return value
+
+
+HttpUrl = Annotated[str, AfterValidator(_http_url)]
+
+
 class HttpAuth(BaseModel):
     """Where a source's credential goes; its value is read from `secret_env`."""
 
@@ -39,7 +49,8 @@ class HttpAuth(BaseModel):
 
     kind: Literal["query", "header"]
     name: str
-    secret_env: str
+    # Only variables made for sources: never DATABASE_URL or another platform secret.
+    secret_env: Annotated[str, Field(pattern=r"^INGEST_SECRET_[A-Z0-9_]+$")]
 
 
 class HttpSpec(BaseModel):
@@ -47,7 +58,7 @@ class HttpSpec(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    base_url: str
+    base_url: HttpUrl
     rate_limit_per_minute: int = Field(gt=0)
     auth: HttpAuth | None = None
     secret_params: list[str] = []

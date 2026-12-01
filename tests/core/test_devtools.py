@@ -425,3 +425,15 @@ def test_scaffolded_source_rejects_non_payloads(tmp_path: Path) -> None:
     src = discover(tmp_path)["foo"]
     checks.parse_rejects_non_payloads(src, "change_me")
     checks.fetch_covers_the_scheduled_window(src, "change_me")
+
+
+def test_hand_edited_fixture_says_to_record_again(tmp_path: Path) -> None:
+    src = demo(tmp_path, [b"1.5"])
+    record(src, "prices", date(2026, 1, 2), "normal", client(src))
+    golden(src, "prices", None)
+    (fixture_dir(src.path, "prices") / "normal.raw").write_bytes(b"2.5")
+    hint = r"(?s)sha256.*never edited by hand.*ingest record demo prices"
+    with pytest.raises(AuthoringError, match=hint):
+        golden(src, "prices", None)
+    with pytest.raises(AuthoringError, match=hint):
+        checks.parse_matches_golden(src, "prices")

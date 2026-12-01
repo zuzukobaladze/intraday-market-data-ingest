@@ -1,8 +1,7 @@
 """`ingest record`: capture a live response as a fixture. The only place a contributor's
 command uses the network, and only through the platform's client."""
 
-from datetime import UTC, date, datetime, time, timedelta
-from zoneinfo import ZoneInfo
+from datetime import date, timedelta
 
 from ingest.devtools.fixtures import (
     MAX_FIXTURE_BYTES,
@@ -14,10 +13,7 @@ from ingest.devtools.fixtures import (
 )
 from ingest.registry import LoadedSource
 from ingest.sdk import FetchError, SourceClient, Window
-
-
-def _midnight(day: date, tz: str) -> datetime:
-    return datetime.combine(day, time.min, tzinfo=ZoneInfo(tz)).astimezone(UTC)
+from ingest.sdk.timeutil import local_midnight_utc
 
 
 def record(
@@ -27,7 +23,8 @@ def record(
     check_name(name)
     tz = source.manifest.datasets[dataset].timezone
     window = Window(
-        start=_midnight(day, tz), end=_midnight(day + timedelta(days=1), tz)
+        start=local_midnight_utc(day, tz),
+        end=local_midnight_utc(day + timedelta(days=1), tz),
     )
     sid = source.manifest.id
     try:

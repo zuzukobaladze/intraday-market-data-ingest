@@ -25,6 +25,7 @@ _Parsed = tuple[str, str, datetime, datetime, float | None, datetime | None, str
 
 @dataclass(frozen=True)
 class RunResult:
+    run_id: int
     outcome: Literal["ok", "empty", "failed"]
     rows_parsed: int
     rows_inserted: int
@@ -138,14 +139,15 @@ def _run(
         outcome: Literal["ok", "empty"] = "ok" if parsed else "empty"
         db.finish_run(conn, run_id, outcome, parsed, inserted)
         conn.commit()
-        return RunResult(outcome, parsed, inserted, None, len(items) - len(refs))
+        skipped = len(items) - len(refs)
+        return RunResult(run_id, outcome, parsed, inserted, None, skipped)
     except Exception as e:
         conn.rollback()
         # Postgres rejects NUL in text, which would make the failure unrecordable.
         error = f"{type(e).__name__}: {e}".replace("\x00", "")[:_MAX_ERROR]
         db.finish_run(conn, run_id, "failed", 0, 0, error)
         conn.commit()
-        return RunResult("failed", 0, 0, error)
+        return RunResult(run_id, "failed", 0, 0, error)
 
 
 def _parse_all(

@@ -142,8 +142,8 @@ def test_query_auth_is_sent_but_redacted() -> None:
         seen.append(request)
         return httpx.Response(200)
 
-    auth = HttpAuth(kind="query", name="token", secret_env="API_TOKEN")
-    client = make(handler, clock, auth=auth, environ={"API_TOKEN": TOKEN})
+    auth = HttpAuth(kind="query", name="token", secret_env="INGEST_SECRET_API_TOKEN")
+    client = make(handler, clock, auth=auth, environ={"INGEST_SECRET_API_TOKEN": TOKEN})
     payload = client.get("/x", params={"day": "2026-01-01"})
     assert seen[0].url.params["token"] == TOKEN
     assert TOKEN not in payload.url
@@ -159,8 +159,12 @@ def test_header_auth_is_sent_and_not_in_url() -> None:
         seen.append(request)
         return httpx.Response(200)
 
-    auth = HttpAuth(kind="header", name="X-Api-Key", secret_env="API_TOKEN")
-    payload = make(handler, clock, auth=auth, environ={"API_TOKEN": TOKEN}).get("/x")
+    auth = HttpAuth(
+        kind="header", name="X-Api-Key", secret_env="INGEST_SECRET_API_TOKEN"
+    )
+    payload = make(
+        handler, clock, auth=auth, environ={"INGEST_SECRET_API_TOKEN": TOKEN}
+    ).get("/x")
     assert seen[0].headers["X-Api-Key"] == TOKEN
     assert TOKEN not in payload.url
 
@@ -176,9 +180,9 @@ def test_secret_params_are_redacted() -> None:
 
 def test_missing_secret_env_raises_without_request() -> None:
     clock = Clock()
-    auth = HttpAuth(kind="query", name="token", secret_env="API_TOKEN")
+    auth = HttpAuth(kind="query", name="token", secret_env="INGEST_SECRET_API_TOKEN")
     client = make(sequence(), clock, auth=auth)
-    with pytest.raises(FetchError, match="API_TOKEN"):
+    with pytest.raises(FetchError, match="INGEST_SECRET_API_TOKEN"):
         client.get("/x")
 
 
@@ -218,9 +222,12 @@ def test_post_sends_body() -> None:
 
 def test_fetch_error_text_never_contains_the_secret() -> None:
     clock = Clock()
-    auth = HttpAuth(kind="query", name="token", secret_env="API_TOKEN")
+    auth = HttpAuth(kind="query", name="token", secret_env="INGEST_SECRET_API_TOKEN")
     client = make(
-        sequence(httpx.Response(403)), clock, auth=auth, environ={"API_TOKEN": TOKEN}
+        sequence(httpx.Response(403)),
+        clock,
+        auth=auth,
+        environ={"INGEST_SECRET_API_TOKEN": TOKEN},
     )
     with pytest.raises(FetchError) as info:
         client.get("/x")
@@ -236,14 +243,14 @@ def _ok(request: httpx.Request) -> httpx.Response:
 def test_secret_never_reaches_logs(kind: str, caplog: pytest.LogCaptureFixture) -> None:
     caplog.set_level(logging.DEBUG, logger="httpx")
     caplog.set_level(logging.DEBUG, logger="httpcore")
-    env = {"API_TOKEN": TOKEN}
+    env = {"INGEST_SECRET_API_TOKEN": TOKEN}
     if kind == "secret_params":
         client = make(_ok, Clock(), secret_params=["key"])
     else:
         auth = HttpAuth(
             kind="query" if kind == "query" else "header",
             name="k",
-            secret_env="API_TOKEN",
+            secret_env="INGEST_SECRET_API_TOKEN",
         )
         client = make(_ok, Clock(), auth=auth, environ=env)
     client.get("/x", params={"key": TOKEN})
@@ -260,9 +267,13 @@ def test_absolute_path_is_rejected_before_any_request(path: str) -> None:
 
 
 def test_redaction_is_case_insensitive() -> None:
-    auth = HttpAuth(kind="query", name="Token", secret_env="API_TOKEN")
+    auth = HttpAuth(kind="query", name="Token", secret_env="INGEST_SECRET_API_TOKEN")
     client = make(
-        _ok, Clock(), auth=auth, secret_params=["key"], environ={"API_TOKEN": TOKEN}
+        _ok,
+        Clock(),
+        auth=auth,
+        secret_params=["key"],
+        environ={"INGEST_SECRET_API_TOKEN": TOKEN},
     )
     payload = client.get("/x", params={"KEY": "S2", "token": "S3"})
     assert "S2" not in payload.url
@@ -301,8 +312,12 @@ def test_caller_headers_cannot_override_user_agent_or_auth() -> None:
         seen.append(request)
         return httpx.Response(200)
 
-    auth = HttpAuth(kind="header", name="X-Api-Key", secret_env="API_TOKEN")
-    client = make(handler, Clock(), auth=auth, environ={"API_TOKEN": TOKEN})
+    auth = HttpAuth(
+        kind="header", name="X-Api-Key", secret_env="INGEST_SECRET_API_TOKEN"
+    )
+    client = make(
+        handler, Clock(), auth=auth, environ={"INGEST_SECRET_API_TOKEN": TOKEN}
+    )
     client.get(
         "/x", headers={"user-agent": "evil", "x-api-key": "evil", "Accept": "text/csv"}
     )

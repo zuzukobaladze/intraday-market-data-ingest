@@ -40,7 +40,7 @@ Each rule has a reason and the check that enforces it.
 - `parse` is pure and deterministic. Reason: stored payloads are re-parsed later. Check: contract tests (twice-parse and golden comparison).
 - A fixture belongs to its recorded day, is at most 64 KB, and exists for every dataset. Reason: tests must be small and meaningful. Check: contract tests.
 - Keep values in the unit and currency the source reports; do not convert. Reason: conversion hides provider errors. Check: review (pull request template); min/max validation catches gross scale errors only.
-- Never put secrets in code, fixtures or logs. Reason: git history keeps them forever. Check: client redaction, CI `secrets` job (gitleaks).
+- Never put secrets in code, fixtures or logs; a key comes from the variable named in `http.auth.secret_env`, which must match `INGEST_SECRET_*`. Reason: git history keeps them forever, and a source must never be handed a platform secret. Check: manifest validation, client redaction, CI `secrets` job (gitleaks).
 - One pull request changes one `sources/<id>/` and nothing else. Reason: reviewers can trust the scope. Check: scope workflow in CI (`ingest check-scope`; it reports, see Shared-code changes).
 
 ## When you are stuck

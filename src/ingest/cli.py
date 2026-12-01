@@ -1,4 +1,5 @@
-"""Command line: `ingest migrate | list | run | backfill | reparse`."""
+"""Command line: `ingest migrate | list | run | backfill | reparse | lint-sources |
+check-scope | new-source | record | golden`."""
 
 import argparse
 import logging
@@ -7,10 +8,8 @@ import sys
 import time
 from collections.abc import Callable, Sequence
 from datetime import UTC, date, datetime, timedelta
-from datetime import time as dtime
 from pathlib import Path
 from typing import Literal
-from zoneinfo import ZoneInfo
 
 import psycopg
 import psycopg.conninfo
@@ -23,9 +22,17 @@ from ingest.devtools.fixtures import AuthoringError, FetchFailed
 from ingest.devtools.source_lint import lint_sources
 from ingest.manifest import ManifestError
 from ingest.rawstore import FsRawStore
-from ingest.registry import LoadedSource, RegistryError, discover
+from ingest.registry import (
+    DEFAULT_ROOT,
+    LoadedSource,
+    RegistryError,
+    discover,
+    load_source,
+    source_ids,
+)
 from ingest.runner import RunResult, reparse_dataset, run_dataset, scheduled_window
 from ingest.sdk import SourceClient, Window
+from ingest.sdk.timeutil import local_midnight_utc
 
 log = logging.getLogger("ingest.run")
 
@@ -36,7 +43,7 @@ class UsageError(Exception):
 
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="ingest")
-    p.add_argument("--sources", type=Path, default=Path("sources"), help="sources root")
+    p.add_argument("--sources", type=Path, default=DEFAULT_ROOT, help="sources root")
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("migrate")
     sub.add_parser("list").add_argument("--all", action="store_true")
@@ -69,10 +76,6 @@ def _parser() -> argparse.ArgumentParser:
     return p
 
 
-def _midnight(day: date, tz: str) -> datetime:
-    return datetime.combine(day, dtime.min, tzinfo=ZoneInfo(tz)).astimezone(UTC)
-
-
 def main(
     argv: Sequence[str] | None = None, *, now: Callable[[], datetime] | None = None
 ) -> int:
@@ -86,9 +89,12 @@ def main(
     except (UsageError, RegistryError, ManifestError) as e:
         print(f"ingest: error: {e}", file=sys.stderr)
         return 2
-    except psycopg.OperationalError:
+    except (psycopg.OperationalError, db.ConnectError):
         # Never print the URL (it holds the password) or the driver's message.
-        d = psycopg.conninfo.conninfo_to_dict(os.environ.get("DATABASE_URL", ""))
+        try:
+            d = psycopg.conninfo.conninfo_to_dict(os.environ.get("DATABASE_URL", ""))
+        except psycopg.Error:
+            d = {}
         print(
             f"ingest: error: cannot reach the database (host={d.get('host')} "
             f"dbname={d.get('dbname')})",
@@ -98,6 +104,8 @@ def main(
 
 
 def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
+    if args.command not in ("migrate", "check-scope") and not args.sources.is_dir():
+        raise UsageError(f"sources directory {args.sources} not found")
     # `ingest list` and the scheduler filter on `enabled`; `ingest run` below
     # deliberately works on a disabled source, as an explicit operator command.
     if args.command == "list":
@@ -122,7 +130,7 @@ def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
             for name in db.migrate(conn):
                 print(f"applied {name}")
         return 0
-    source = _find(discover(args.sources), args.source, args.dataset)
+    source = _find(args.sources, args.source, args.dataset)
     spec = source.manifest.datasets[args.dataset]
     raw = FsRawStore(Path(os.environ.get("INGEST_RAW_DIR", "var/raw")))
     if args.command != "run" and args.start > args.end:
@@ -131,8 +139,8 @@ def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
     with db.connect(url) as conn:
         if args.command == "reparse":
             lo, hi = (
-                _midnight(args.start, "UTC"),
-                _midnight(args.end + timedelta(days=1), "UTC"),
+                local_midnight_utc(args.start, "UTC"),
+                local_midnight_utc(args.end + timedelta(days=1), "UTC"),
             )
             window = Window(start=lo, end=hi)
             result = reparse_dataset(source, args.dataset, lo, hi, raw=raw, conn=conn)
@@ -142,8 +150,8 @@ def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
             else:
                 tz = spec.timezone
                 window = Window(
-                    start=_midnight(args.start, tz),
-                    end=_midnight(args.end + timedelta(days=1), tz),
+                    start=local_midnight_utc(args.start, tz),
+                    end=local_midnight_utc(args.end + timedelta(days=1), tz),
                 )
             kind: Literal["scheduled", "backfill"] = (
                 "scheduled" if args.command == "run" else "backfill"
@@ -175,7 +183,7 @@ def _author(args: argparse.Namespace) -> int:
         if args.command == "new-source":
             print(scaffold.new_source(args.sources, args.id))
             return 0
-        source = _find(discover(args.sources), args.source, args.dataset)
+        source = _find(args.sources, args.source, args.dataset)
         if args.command == "golden":
             print(golden_cmd.golden(source, args.dataset, args.name))
             return 0
@@ -193,17 +201,18 @@ def _author(args: argparse.Namespace) -> int:
         raise UsageError(str(e)) from e
 
 
-def _find(found: dict[str, LoadedSource], source: str, dataset: str) -> LoadedSource:
-    if source not in found:
+def _find(root: Path, source: str, dataset: str) -> LoadedSource:
+    """Load only the requested source: a broken neighbour must not stop its runs."""
+    ids = source_ids(root)
+    if source not in ids:
+        raise UsageError(f"unknown source {source!r}; valid sources: {', '.join(ids)}")
+    found = load_source(root, source)
+    if dataset not in found.datasets:
         raise UsageError(
-            f"unknown source {source!r}; valid sources: {', '.join(found)}"
+            f"unknown dataset {dataset!r} of {source}; "
+            f"valid: {', '.join(found.datasets)}"
         )
-    names = found[source].datasets
-    if dataset not in names:
-        raise UsageError(
-            f"unknown dataset {dataset!r} of {source}; valid: {', '.join(names)}"
-        )
-    return found[source]
+    return found
 
 
 def _log(
@@ -213,16 +222,16 @@ def _log(
     r: RunResult,
     seconds: float,
 ) -> None:
-    # Only the exception class of an error: messages can echo payload content.
-    error = f" error={r.error.split(':')[0]}" if r.error else ""
+    # The first line of the reason; FetchError and the runner keep secrets out of it.
+    error = f" error={r.error.splitlines()[0]}" if r.error else ""
     kind = "scheduled" if args.command == "run" else args.command
     if kind == "reparse":
         error = f" payloads_skipped={r.skipped}{error}"
     log.log(
         logging.ERROR if r.outcome == "failed" else logging.INFO,
-        "source=%s dataset=%s kind=%s window=%s/%s outcome=%s rows_parsed=%d "
-        "rows_inserted=%d duration=%.2fs%s",
-        source.manifest.id, args.dataset, kind,
+        "run_id=%d source=%s dataset=%s kind=%s window=%s/%s outcome=%s "
+        "rows_parsed=%d rows_inserted=%d duration=%.2fs%s",
+        r.run_id, source.manifest.id, args.dataset, kind,
         window.start.isoformat(), window.end.isoformat(), r.outcome, r.rows_parsed,
         r.rows_inserted, seconds, error,
     )  # fmt: skip
