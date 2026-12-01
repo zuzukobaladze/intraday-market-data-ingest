@@ -91,3 +91,6 @@ forbidden_modules = ["sources"]
 allow_indirect_imports = true
 ignore_imports = ["ingest.registry -> sources.**", "ingest.registry -> sources"]
 unmatched_ignore_imports_alerting = "none"
+
+[tool.hatch.build.targets.wheel.force-include]
+"db/migrations" = "ingest/migrations"
