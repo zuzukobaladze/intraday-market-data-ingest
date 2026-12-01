@@ -1,0 +1,11 @@
+# Default gitleaks rules plus an allowlist for the fake values the tests use to prove
+# secrets are redacted. Keep entries as narrow as these: never allowlist a directory.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake credentials used in tests and local development"
+regexes = [
+  '''postgresql://u:s3cret@''',
+  '''postgresql://ingest:ingest@''',
+]
