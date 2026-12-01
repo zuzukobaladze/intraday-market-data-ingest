@@ -1,0 +1,116 @@
+"""Write-once store for provider responses, kept so they can be parsed again later."""
+
+import hashlib
+import json
+import os
+import re
+import tempfile
+from collections.abc import Iterator, Sequence
+from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
+from typing import Protocol
+
+from ingest.sdk import RawPayload
+
+_IDENT = re.compile(r"[a-z][a-z0-9_]*")
+
+
+class RawStoreError(Exception):
+    """Stored data is missing or does not match its recorded checksum."""
+
+
+class RawStore(Protocol):
+    def put(
+        self, source: str, dataset: str, run_id: int, seq: int, payload: RawPayload
+    ) -> str:
+        """Store a payload under a new key and return its reference."""
+        ...
+
+    def list(
+        self, source: str, dataset: str, fetched_from: datetime, fetched_to: datetime
+    ) -> Iterator[tuple[str, RawPayload]]:
+        """Payloads with fetched_from <= fetched_at < fetched_to, oldest first."""
+        ...
+
+
+def _ident(name: str, value: str) -> None:
+    if not _IDENT.fullmatch(value):
+        raise ValueError(f"{name} must match [a-z][a-z0-9_]*: {value!r}")
+
+
+class FsRawStore:
+    def __init__(self, root: Path) -> None:
+        self._root = root
+
+    def put(
+        self, source: str, dataset: str, run_id: int, seq: int, payload: RawPayload
+    ) -> str:
+        _ident("source", source)
+        _ident("dataset", dataset)
+        if run_id < 0 or seq < 0:
+            raise ValueError("run_id and seq must be non-negative")
+        day = f"{source}/{dataset}/{payload.fetched_at:%Y/%m/%d}"
+        ref = f"{day}/{run_id}-{seq}.raw"
+        raw, meta = self._root / ref, self._root / f"{day}/{run_id}-{seq}.meta.json"
+        raw.parent.mkdir(parents=True, exist_ok=True)
+        sidecar = payload.model_dump(mode="json", exclude={"content"})
+        sidecar["sha256"] = hashlib.sha256(payload.content).hexdigest()
+        tmps: list[str] = []
+        meta_linked = False
+        try:
+            # Same directory as the targets, so os.link below stays on one filesystem.
+            for data in (json.dumps(sidecar, sort_keys=True).encode(), payload.content):
+                fd, name = tempfile.mkstemp(dir=raw.parent, suffix=".tmp")
+                tmps.append(name)
+                with os.fdopen(fd, "wb") as f:
+                    f.write(data)
+            # link() never overwrites; sidecar first so a .raw always has its metadata.
+            os.link(tmps[0], meta)
+            meta_linked = True
+            os.link(tmps[1], raw)
+        except BaseException as exc:
+            if meta_linked and not isinstance(exc, FileExistsError):
+                meta.unlink(missing_ok=True)
+            raise
+        finally:
+            for name in tmps:
+                Path(name).unlink(missing_ok=True)
+        return ref
+
+    def list(
+        self, source: str, dataset: str, fetched_from: datetime, fetched_to: datetime
+    ) -> Iterator[tuple[str, RawPayload]]:
+        _ident("source", source)
+        _ident("dataset", dataset)
+        if fetched_from.tzinfo is None or fetched_to.tzinfo is None:
+            raise ValueError("fetched_from and fetched_to must be timezone-aware")
+        found: Sequence[tuple[datetime, str, RawPayload]] = ()
+        if fetched_from < fetched_to:
+            day = fetched_from.astimezone(UTC).date()
+            last = (fetched_to - timedelta.resolution).astimezone(UTC).date()
+            for n in range((last - day).days + 1):
+                found = (
+                    *found,
+                    *self._read_day(source, dataset, day + timedelta(days=n)),
+                )
+        for at, ref, payload in sorted(found, key=lambda t: (t[0], t[1])):
+            if fetched_from <= at < fetched_to:
+                yield ref, payload
+
+    def _read_day(
+        self, source: str, dataset: str, day: date
+    ) -> Sequence[tuple[datetime, str, RawPayload]]:
+        folder = self._root / source / dataset / f"{day:%Y/%m/%d}"
+        out: dict[str, tuple[datetime, str, RawPayload]] = {}
+        for raw in sorted(folder.glob("*.raw")):
+            ref = raw.relative_to(self._root).as_posix()
+            meta_path = raw.with_name(raw.stem + ".meta.json")
+            if not meta_path.exists():
+                raise RawStoreError(f"{ref}: sidecar missing")
+            meta = json.loads(meta_path.read_text())
+            content = raw.read_bytes()
+            if hashlib.sha256(content).hexdigest() != meta.pop("sha256"):
+                raise RawStoreError(f"{ref}: content does not match stored sha256")
+            payload = RawPayload(content=content, **meta)
+            out[ref] = (payload.fetched_at, ref, payload)
+        return tuple(out.values())
