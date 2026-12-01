@@ -1,0 +1,147 @@
+"""The agent hooks under .claude/hooks, run as Claude Code runs them: JSON on stdin."""
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+HOOKS = Path(__file__).resolve().parents[2] / ".claude" / "hooks"
+
+
+def run(
+    script: str, payload: dict[str, object], cwd: Path, **env: str
+) -> subprocess.CompletedProcess[str]:
+    base = {
+        k: v
+        for k, v in os.environ.items()
+        if k not in ("INGEST_SHARED_CHANGE", "CLAUDE_PROJECT_DIR")
+    }
+    base["CLAUDE_PROJECT_DIR"] = str(cwd)
+    return subprocess.run(
+        [sys.executable, str(HOOKS / script)],
+        input=json.dumps(payload),
+        capture_output=True,
+        text=True,
+        cwd=cwd,
+        env={**base, **env},
+        check=False,
+    )
+
+
+@pytest.fixture
+def repo(tmp_path: Path) -> Path:
+    (tmp_path / "sources" / "a").mkdir(parents=True)
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "src").mkdir()
+    return tmp_path
+
+
+def guard(repo: Path, rel: str | Path, **env: str) -> subprocess.CompletedProcess[str]:
+    path = rel if isinstance(rel, Path) else repo / rel
+    return run(
+        "guard_paths.py",
+        {"cwd": str(repo), "tool_input": {"file_path": str(path)}},
+        repo,
+        **env,
+    )
+
+
+@pytest.mark.parametrize(
+    "rel", ["sources/a/scraper.py", "sources/new/x.py", "docs/x.md"]
+)
+def test_guard_allows_sources_and_docs(repo: Path, rel: str) -> None:
+    assert guard(repo, rel).returncode == 0
+
+
+def test_guard_blocks_shared_code_with_instructions(repo: Path) -> None:
+    r = guard(repo, "src/x.py")
+    assert r.returncode == 2
+    assert "sources/<id>/" in r.stderr
+    assert "stop and tell the human" in r.stderr
+    assert "INGEST_SHARED_CHANGE=1" in r.stderr
+
+
+def test_guard_override_variable(repo: Path) -> None:
+    assert guard(repo, "src/x.py", INGEST_SHARED_CHANGE="1").returncode == 0
+    assert guard(repo, "src/x.py", INGEST_SHARED_CHANGE="0").returncode == 2
+
+
+def test_guard_ignores_paths_outside_the_repository(
+    repo: Path, tmp_path_factory: pytest.TempPathFactory
+) -> None:
+    outside = tmp_path_factory.mktemp("elsewhere") / "notes.txt"
+    assert guard(repo, outside).returncode == 0
+
+
+def test_guard_blocks_traversal_out_of_sources(repo: Path) -> None:
+    assert guard(repo, "sources/a/../../src/x.py").returncode == 2
+
+
+def test_guard_blocks_symlink_escape(repo: Path) -> None:
+    (repo / "sources" / "a" / "link").symlink_to(repo / "src")
+    assert guard(repo, "sources/a/link/x.py").returncode == 2
+
+
+def test_guard_ignores_input_without_a_path(repo: Path) -> None:
+    assert (
+        run("guard_paths.py", {"cwd": str(repo), "tool_input": {}}, repo).returncode
+        == 0
+    )
+
+
+def git(repo: Path, *args: str) -> None:
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args],
+        cwd=repo,
+        check=True,
+        capture_output=True,
+    )
+
+
+@pytest.fixture
+def git_repo(tmp_path: Path) -> Path:
+    git(tmp_path, "init", "-b", "main")
+    (tmp_path / "Makefile").write_text("check:\n\t@echo FAILING CHECK >&2; exit 1\n")
+    git(tmp_path, "add", ".")
+    git(tmp_path, "commit", "-m", "base")
+    return tmp_path
+
+
+def stop(repo: Path, **payload: object) -> subprocess.CompletedProcess[str]:
+    return run("check_before_stop.py", {"cwd": str(repo), **payload}, repo)
+
+
+def test_stop_clean_tree_does_not_run_checks(git_repo: Path) -> None:
+    assert stop(git_repo).returncode == 0
+
+
+def test_stop_hook_active_does_not_loop(git_repo: Path) -> None:
+    (git_repo / "x.txt").write_text("dirty")
+    assert stop(git_repo, stop_hook_active=True).returncode == 0
+
+
+def test_stop_blocks_with_the_tail_of_a_failing_check(git_repo: Path) -> None:
+    (git_repo / "x.txt").write_text("dirty")
+    r = stop(git_repo)
+    assert r.returncode == 2
+    assert "FAILING CHECK" in r.stderr
+
+
+def test_stop_passes_when_checks_pass(git_repo: Path) -> None:
+    (git_repo / "Makefile").write_text("check:\n\t@true\n")
+    assert stop(git_repo).returncode == 0
+
+
+def test_guard_checks_notebook_path(repo: Path) -> None:
+    def notebook(rel: str) -> int:
+        payload: dict[str, object] = {
+            "cwd": str(repo),
+            "tool_input": {"notebook_path": str(repo / rel)},
+        }
+        return run("guard_paths.py", payload, repo).returncode
+
+    assert notebook("src/n.ipynb") == 2
+    assert notebook("sources/a/n.ipynb") == 0

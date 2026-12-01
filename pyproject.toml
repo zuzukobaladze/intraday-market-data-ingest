@@ -57,6 +57,7 @@ select = ["E", "F", "I", "B", "UP", "DTZ", "TID", "SIM", "RUF"]
 [tool.ruff.lint.per-file-ignores]
 "src/ingest/**" = ["TID251"]
 "tests/**" = ["TID251"]
+".claude/hooks/**" = ["TID251"]
 
 [tool.mypy]
 strict = true

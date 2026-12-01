@@ -1,0 +1,40 @@
+"""Stop hook: do not let the agent finish while `make check` fails.
+
+Exits 0 at once when the hook is already active (avoids a loop) or the working tree is
+clean. Otherwise runs `make check`; on failure exits 2 with the tail of the output so
+the agent sees what to fix.
+
+Honest limit: advisory, like every local hook. CI runs the same `make check`.
+"""
+
+import json
+import os
+import subprocess
+import sys
+
+TAIL_LINES = 40
+
+
+def main() -> int:
+    data = json.load(sys.stdin)
+    if data.get("stop_hook_active"):
+        return 0
+    root = os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or "."
+    status = subprocess.run(
+        ["git", "status", "--porcelain"], cwd=root, capture_output=True, text=True
+    )
+    if status.returncode != 0 or not status.stdout.strip():
+        return 0
+    check = subprocess.run(["make", "check"], cwd=root, capture_output=True, text=True)
+    if check.returncode == 0:
+        return 0
+    tail = (check.stdout + check.stderr).splitlines()[-TAIL_LINES:]
+    print(
+        "`make check` fails; fix this before finishing:\n" + "\n".join(tail),
+        file=sys.stderr,
+    )
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
