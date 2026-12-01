@@ -47,14 +47,19 @@ class FsRawStore:
     ) -> str:
         _ident("source", source)
         _ident("dataset", dataset)
-        if run_id < 0 or seq < 0:
-            raise ValueError("run_id and seq must be non-negative")
+        for n in (run_id, seq):
+            if not isinstance(n, int) or isinstance(n, bool) or n < 0:
+                raise ValueError(f"run_id and seq must be non-negative ints: {n!r}")
         day = f"{source}/{dataset}/{payload.fetched_at:%Y/%m/%d}"
         ref = f"{day}/{run_id}-{seq}.raw"
         raw, meta = self._root / ref, self._root / f"{day}/{run_id}-{seq}.meta.json"
         raw.parent.mkdir(parents=True, exist_ok=True)
         sidecar = payload.model_dump(mode="json", exclude={"content"})
         sidecar["sha256"] = hashlib.sha256(payload.content).hexdigest()
+        # Deliberate: a crash between the two links leaves an orphan sidecar. list()
+        # ignores it, and a retry of that exact key raises FileExistsError (the safe
+        # side: the alternative could overwrite data); use a new seq. Needs a
+        # filesystem with hard links.
         tmps: list[str] = []
         meta_linked = False
         try:
@@ -68,8 +73,8 @@ class FsRawStore:
             os.link(tmps[0], meta)
             meta_linked = True
             os.link(tmps[1], raw)
-        except BaseException as exc:
-            if meta_linked and not isinstance(exc, FileExistsError):
+        except BaseException:
+            if meta_linked:
                 meta.unlink(missing_ok=True)
             raise
         finally:
@@ -80,10 +85,16 @@ class FsRawStore:
     def list(
         self, source: str, dataset: str, fetched_from: datetime, fetched_to: datetime
     ) -> Iterator[tuple[str, RawPayload]]:
+        # Validate now, not on first iteration; the generator does the reading.
         _ident("source", source)
         _ident("dataset", dataset)
         if fetched_from.tzinfo is None or fetched_to.tzinfo is None:
             raise ValueError("fetched_from and fetched_to must be timezone-aware")
+        return self._scan(source, dataset, fetched_from, fetched_to)
+
+    def _scan(
+        self, source: str, dataset: str, fetched_from: datetime, fetched_to: datetime
+    ) -> Iterator[tuple[str, RawPayload]]:
         found: Sequence[tuple[datetime, str, RawPayload]] = ()
         if fetched_from < fetched_to:
             day = fetched_from.astimezone(UTC).date()

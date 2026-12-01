@@ -1,6 +1,8 @@
 import json
+import os
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -72,14 +74,43 @@ def test_bad_identifiers_rejected_before_touching_disk(
     with pytest.raises(ValueError):
         store.put("s", bad, 1, 0, payload())
     with pytest.raises(ValueError):
-        list(store.list(bad, "d", *WIDE))
+        store.list(bad, "d", *WIDE)
     assert not (tmp_path / "root").exists()
 
 
-@pytest.mark.parametrize("run_id,seq", [(-1, 0), (0, -1)])
-def test_negative_numbers_rejected(tmp_path: Path, run_id: int, seq: int) -> None:
+@pytest.mark.parametrize(
+    "run_id,seq", [(-1, 0), (0, -1), (True, 0), (0, True), (1.5, 0), (0, 1.5)]
+)
+def test_bad_run_id_or_seq_rejected(tmp_path: Path, run_id: Any, seq: Any) -> None:
     with pytest.raises(ValueError):
         FsRawStore(tmp_path).put("s", "d", run_id, seq, payload())
+    assert not any(tmp_path.iterdir())
+
+
+def test_failed_raw_link_removes_our_sidecar(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    store = FsRawStore(tmp_path)
+    store.put("ote", "d", 1, 0, payload(content=b"old"))
+    folder = tmp_path / "ote/d/2026/11/29"
+    (folder / "1-0.meta.json").unlink()  # e.g. a partial restore
+    with pytest.raises(FileExistsError):
+        store.put("ote", "d", 1, 0, payload(content=b"new"))
+    assert sorted(f.name for f in folder.iterdir()) == ["1-0.raw"]
+    # same failure via an injected error on the second link only
+    real_link = os.link
+    calls: list[int] = []
+
+    def flaky(src: str, dst: str) -> None:
+        calls.append(1)
+        if len(calls) == 2:
+            raise OSError("disk")
+        real_link(src, dst)
+
+    monkeypatch.setattr("os.link", flaky)
+    with pytest.raises(OSError):
+        store.put("ote", "d", 2, 0, payload())
+    assert sorted(f.name for f in folder.iterdir()) == ["1-0.raw"]
 
 
 def test_failed_put_leaves_no_files(
@@ -125,9 +156,9 @@ def test_list_empty_when_nothing_stored_or_range_empty(tmp_path: Path) -> None:
 def test_list_rejects_naive_bounds(tmp_path: Path) -> None:
     store = FsRawStore(tmp_path)
     with pytest.raises(ValueError):
-        list(store.list("ote", "d", datetime(2026, 1, 1), T0))  # noqa: DTZ001
+        store.list("ote", "d", datetime(2026, 1, 1), T0)  # noqa: DTZ001
     with pytest.raises(ValueError):
-        list(store.list("ote", "d", T0, datetime(2026, 1, 2)))  # noqa: DTZ001
+        store.list("ote", "d", T0, datetime(2026, 1, 2))  # noqa: DTZ001
 
 
 def test_list_detects_corrupted_content(tmp_path: Path) -> None:
