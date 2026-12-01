@@ -38,6 +38,21 @@ def _ident(name: str, value: str) -> None:
         raise ValueError(f"{name} must match [a-z][a-z0-9_]*: {value!r}")
 
 
+def encode_sidecar(payload: RawPayload) -> bytes:
+    """The metadata file stored next to a payload's bytes (also used by fixtures)."""
+    sidecar = payload.model_dump(mode="json", exclude={"content"})
+    sidecar["sha256"] = hashlib.sha256(payload.content).hexdigest()
+    return json.dumps(sidecar, sort_keys=True).encode()
+
+
+def decode_payload(content: bytes, sidecar: bytes, where: str) -> RawPayload:
+    """Rebuild a payload from its bytes and sidecar, checking the checksum."""
+    meta = json.loads(sidecar)
+    if hashlib.sha256(content).hexdigest() != meta.pop("sha256"):
+        raise RawStoreError(f"{where}: content does not match stored sha256")
+    return RawPayload(content=content, **meta)
+
+
 class FsRawStore:
     def __init__(self, root: Path) -> None:
         self._root = root
@@ -54,8 +69,6 @@ class FsRawStore:
         ref = f"{day}/{run_id}-{seq}.raw"
         raw, meta = self._root / ref, self._root / f"{day}/{run_id}-{seq}.meta.json"
         raw.parent.mkdir(parents=True, exist_ok=True)
-        sidecar = payload.model_dump(mode="json", exclude={"content"})
-        sidecar["sha256"] = hashlib.sha256(payload.content).hexdigest()
         # Deliberate: a crash between the two links leaves an orphan sidecar. list()
         # ignores it, and a retry of that exact key raises FileExistsError (the safe
         # side: the alternative could overwrite data); use a new seq. Needs a
@@ -64,7 +77,7 @@ class FsRawStore:
         meta_linked = False
         try:
             # Same directory as the targets, so os.link below stays on one filesystem.
-            for data in (json.dumps(sidecar, sort_keys=True).encode(), payload.content):
+            for data in (encode_sidecar(payload), payload.content):
                 fd, name = tempfile.mkstemp(dir=raw.parent, suffix=".tmp")
                 tmps.append(name)
                 with os.fdopen(fd, "wb") as f:
@@ -118,10 +131,6 @@ class FsRawStore:
             meta_path = raw.with_name(raw.stem + ".meta.json")
             if not meta_path.exists():
                 raise RawStoreError(f"{ref}: sidecar missing")
-            meta = json.loads(meta_path.read_text())
-            content = raw.read_bytes()
-            if hashlib.sha256(content).hexdigest() != meta.pop("sha256"):
-                raise RawStoreError(f"{ref}: content does not match stored sha256")
-            payload = RawPayload(content=content, **meta)
+            payload = decode_payload(raw.read_bytes(), meta_path.read_bytes(), ref)
             out[ref] = (payload.fetched_at, ref, payload)
         return tuple(out.values())
