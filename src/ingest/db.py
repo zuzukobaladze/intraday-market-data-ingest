@@ -105,6 +105,15 @@ def start_run(
     return int(row[0])
 
 
+def run_kind(conn: psycopg.Connection, run_id: int) -> str:
+    row = conn.execute(
+        "select kind from ingest_run where id = %s", (run_id,)
+    ).fetchone()
+    if row is None:
+        raise ValueError(f"no ingest_run with id {run_id}")
+    return str(row[0])
+
+
 def finish_run(
     conn: psycopg.Connection,
     run_id: int,

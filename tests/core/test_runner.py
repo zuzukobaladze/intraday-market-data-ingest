@@ -1,0 +1,297 @@
+from collections.abc import Callable, Iterable, Iterator
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any, Literal
+
+import psycopg
+import pytest
+
+from ingest.manifest import Manifest
+from ingest.rawstore import FsRawStore
+from ingest.registry import LoadedSource
+from ingest.runner import RunResult, reparse_dataset, run_dataset
+from ingest.sdk import (
+    FetchError,
+    Observation,
+    ParseError,
+    RawPayload,
+    SourceClient,
+    Window,
+)
+
+pytestmark = pytest.mark.integration
+
+T0 = datetime(2026, 1, 1, tzinfo=UTC)
+D0 = datetime(2026, 1, 2, tzinfo=UTC)
+WINDOW = Window(start=T0, end=T0 + timedelta(hours=2))
+MANIFEST = Manifest.model_validate(
+    {
+        "id": "src",
+        "owner": "me",
+        "description": "d",
+        "terms": {"url": "https://x", "licence": "open", "redistribution": True},
+        "http": {"base_url": "https://example.com", "rate_limit_per_minute": 10},
+        "datasets": {
+            "ds": {
+                "schedule": "*/5 * * * *",
+                "timezone": "UTC",
+                "lookback": "PT1H",
+                "freshness": "PT1H",
+                "series": [
+                    {
+                        "area": "CZ",
+                        "variable": "price",
+                        "unit": "EUR",
+                        "resolution": "PT15M",
+                        "min": 0,
+                        "max": 10,
+                    }
+                ],
+            }
+        },
+    }
+)
+
+
+def payload(content: bytes = b"1.5", hours: float = 1) -> RawPayload:
+    return RawPayload(
+        content=content,
+        media_type="text/plain",
+        url="https://example.com/p",
+        status=200,
+        fetched_at=T0 + timedelta(hours=hours),
+    )
+
+
+def number(raw: RawPayload) -> list[Observation]:
+    return [
+        Observation(
+            area="CZ", variable="price", delivery_start=D0, value=float(raw.content)
+        )
+    ]
+
+
+class Fake:
+    def __init__(
+        self,
+        payloads: list[RawPayload],
+        parser: Callable[..., Iterable[Observation]] = number,
+    ) -> None:
+        self.payloads = payloads
+        self.parser = parser
+        self.fetch_calls = 0
+        self.error: Exception | None = None
+
+    def fetch(self, window: Window, client: SourceClient) -> Iterator[RawPayload]:
+        self.fetch_calls += 1
+        if self.error:
+            raise self.error
+        return iter(self.payloads)
+
+    def parse(self, raw: RawPayload) -> Iterable[Observation]:
+        return self.parser(raw)
+
+
+@pytest.fixture
+def client() -> Iterator[SourceClient]:
+    with SourceClient(MANIFEST.http) as c:
+        yield c
+
+
+@pytest.fixture
+def raw(tmp_path: Path) -> FsRawStore:
+    return FsRawStore(tmp_path / "raw")
+
+
+def source(fake: Fake) -> LoadedSource:
+    return LoadedSource(MANIFEST, {"ds": fake}, Path("."))
+
+
+def run(
+    fake: Fake,
+    conn: psycopg.Connection,
+    raw: FsRawStore,
+    client: SourceClient,
+    kind: Literal["scheduled", "backfill"] = "scheduled",
+) -> RunResult:
+    return run_dataset(
+        source(fake), "ds", WINDOW, client=client, raw=raw, conn=conn, kind=kind
+    )
+
+
+def values(conn: psycopg.Connection) -> list[tuple[Any, ...]]:
+    return conn.execute(
+        "select value, backfilled from observation order by known_at"
+    ).fetchall()
+
+
+def raw_count(tmp_path: Path) -> int:
+    return len(list((tmp_path / "raw").rglob("*.raw")))
+
+
+def last_run(conn: psycopg.Connection) -> tuple[Any, ...]:
+    row = conn.execute(
+        "select kind, outcome, rows_parsed, rows_inserted, error "
+        "from ingest_run order by id desc limit 1"
+    ).fetchone()
+    assert row is not None
+    return row
+
+
+def test_happy_path_loads_with_known_at_and_resolvable_raw_ref(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient, tmp_path: Path
+) -> None:
+    result = run(Fake([payload()]), conn, raw, client)
+    assert (result.outcome, result.rows_parsed, result.rows_inserted, result.error) == (
+        "ok",
+        1,
+        1,
+        None,
+    )
+    row = conn.execute("select known_at, raw_ref from observation").fetchone()
+    assert row is not None
+    known_at, ref = row
+    assert known_at == payload().fetched_at
+    assert (tmp_path / "raw" / ref).read_bytes() == b"1.5"
+    assert last_run(conn) == ("scheduled", "ok", 1, 1, None)
+
+
+def test_second_identical_run_inserts_nothing(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    fake = Fake([payload()])
+    run(fake, conn, raw, client)
+    again = run(fake, conn, raw, client)
+    assert (again.outcome, again.rows_parsed, again.rows_inserted) == ("ok", 1, 0)
+
+
+def test_no_observations_is_empty(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    result = run(Fake([payload()], lambda r: []), conn, raw, client)
+    assert (result.outcome, result.rows_parsed, result.rows_inserted) == ("empty", 0, 0)
+    assert last_run(conn)[1] == "empty"
+
+
+def test_second_payload_failing_parse_fails_run_and_keeps_raw(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient, tmp_path: Path
+) -> None:
+    fake = Fake([payload(b"1.5", 1), payload(b"junk", 1.5)])
+    result = run(fake, conn, raw, client)
+    assert result.outcome == "failed"
+    assert values(conn) == []
+    assert raw_count(tmp_path) == 2
+    assert last_run(conn)[1] == "failed"
+
+
+def test_error_document_with_http_200_is_failed_not_empty(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    def soap_fault(r: RawPayload) -> list[Observation]:
+        if b"Fault" in r.content:
+            raise ParseError("SOAP fault")
+        return []
+
+    result = run(Fake([payload(b"<Fault/>")], soap_fault), conn, raw, client)
+    assert result.outcome == "failed"
+    assert result.error is not None
+    assert result.error.startswith("ParseError: SOAP fault")
+
+
+def test_fetch_error_is_recorded_as_failed(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    fake = Fake([])
+    fake.error = FetchError("boom")
+    result = run(fake, conn, raw, client)
+    assert (result.outcome, result.error) == ("failed", "FetchError: boom")
+    assert last_run(conn)[4] == "FetchError: boom"
+    assert values(conn) == []
+
+
+def test_error_is_truncated(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    def boom(r: RawPayload) -> list[Observation]:
+        raise ValueError("x" * 5000)
+
+    result = run(Fake([payload()], boom), conn, raw, client)
+    assert result.error is not None
+    assert len(result.error) == 2000
+
+
+def test_same_key_and_known_at_in_two_payloads_fails(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    result = run(Fake([payload(b"1", 1), payload(b"2", 1)]), conn, raw, client)
+    assert result.outcome == "failed"
+    assert result.error is not None
+    assert "duplicate" in result.error
+
+
+def test_validation_failure_loads_nothing_and_keeps_raw(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient, tmp_path: Path
+) -> None:
+    result = run(Fake([payload(b"99")]), conn, raw, client)
+    assert result.outcome == "failed"
+    assert raw_count(tmp_path) == 1
+    assert values(conn) == []
+
+
+def test_backfill_rows_are_flagged(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    run(Fake([payload()]), conn, raw, client, kind="backfill")
+    assert values(conn) == [(1.5, True)]
+    assert last_run(conn)[0] == "backfill"
+
+
+def test_reparse_overwrites_values_and_records_a_run(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient, tmp_path: Path
+) -> None:
+    fake = Fake([payload()])
+    run(fake, conn, raw, client)
+    fake.parser = lambda r: [
+        Observation(area="CZ", variable="price", delivery_start=D0, value=2.5)
+    ]
+    before = fake.fetch_calls
+    result = reparse_dataset(
+        source(fake), "ds", T0, T0 + timedelta(days=1), raw=raw, conn=conn
+    )
+    assert (result.outcome, result.rows_parsed, result.rows_inserted) == ("ok", 1, 1)
+    assert values(conn) == [(2.5, False)]
+    assert last_run(conn)[0] == "reparse"
+    assert fake.fetch_calls == before
+    assert raw_count(tmp_path) == 1
+
+
+def test_reparse_keeps_the_backfilled_flag_of_the_original_run(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    fake = Fake([payload(b"1.5", 1)])
+    run(fake, conn, raw, client, kind="backfill")
+    fake.payloads = [payload(b"3", 2)]
+    run(fake, conn, raw, client, kind="scheduled")
+    fake.parser = lambda r: [
+        Observation(
+            area="CZ", variable="price", delivery_start=D0, value=float(r.content) + 1
+        )
+    ]
+    reparse_dataset(source(fake), "ds", T0, T0 + timedelta(days=1), raw=raw, conn=conn)
+    assert values(conn) == [(2.5, True), (4.0, False)]
+
+
+def test_reparse_failure_is_recorded(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    fake = Fake([payload()])
+    run(fake, conn, raw, client)
+    fake.parser = lambda r: [
+        Observation(area="XX", variable="price", delivery_start=D0, value=1)
+    ]
+    result = reparse_dataset(
+        source(fake), "ds", T0, T0 + timedelta(days=1), raw=raw, conn=conn
+    )
+    assert result.outcome == "failed"
+    assert last_run(conn)[:2] == ("reparse", "failed")
+    assert values(conn) == [(1.5, False)]

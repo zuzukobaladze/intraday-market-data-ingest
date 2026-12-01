@@ -1,18 +1,14 @@
-import os
 import threading
-import uuid
-from collections.abc import Iterator
-from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import psycopg
 import pytest
-from psycopg import sql
 
 from ingest import db
 from ingest.manifest import Manifest
 from ingest.sdk import Window
+from tests.core.conftest import scratch_db
 
 pytestmark = pytest.mark.integration
 
@@ -22,48 +18,6 @@ D0 = datetime(2026, 1, 2, tzinfo=UTC)
 
 def _at(hours: float) -> datetime:
     return T0 + timedelta(hours=hours)
-
-
-def _base_url() -> str:
-    base = os.environ.get("DATABASE_URL")
-    if not base:
-        pytest.fail(
-            "DATABASE_URL is not set; run `make test-integration` after `make db`"
-        )
-    return base
-
-
-@contextmanager
-def _scratch_db() -> Iterator[str]:
-    base = _base_url()
-    name = f"ingest_test_{uuid.uuid4().hex[:12]}"
-    with psycopg.connect(base, autocommit=True) as admin:
-        admin.execute(sql.SQL("create database {}").format(sql.Identifier(name)))
-    try:
-        yield psycopg.conninfo.make_conninfo(base, dbname=name)
-    finally:
-        with psycopg.connect(base, autocommit=True) as admin:
-            admin.execute(
-                sql.SQL("drop database if exists {} with (force)").format(
-                    sql.Identifier(name)
-                )
-            )
-
-
-@pytest.fixture(scope="session")
-def scratch_url() -> Iterator[str]:
-    with _scratch_db() as url:
-        with db.connect(url) as conn:
-            db.migrate(conn)
-        yield url
-
-
-@pytest.fixture
-def conn(scratch_url: str) -> Iterator[psycopg.Connection]:
-    with db.connect(scratch_url) as c:
-        c.execute("truncate observation, ingest_run, series restart identity cascade")
-        c.commit()
-        yield c
 
 
 def _manifest(unit: str = "MW") -> Manifest:
@@ -267,7 +221,7 @@ def _rows(conn: psycopg.Connection, query: str) -> list[tuple[object, ...]]:
 
 def test_concurrent_first_migrate_on_empty_database() -> None:
     for _ in range(3):
-        with _scratch_db() as url:
+        with scratch_db() as url:
             errors = _migrate_in_two_threads(url)
             assert errors == []
 

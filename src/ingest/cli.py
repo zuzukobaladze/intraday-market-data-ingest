@@ -1,0 +1,150 @@
+"""Command line: `ingest migrate | list | run | backfill | reparse`."""
+
+import argparse
+import logging
+import os
+import sys
+import time
+from collections.abc import Callable, Sequence
+from datetime import UTC, date, datetime, timedelta
+from datetime import time as dtime
+from pathlib import Path
+from typing import Literal
+from zoneinfo import ZoneInfo
+
+from ingest import db
+from ingest.rawstore import FsRawStore
+from ingest.registry import LoadedSource, discover
+from ingest.runner import RunResult, reparse_dataset, run_dataset, scheduled_window
+from ingest.sdk import SourceClient, Window
+
+log = logging.getLogger("ingest.run")
+
+
+class UsageError(Exception):
+    pass
+
+
+def _parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="ingest")
+    p.add_argument("--sources", type=Path, default=Path("sources"), help="sources root")
+    sub = p.add_subparsers(dest="command", required=True)
+    sub.add_parser("migrate")
+    sub.add_parser("list").add_argument("--all", action="store_true")
+    for name in ("run", "backfill", "reparse"):
+        c = sub.add_parser(name)
+        c.add_argument("source")
+        c.add_argument("dataset")
+        if name != "run":
+            c.add_argument(
+                "--from", dest="start", type=date.fromisoformat, required=True
+            )
+            c.add_argument("--to", dest="end", type=date.fromisoformat, required=True)
+    return p
+
+
+def _midnight(day: date, tz: str) -> datetime:
+    return datetime.combine(day, dtime.min, tzinfo=ZoneInfo(tz)).astimezone(UTC)
+
+
+def main(
+    argv: Sequence[str] | None = None, *, now: Callable[[], datetime] | None = None
+) -> int:
+    logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="%(message)s")
+    try:
+        args = _parser().parse_args(argv)
+    except SystemExit as e:
+        return int(e.code or 0)
+    try:
+        return _dispatch(args, now or (lambda: datetime.now(UTC)))
+    except UsageError as e:
+        print(f"ingest: error: {e}", file=sys.stderr)
+        return 2
+
+
+def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
+    if args.command == "list":
+        for src in discover(args.sources).values():
+            if src.manifest.enabled or args.all:
+                for name, spec in src.manifest.datasets.items():
+                    print(f"{src.manifest.id} {name} {spec.schedule}")
+        return 0
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        raise UsageError("DATABASE_URL is not set")
+    if args.command == "migrate":
+        with db.connect(url) as conn:
+            for name in db.migrate(conn):
+                print(f"applied {name}")
+        return 0
+    source = _find(discover(args.sources), args.source, args.dataset)
+    spec = source.manifest.datasets[args.dataset]
+    raw = FsRawStore(Path(os.environ.get("INGEST_RAW_DIR", "var/raw")))
+    if args.command != "run" and args.start > args.end:
+        raise UsageError("--from must not be after --to")
+    started = time.monotonic()
+    with db.connect(url) as conn:
+        if args.command == "reparse":
+            lo, hi = (
+                _midnight(args.start, "UTC"),
+                _midnight(args.end + timedelta(days=1), "UTC"),
+            )
+            window = Window(start=lo, end=hi)
+            result = reparse_dataset(source, args.dataset, lo, hi, raw=raw, conn=conn)
+        else:
+            if args.command == "run":
+                window = scheduled_window(spec, now())
+            else:
+                tz = spec.timezone
+                window = Window(
+                    start=_midnight(args.start, tz),
+                    end=_midnight(args.end + timedelta(days=1), tz),
+                )
+            kind: Literal["scheduled", "backfill"] = (
+                "scheduled" if args.command == "run" else "backfill"
+            )
+            with SourceClient(source.manifest.http) as client:
+                result = run_dataset(
+                    source,
+                    args.dataset,
+                    window,
+                    client=client,
+                    raw=raw,
+                    conn=conn,
+                    kind=kind,
+                )
+    _log(source, args, window, result, time.monotonic() - started)
+    return 1 if result.outcome == "failed" else 0
+
+
+def _find(found: dict[str, LoadedSource], source: str, dataset: str) -> LoadedSource:
+    if source not in found:
+        raise UsageError(
+            f"unknown source {source!r}; valid sources: {', '.join(found)}"
+        )
+    names = found[source].datasets
+    if dataset not in names:
+        raise UsageError(
+            f"unknown dataset {dataset!r} of {source}; valid: {', '.join(names)}"
+        )
+    return found[source]
+
+
+def _log(
+    source: LoadedSource,
+    args: argparse.Namespace,
+    window: Window,
+    r: RunResult,
+    seconds: float,
+) -> None:
+    # Only the exception class of an error: messages can echo payload content.
+    error = f" error={r.error.split(':')[0]}" if r.error else ""
+    kind = "scheduled" if args.command == "run" else args.command
+    log.log(
+        logging.ERROR if r.outcome == "failed" else logging.INFO,
+        "source=%s dataset=%s kind=%s window=%s/%s outcome=%s rows_parsed=%d "
+        "rows_inserted=%d duration=%.2fs%s",
+        source.manifest.id, args.dataset, kind,
+        window.start.isoformat(), window.end.isoformat(), r.outcome, r.rows_parsed,
+        r.rows_inserted, seconds, error,
+    )  # fmt: skip
