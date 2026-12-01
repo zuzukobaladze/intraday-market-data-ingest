@@ -5,7 +5,7 @@ every source; test_devtools.py runs them against scaffolded sources."""
 import json
 from datetime import date, timedelta
 from pathlib import Path
-from zoneinfo import ZoneInfo
+from typing import Any
 
 from ingest.devtools.fixtures import (
     MAX_FIXTURE_BYTES,
@@ -13,7 +13,11 @@ from ingest.devtools.fixtures import (
     fixture_names,
     golden_path,
     golden_rows,
+    incomplete_fixtures,
+    off_day_message,
     read_fixture,
+    recorded_date,
+    unrecorded_message,
 )
 from ingest.manifest import load_manifest
 from ingest.registry import LoadedSource, discover
@@ -21,15 +25,32 @@ from ingest.sdk import Observation, RawPayload, periods_in_day
 from ingest.validate import ValidationFailed, validate
 
 PLACEHOLDER = "CHANGE-ME"
+PLACEHOLDER_DATASET = "change_me"
 ROOT = Path(__file__).resolve().parents[2] / "sources"
 
 
-def discover_all() -> tuple[dict[str, LoadedSource], str | None]:
-    """Every source in the repository, or the reason none could be loaded."""
+def discover_all(root: Path = ROOT) -> tuple[dict[str, LoadedSource], str | None]:
+    """Every source in `root`, or the reason none could be loaded.
+
+    Catches BaseException on purpose: scraper code runs at import, and a pytest skip
+    or exit raised there must become a failing test, not a silent pass.
+    """
     try:
-        return discover(ROOT), None
-    except Exception as e:
+        return discover(root), None
+    except KeyboardInterrupt:
+        raise
+    except BaseException as e:
         return {}, f"{type(e).__name__}: {e}"
+
+
+def declared_pairs(root: Path = ROOT) -> set[tuple[str, str]]:
+    """(source, dataset) pairs read from the manifests, without importing scrapers."""
+    return {
+        (folder.name, ds)
+        for folder in sorted(root.iterdir())
+        if folder.is_dir() and not folder.name.startswith(("_", "."))
+        for ds in load_manifest(folder / "source.yaml").datasets
+    }
 
 
 def _payloads(src: LoadedSource, ds: str) -> list[tuple[str, RawPayload]]:
@@ -40,26 +61,33 @@ def _parse(src: LoadedSource, ds: str, payload: RawPayload) -> list[Observation]
     return list(src.datasets[ds].parse(payload))
 
 
-def _golden(src: LoadedSource, ds: str, name: str) -> list[object]:
+def _golden(src: LoadedSource, ds: str, name: str) -> list[dict[str, Any]]:
     path = golden_path(src.path, ds, name)
     assert path.is_file(), (
         f"{src.manifest.id}/{ds}: fixture '{name}' has no golden file. "
         f"Run: ingest golden {src.manifest.id} {ds} --name {name}"
     )
-    loaded: list[object] = json.loads(path.read_text())
+    loaded: list[dict[str, Any]] = json.loads(path.read_text())
     return loaded
 
 
 def manifest_loads(src: LoadedSource, ds: str) -> None:
     load_manifest(src.path / "source.yaml")  # raises ManifestError with the reason
-    assert ds in src.manifest.datasets and ds in src.datasets
+    assert ds in src.manifest.datasets and ds in src.datasets, (
+        f"sources/{src.manifest.id}: dataset '{ds}' must be in both source.yaml "
+        "(datasets) and scraper.py (DATASETS), with the same keys."
+    )
 
 
 def manifest_has_no_placeholders(src: LoadedSource, ds: str) -> None:
     text = json.dumps(src.manifest.model_dump(mode="json"))
-    assert PLACEHOLDER not in text, (
-        f"sources/{src.manifest.id}/source.yaml still contains {PLACEHOLDER}. "
-        "Replace every placeholder (owner, description, terms, http) with real values."
+    assert (
+        PLACEHOLDER not in text and PLACEHOLDER_DATASET not in src.manifest.datasets
+    ), (
+        f"sources/{src.manifest.id}/source.yaml still contains {PLACEHOLDER} or the "
+        f"dataset id {PLACEHOLDER_DATASET}. Replace every placeholder (owner, "
+        "description, terms, http, dataset name, series) with real values; rename the "
+        "dataset in scraper.py DATASETS too."
     )
 
 
@@ -118,24 +146,31 @@ def parsed_output_validates(src: LoadedSource, ds: str) -> None:
             ) from e
 
 
-def _local_days(src: LoadedSource, ds: str, payload: RawPayload) -> set[date]:
-    zone = ZoneInfo(src.manifest.datasets[ds].timezone)
-    return {o.delivery_start.astimezone(zone).date() for o in _parse(src, ds, payload)}
+def _recorded(src: LoadedSource, ds: str, name: str) -> date:
+    day = recorded_date(src.path, ds, name)
+    assert day is not None, unrecorded_message(src.manifest.id, ds, name)
+    return day
 
 
 def fixture_covers_at_most_one_delivery_day(src: LoadedSource, ds: str) -> None:
+    """Every observation of a fixture lies on the local day it was recorded for."""
+    tz = src.manifest.datasets[ds].timezone
     for name, payload in _payloads(src, ds):
-        days = sorted(map(str, _local_days(src, ds, payload)))
-        assert len(days) <= 1, (
-            f"sources/{src.manifest.id}/{ds}: fixture '{name}' covers {len(days)} "
-            f"local days ({days[0]} to {days[-1]}). Record one day only: "
-            f"ingest record {src.manifest.id} {ds} --date YYYY-MM-DD --name {name}"
+        day = _recorded(src, ds, name)
+        problem = off_day_message(
+            _parse(src, ds, payload),
+            day,
+            tz,
+            f"sources/{src.manifest.id}/{ds}: '{name}'",
         )
+        assert problem is None, problem
 
 
 def some_fixture_yields_observations(src: LoadedSource, ds: str) -> None:
     sid = src.manifest.id
     names = fixture_names(src.path, ds)
+    if not names:
+        return  # dataset_has_fixture reports this
     assert any(_golden(src, ds, n) for n in names), (
         f"sources/{sid}: every fixture of dataset '{ds}' parses to nothing. Record a "
         f"day that has data: ingest record {sid} {ds} --date YYYY-MM-DD --name normal"
@@ -163,16 +198,65 @@ def period_indexed_dataset_has_clock_change_fixture(src: LoadedSource, ds: str) 
     spec = src.manifest.datasets[ds]
     if not spec.period_indexed:
         return
-    res = min(s.resolution for s in spec.series)
-    normal = timedelta(days=1) // res
-    found = any(
-        periods_in_day(d, spec.timezone, res) != normal
-        for _, p in _payloads(src, ds)
-        for d in _local_days(src, ds, p)
+    sid, tz = src.manifest.id, spec.timezone
+    tried: list[str] = []
+    for name, payload in _payloads(src, ds):
+        day = _recorded(src, ds, name)
+        observations = _parse(src, ds, payload)
+        for s in spec.series:
+            expected = periods_in_day(day, tz, s.resolution)
+            if expected == timedelta(days=1) // s.resolution:
+                continue  # an ordinary day for this series
+            got = sum(
+                1 for o in observations if (o.area, o.variable) == (s.area, s.variable)
+            )
+            if got == expected:
+                return
+            tried.append(f"'{name}' ({day}) {s.area}/{s.variable}: {got} of {expected}")
+    if not tried:
+        raise AssertionError(
+            f"sources/{sid}/{ds} is period_indexed but no fixture was recorded for a "
+            f"clock-change day (23 or 25 hours in {tz}). Record one: ingest record "
+            f"{sid} {ds} --date <last Sunday of March or October> --name clock-change"
+        )
+    raise AssertionError(
+        f"sources/{sid}/{ds}: a clock-change fixture exists but parse does not yield "
+        f"every period of that day ({'; '.join(tried)}). Two possible causes: the "
+        f"fixture was recorded for the wrong day (re-record it with ingest record), "
+        f"or parse places periods on the wrong day or drops periods (time zone or "
+        f"clock-change handling): build delivery_start with period_start_utc(day, "
+        f"index, tz) from ingest.sdk."
     )
-    assert found, (
-        f"sources/{src.manifest.id}/{ds} is period_indexed but no fixture is a "
-        f"clock-change day (23 or 25 hours in {spec.timezone}). Record one: "
-        f"ingest record {src.manifest.id} {ds} --date <last Sunday of March or "
-        f"October> --name clock-change"
+
+
+def every_declared_series_appears_in_some_golden(src: LoadedSource, ds: str) -> None:
+    names = fixture_names(src.path, ds)
+    if not names:
+        return  # dataset_has_fixture reports this
+    seen = {
+        (r["area"], r["variable"])
+        for n in names
+        if golden_path(src.path, ds, n).is_file()
+        for r in _golden(src, ds, n)
+    }
+    missing = [
+        f"{s.area}/{s.variable}"
+        for s in src.manifest.datasets[ds].series
+        if (s.area, s.variable) not in seen
+    ]
+    assert not missing, (
+        f"sources/{src.manifest.id}/{ds}: declared series {', '.join(missing)} never "
+        f"appear in any golden. Record a day that has them (ingest record "
+        f"{src.manifest.id} {ds} --date YYYY-MM-DD --name <name>), fix parse so it "
+        "emits them, or remove them from source.yaml."
+    )
+
+
+def every_fixture_has_raw_and_meta(src: LoadedSource, ds: str) -> None:
+    broken = incomplete_fixtures(src.path, ds)
+    assert not broken, (
+        f"sources/{src.manifest.id}/{ds}: {', '.join(p.name for p in broken)} has no "
+        f"partner file (every fixture is a .raw plus a .meta.json). Delete it and "
+        f"record again: ingest record {src.manifest.id} {ds} --date YYYY-MM-DD "
+        f"--name {broken[0].name.split('.')[0]}"
     )

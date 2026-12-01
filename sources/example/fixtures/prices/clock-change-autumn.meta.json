@@ -1,1 +1,1 @@
-{"fetched_at": "2026-10-25T23:00:00Z", "media_type": "text/csv", "meta": {}, "sha256": "b5222bff0bdf89cfc4940b778982546f763b33649988e11d42a2b0991cf64826", "status": 200, "url": "https://example.invalid/prices?date=2026-10-25"}
+{"fetched_at": "2026-10-25T23:00:00Z", "media_type": "text/csv", "meta": {}, "recorded_for": "2026-10-25", "sha256": "b5222bff0bdf89cfc4940b778982546f763b33649988e11d42a2b0991cf64826", "status": 200, "url": "https://example.invalid/prices?date=2026-10-25"}

@@ -1,14 +1,31 @@
 """Contract tests, generated for every source and dataset in sources/ (enabled or not).
 
 There is no per-source test code: add a source folder and these run for it. Read a
-failure message as the next step to take. Logic lives in checks.py."""
+failure message as the next step to take. Logic lives in checks.py, which is bound by
+name here BEFORE any scraper code is imported, so a scraper cannot swap the checks."""
 
 import pytest
 
 from ingest.registry import LoadedSource
-from tests.contract import checks
+from tests.contract.checks import (
+    dataset_has_fixture,
+    declared_pairs,
+    discover_all,
+    every_declared_series_appears_in_some_golden,
+    every_fixture_has_raw_and_meta,
+    every_golden_has_a_fixture_and_vice_versa,
+    fixture_covers_at_most_one_delivery_day,
+    fixture_within_size_limit,
+    manifest_has_no_placeholders,
+    manifest_loads,
+    parse_is_deterministic,
+    parse_matches_golden,
+    parsed_output_validates,
+    period_indexed_dataset_has_clock_change_fixture,
+    some_fixture_yields_observations,
+)
 
-FOUND, ERROR = checks.discover_all()
+FOUND, ERROR = discover_all()  # imports scrapers: keep after the imports above
 CASES = [
     pytest.param(src, ds, id=f"{sid}/{ds}")
     for sid, src in FOUND.items()
@@ -24,58 +41,80 @@ def test_manifest_loads_all_sources() -> None:
     )
 
 
+def test_every_declared_dataset_is_tested() -> None:
+    tested = {(sid, ds) for sid, src in FOUND.items() for ds in src.datasets}
+    expected = declared_pairs()
+    assert tested == expected, (
+        f"contract tests cover {sorted(tested)} but source.yaml files declare "
+        f"{sorted(expected)}. A source failed to load or a dataset went missing: "
+        "see test_manifest_loads_all_sources and the failing test_manifest_loads."
+    )
+
+
 @every_dataset
 def test_manifest_loads(src: LoadedSource, ds: str) -> None:
-    checks.manifest_loads(src, ds)
+    manifest_loads(src, ds)
 
 
 @every_dataset
 def test_manifest_has_no_placeholders(src: LoadedSource, ds: str) -> None:
-    checks.manifest_has_no_placeholders(src, ds)
+    manifest_has_no_placeholders(src, ds)
 
 
 @every_dataset
 def test_dataset_has_fixture(src: LoadedSource, ds: str) -> None:
-    checks.dataset_has_fixture(src, ds)
+    dataset_has_fixture(src, ds)
+
+
+@every_dataset
+def test_every_fixture_has_raw_and_meta(src: LoadedSource, ds: str) -> None:
+    every_fixture_has_raw_and_meta(src, ds)
 
 
 @every_dataset
 def test_fixture_within_size_limit(src: LoadedSource, ds: str) -> None:
-    checks.fixture_within_size_limit(src, ds)
+    fixture_within_size_limit(src, ds)
 
 
 @every_dataset
 def test_every_golden_has_a_fixture_and_vice_versa(src: LoadedSource, ds: str) -> None:
-    checks.every_golden_has_a_fixture_and_vice_versa(src, ds)
+    every_golden_has_a_fixture_and_vice_versa(src, ds)
 
 
 @every_dataset
 def test_parse_matches_golden(src: LoadedSource, ds: str) -> None:
-    checks.parse_matches_golden(src, ds)
+    parse_matches_golden(src, ds)
 
 
 @every_dataset
 def test_parse_is_deterministic(src: LoadedSource, ds: str) -> None:
-    checks.parse_is_deterministic(src, ds)
+    parse_is_deterministic(src, ds)
 
 
 @every_dataset
 def test_parsed_output_validates(src: LoadedSource, ds: str) -> None:
-    checks.parsed_output_validates(src, ds)
+    parsed_output_validates(src, ds)
 
 
 @every_dataset
 def test_fixture_covers_at_most_one_delivery_day(src: LoadedSource, ds: str) -> None:
-    checks.fixture_covers_at_most_one_delivery_day(src, ds)
+    fixture_covers_at_most_one_delivery_day(src, ds)
 
 
 @every_dataset
 def test_some_fixture_yields_observations(src: LoadedSource, ds: str) -> None:
-    checks.some_fixture_yields_observations(src, ds)
+    some_fixture_yields_observations(src, ds)
+
+
+@every_dataset
+def test_every_declared_series_appears_in_some_golden(
+    src: LoadedSource, ds: str
+) -> None:
+    every_declared_series_appears_in_some_golden(src, ds)
 
 
 @every_dataset
 def test_period_indexed_dataset_has_clock_change_fixture(
     src: LoadedSource, ds: str
 ) -> None:
-    checks.period_indexed_dataset_has_clock_change_fixture(src, ds)
+    period_indexed_dataset_has_clock_change_fixture(src, ds)

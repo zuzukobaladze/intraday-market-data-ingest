@@ -1,17 +1,24 @@
 import json
-from datetime import date
+import shutil
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import httpx
 import pytest
 
 from ingest.cli import main
-from ingest.devtools.fixtures import AuthoringError, fixture_names, golden_path
+from ingest.devtools.fixtures import (
+    AuthoringError,
+    FetchFailed,
+    fixture_dir,
+    fixture_names,
+    golden_path,
+)
 from ingest.devtools.golden import golden
 from ingest.devtools.record import record
 from ingest.devtools.scaffold import new_source
 from ingest.registry import LoadedSource, discover
-from ingest.sdk import SourceClient
+from ingest.sdk import ParseError, RawPayload, SourceClient
 from tests.contract import checks
 from tests.core.test_cli import SOURCE_YAML
 
@@ -137,3 +144,200 @@ def test_cli_commands(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> Non
     assert main(["--sources", root, "golden", "demo", "prices"]) == 0
     assert golden_path(src.path, "prices", "normal").exists()
     assert main(["--sources", root, "record", "demo", "prices", *when]) == 2
+
+
+EXAMPLE = Path("sources/example")
+DROP_PERIODS = (
+    "            if int(period) > 96:\n                continue\n"
+    "            yield Observation("
+)
+
+
+def example(
+    tmp_path: Path, file: str = "scraper.py", old: str = "", new: str = ""
+) -> LoadedSource:
+    """A scratch copy of sources/example (without fixtures), optionally patched."""
+    dest = tmp_path / "example"
+    ignore = shutil.ignore_patterns("__pycache__", "fixtures", "expected")
+    shutil.copytree(EXAMPLE, dest, ignore=ignore)
+    text = (dest / file).read_text()
+    assert old in text, f"patch target not found in {file}: {old!r}"
+    (dest / file).write_text(text.replace(old, new))
+    return discover(tmp_path)["example"]
+
+
+def record_both(src: LoadedSource) -> None:
+    record(src, "prices", date(2026, 6, 10), "normal", client(src))
+    record(src, "prices", date(2026, 10, 25), "clock-change-autumn", client(src))
+
+
+def test_unpatched_example_copy_passes_the_whole_contract(tmp_path: Path) -> None:
+    src = example(tmp_path)
+    record_both(src)
+    golden(src, "prices", None)
+    for name in dir(checks):
+        fn = getattr(checks, name)
+        own = getattr(fn, "__module__", "") == checks.__name__
+        if own and name[0] != "_" and name not in ("discover_all", "declared_pairs"):
+            fn(src, "prices")
+
+
+def test_parser_that_drops_clock_change_periods_is_caught(tmp_path: Path) -> None:
+    src = example(
+        tmp_path,
+        old="            yield Observation(",
+        new=DROP_PERIODS,
+    )
+    record_both(src)
+    summary = golden(src, "prices", None)
+    assert "CZ/price: 96 of 100 periods" in summary
+    assert "CZ/price: 96 of 96 periods" in summary
+    with pytest.raises(AssertionError, match=r"(?s)wrong day.*period_start_utc"):
+        checks.period_indexed_dataset_has_clock_change_fixture(src, "prices")
+
+
+def test_parser_that_ignores_its_payload_is_caught(tmp_path: Path) -> None:
+    src = example(
+        tmp_path,
+        old="date.fromisoformat(day)",
+        new="date(2026, 10, 25)",
+    )
+    record_both(src)
+    with pytest.raises(
+        AssertionError, match=r"(?s)recorded for 2026-06-10.*period_start_utc"
+    ):
+        checks.fixture_covers_at_most_one_delivery_day(src, "prices")
+    with pytest.raises(
+        AuthoringError, match=r"(?s)recorded for 2026-06-10.*period_start_utc"
+    ):
+        golden(src, "prices", None)
+    assert not golden_path(src.path, "prices", "normal").exists()
+
+
+def test_golden_summary_shows_local_time(tmp_path: Path) -> None:
+    src = demo(tmp_path, [b"1.5"])
+    record(src, "prices", date(2026, 1, 2), "normal", client(src))
+    summary = golden(src, "prices", None)
+    assert "2026-01-02T00:00:00Z (2026-01-02T01:00:00+01:00)" in summary
+    assert "CZ/price: 1 of 96 periods" in summary
+
+
+def test_record_stores_the_date_without_changing_the_payload(tmp_path: Path) -> None:
+    src = demo(tmp_path, [b"1.5"])
+    record(src, "prices", date(2026, 1, 2), "normal", client(src))
+    meta = json.loads(
+        (fixture_dir(src.path, "prices") / "normal.meta.json").read_text()
+    )
+    assert meta["recorded_for"] == "2026-01-02"
+    from ingest.devtools.fixtures import read_fixture
+
+    assert "recorded_for" not in read_fixture(src.path, "prices", "normal").model_dump()
+
+
+def test_fixture_without_recorded_date_must_be_rerecorded(tmp_path: Path) -> None:
+    src = demo(tmp_path, [b"1.5"])
+    record(src, "prices", date(2026, 1, 2), "normal", client(src))
+    path = fixture_dir(src.path, "prices") / "normal.meta.json"
+    meta = json.loads(path.read_text())
+    del meta["recorded_for"]
+    path.write_text(json.dumps(meta))
+    with pytest.raises(AssertionError, match="ingest record demo prices"):
+        checks.fixture_covers_at_most_one_delivery_day(src, "prices")
+    with pytest.raises(AuthoringError, match="ingest record demo prices"):
+        golden(src, "prices", None)
+
+
+def test_half_a_fixture_is_one_clear_failure(tmp_path: Path) -> None:
+    src = demo(tmp_path, [b"1.5"])
+    record(src, "prices", date(2026, 1, 2), "normal", client(src))
+    (fixture_dir(src.path, "prices") / "normal.meta.json").unlink()
+    with pytest.raises(AssertionError, match=r"normal\.raw.*ingest record demo prices"):
+        checks.every_fixture_has_raw_and_meta(src, "prices")
+
+
+def test_declared_series_must_appear_in_a_golden(tmp_path: Path) -> None:
+    src = example(
+        tmp_path,
+        "source.yaml",
+        "    series:\n",
+        "    series:\n      - {area: CZ, variable: load, unit: MW, "
+        "resolution: PT15M, min: 0, max: 9}\n",
+    )
+    record_both(src)
+    golden(src, "prices", None)
+    with pytest.raises(AssertionError, match="CZ/load"):
+        checks.every_declared_series_appears_in_some_golden(src, "prices")
+
+
+def test_no_fixture_defers_to_the_no_fixture_message(tmp_path: Path) -> None:
+    new_source(tmp_path, "foo")
+    src = discover(tmp_path)["foo"]
+    for check in (
+        checks.some_fixture_yields_observations,
+        checks.every_declared_series_appears_in_some_golden,
+    ):
+        check(src, "change_me")
+
+
+def test_placeholder_dataset_id_is_flagged(tmp_path: Path) -> None:
+    new_source(tmp_path, "foo")
+    manifest = tmp_path / "foo" / "source.yaml"
+    manifest.write_text(manifest.read_text().replace("CHANGE-ME", "done"))
+    src = discover(tmp_path)["foo"]
+    with pytest.raises(AssertionError, match="change_me"):
+        checks.manifest_has_no_placeholders(src, "change_me")
+
+
+def test_new_source_rejects_python_keywords(tmp_path: Path) -> None:
+    with pytest.raises(AuthoringError, match="keyword"):
+        new_source(tmp_path, "class")
+
+
+def test_record_reports_unwritten_fetch(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    new_source(tmp_path, "foo")
+    src = discover(tmp_path)["foo"]
+    with pytest.raises(FetchFailed, match=r"write fetch in sources/foo/scraper\.py"):
+        record(src, "change_me", date(2026, 1, 2), "n", client(src))
+    args = ["--sources", str(tmp_path), "record", "foo", "change_me"]
+    assert main([*args, "--date", "2026-01-02", "--name", "n"]) == 1
+    assert "write fetch" in capsys.readouterr().err
+
+
+def test_record_reports_fetch_errors_as_one_line(tmp_path: Path) -> None:
+    src = demo(tmp_path, [b"1"])
+    scraper = src.path / "scraper.py"
+    text = scraper.read_text().replace(
+        "for c in CONTENTS:",
+        'raise FetchError("GET https://x failed: 503")\n        for c in CONTENTS:',
+    )
+    scraper.write_text(
+        text.replace("import Observation,", "import FetchError, Observation,")
+    )
+    src = discover(tmp_path)["demo"]
+    with pytest.raises(FetchFailed, match="503"):
+        record(src, "prices", date(2026, 1, 2), "n", client(src))
+
+
+def test_example_parse_rejects_a_malformed_line() -> None:
+    from sources.example.scraper import DATASETS
+
+    raw = RawPayload(
+        content=b"date,period,value\n2026-06-10,x,1",
+        media_type="text/csv",
+        url="https://example.invalid/p",
+        status=200,
+        fetched_at=datetime(2026, 6, 11, tzinfo=UTC),
+    )
+    with pytest.raises(ParseError, match="malformed"):
+        list(DATASETS["prices"].parse(raw))
+
+
+def test_discovery_cannot_be_skipped_by_a_scraper(tmp_path: Path) -> None:
+    new_source(tmp_path, "foo")
+    scraper = tmp_path / "foo" / "scraper.py"
+    scraper.write_text('import pytest\n\npytest.skip("x", allow_module_level=True)\n')
+    found, error = checks.discover_all(tmp_path)
+    assert found == {} and error is not None and "Skipped" in error
+    assert checks.declared_pairs(tmp_path) == {("foo", "change_me")}

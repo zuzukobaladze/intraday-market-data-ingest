@@ -34,4 +34,4 @@ class MyDataset:
 
 
 # Step 3: the keys must equal the dataset names in source.yaml.
-DATASETS = {"my_dataset": MyDataset()}
+DATASETS = {"change_me": MyDataset()}

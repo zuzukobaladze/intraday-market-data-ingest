@@ -7,12 +7,13 @@ from zoneinfo import ZoneInfo
 from ingest.devtools.fixtures import (
     MAX_FIXTURE_BYTES,
     AuthoringError,
+    FetchFailed,
     check_name,
     fixture_dir,
     write_fixture,
 )
 from ingest.registry import LoadedSource
-from ingest.sdk import SourceClient, Window
+from ingest.sdk import FetchError, SourceClient, Window
 
 
 def _midnight(day: date, tz: str) -> datetime:
@@ -28,7 +29,13 @@ def record(
     window = Window(
         start=_midnight(day, tz), end=_midnight(day + timedelta(days=1), tz)
     )
-    payloads = list(source.datasets[dataset].fetch(window, client))
+    sid = source.manifest.id
+    try:
+        payloads = list(source.datasets[dataset].fetch(window, client))
+    except NotImplementedError as e:
+        raise FetchFailed(f"write fetch in sources/{sid}/scraper.py first") from e
+    except FetchError as e:
+        raise FetchFailed(f"fetch failed: {e}") from e
     if not payloads:
         raise AuthoringError(f"fetch returned no payloads for {day}; try another date")
     names = [name if i == 0 else f"{name}-{i + 1}" for i in range(len(payloads))]
@@ -42,5 +49,5 @@ def record(
         if (fixture_dir(source.path, dataset) / f"{n}.raw").exists():
             raise AuthoringError(f"fixture '{n}' already exists; pick another --name")
     for n, p in zip(names, payloads, strict=True):
-        write_fixture(source.path, dataset, n, p)
+        write_fixture(source.path, dataset, n, p, day)
     return names

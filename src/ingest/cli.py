@@ -19,7 +19,7 @@ from ingest import db
 from ingest.devtools import golden as golden_cmd
 from ingest.devtools import record as record_cmd
 from ingest.devtools import scaffold
-from ingest.devtools.fixtures import AuthoringError
+from ingest.devtools.fixtures import AuthoringError, FetchFailed
 from ingest.devtools.source_lint import lint_sources
 from ingest.manifest import ManifestError
 from ingest.rawstore import FsRawStore
@@ -170,6 +170,9 @@ def _author(args: argparse.Namespace) -> int:
         print(f"Wrote fixtures: {', '.join(names)}")
         print(f"Next: ingest golden {args.source} {args.dataset}")
         return 0
+    except FetchFailed as e:
+        print(f"ingest: error: {e}", file=sys.stderr)
+        return 1
     except AuthoringError as e:
         raise UsageError(str(e)) from e
 

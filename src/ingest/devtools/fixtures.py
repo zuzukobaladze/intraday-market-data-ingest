@@ -7,9 +7,10 @@ sources/<id>/expected/<dataset>/<name>.json                     what parse must 
 import json
 import re
 from collections.abc import Iterable
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from ingest.rawstore import decode_payload, encode_sidecar
 from ingest.sdk import Observation, RawPayload
@@ -20,6 +21,10 @@ MAX_FIXTURE_BYTES = 64 * 1024
 
 class AuthoringError(Exception):
     """A contributor mistake; the message says what to do next."""
+
+
+class FetchFailed(AuthoringError):
+    """`fetch` raised while recording; reported as one line, exit code 1."""
 
 
 def check_name(name: str) -> str:
@@ -36,8 +41,61 @@ def golden_path(source: Path, dataset: str, name: str) -> Path:
     return source / "expected" / dataset / f"{name}.json"
 
 
+def _stems(source: Path, dataset: str, pattern: str, cut: int) -> set[str]:
+    return {p.name[:-cut] for p in fixture_dir(source, dataset).glob(pattern)}
+
+
 def fixture_names(source: Path, dataset: str) -> list[str]:
-    return sorted(p.stem for p in fixture_dir(source, dataset).glob("*.raw"))
+    """Complete fixtures: those with both a .raw and a .meta.json."""
+    both = _stems(source, dataset, "*.raw", 4) & _stems(
+        source, dataset, "*.meta.json", 10
+    )
+    return sorted(both)
+
+
+def incomplete_fixtures(source: Path, dataset: str) -> list[Path]:
+    """Files whose .raw/.meta.json partner is missing."""
+    raws = _stems(source, dataset, "*.raw", 4)
+    metas = _stems(source, dataset, "*.meta.json", 10)
+    base = fixture_dir(source, dataset)
+    return sorted(
+        [base / f"{n}.raw" for n in raws - metas]
+        + [base / f"{n}.meta.json" for n in metas - raws]
+    )
+
+
+def recorded_date(source: Path, dataset: str, name: str) -> date | None:
+    """The local day `ingest record` was asked for (stored in the sidecar)."""
+    meta = json.loads((fixture_dir(source, dataset) / f"{name}.meta.json").read_text())
+    value = meta.get("recorded_for")
+    return date.fromisoformat(value) if value else None
+
+
+def unrecorded_message(sid: str, dataset: str, name: str) -> str:
+    return (
+        f"sources/{sid}/{dataset}: fixture '{name}' has no recorded date (made by "
+        f"hand?). Re-record it: ingest record {sid} {dataset} --date YYYY-MM-DD "
+        f"--name {name}"
+    )
+
+
+def off_day_message(
+    observations: Iterable[Observation], day: date, tz: str, where: str
+) -> str | None:
+    """Why `observations` are not all on the local `day`, or None if they are."""
+    zone = ZoneInfo(tz)
+    days = {o.delivery_start.astimezone(zone).date() for o in observations}
+    if days <= {day}:
+        return None
+    others = ", ".join(str(d) for d in sorted(days - {day}))
+    return (
+        f"{where}: parse returned observations on {others}, but this fixture was "
+        f"recorded for {day}. Two possible causes: the fixture was recorded for the "
+        f"wrong day (re-record it with ingest record), or parse places periods on the "
+        f"wrong day or drops periods (time zone or clock-change handling): build "
+        f"delivery_start with period_start_utc(day, index, tz) from ingest.sdk, never "
+        f"local midnight plus minutes."
+    )
 
 
 def read_fixture(source: Path, dataset: str, name: str) -> RawPayload:
@@ -49,13 +107,17 @@ def read_fixture(source: Path, dataset: str, name: str) -> RawPayload:
     )
 
 
-def write_fixture(source: Path, dataset: str, name: str, payload: RawPayload) -> None:
+def write_fixture(
+    source: Path, dataset: str, name: str, payload: RawPayload, day: date
+) -> None:
     raw = fixture_dir(source, dataset) / f"{name}.raw"
     meta = raw.with_suffix(".meta.json")
     if raw.exists() or meta.exists():
         raise AuthoringError(f"{raw} already exists; pick another --name")
     raw.parent.mkdir(parents=True, exist_ok=True)
-    meta.write_bytes(encode_sidecar(payload))
+    sidecar = json.loads(encode_sidecar(payload))
+    sidecar["recorded_for"] = day.isoformat()  # ignored when the payload is rebuilt
+    meta.write_text(json.dumps(sidecar, sort_keys=True))
     raw.write_bytes(payload.content)
 
 

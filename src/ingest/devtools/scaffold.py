@@ -1,5 +1,6 @@
 """`ingest new-source`: create a source folder from the template."""
 
+import keyword
 import re
 import shutil
 from pathlib import Path
@@ -8,12 +9,16 @@ from ingest.devtools.fixtures import AuthoringError
 
 TEMPLATE = Path(__file__).parent / "template"
 _ID = re.compile(r"[a-z][a-z0-9_]*")
-DATASET = "my_dataset"
+DATASET = "change_me"
 
 
 def new_source(root: Path, source_id: str) -> str:
     if not _ID.fullmatch(source_id):
         raise AuthoringError(f"source id {source_id!r} must match [a-z][a-z0-9_]*")
+    if keyword.iskeyword(source_id):
+        raise AuthoringError(
+            f"source id {source_id!r} is a Python keyword; pick another"
+        )
     dest = root / source_id
     if dest.exists():
         raise AuthoringError(f"{dest} already exists")

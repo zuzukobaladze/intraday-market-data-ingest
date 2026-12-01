@@ -6,6 +6,7 @@ from datetime import date
 
 from ingest.sdk import (
     Observation,
+    ParseError,
     RawPayload,
     SourceClient,
     Window,
@@ -18,8 +19,9 @@ TZ = "Europe/Prague"  # must equal `timezone` in source.yaml
 
 class Prices:
     def fetch(self, window: Window, client: SourceClient) -> Iterable[RawPayload]:
-        # The only method allowed to use `client`. This example is offline, so it
-        # builds the "response" itself: one CSV payload per local day in the window.
+        # The only method allowed to use `client`. A real source does, per day:
+        #   yield client.get("/path", params={"date": str(day)}, meta={"day": str(day)})
+        # This example builds its payload locally only because it must run offline.
         for day in window.local_days(TZ):
             # A day has 92, 96 or 100 periods; periods_in_day knows which.
             lines = ["date,period,value"] + [
@@ -39,16 +41,17 @@ class Prices:
         # Pure: bytes in, observations out, so any stored payload can be re-parsed
         # later and tested without a network.
         for line in raw.content.decode().splitlines()[1:]:  # skip the header
-            day, period, value = line.split(",")
-            yield Observation(
-                area="CZ",
-                variable="price",
+            try:
+                day, period, value = line.split(",")
                 # Never add minutes to local midnight yourself: this helper owns the
                 # clock-change arithmetic.
-                delivery_start=period_start_utc(
-                    date.fromisoformat(day), int(period), TZ
-                ),
-                value=float(value),  # builtin float, never a string or Decimal
+                start = period_start_utc(date.fromisoformat(day), int(period), TZ)
+                number = float(value)  # builtin float, never a string or Decimal
+            except ValueError as e:
+                # A bad line is an error, not a silently shorter day.
+                raise ParseError(f"malformed line {line!r}: {e}") from e
+            yield Observation(
+                area="CZ", variable="price", delivery_start=start, value=number
             )
 
 
