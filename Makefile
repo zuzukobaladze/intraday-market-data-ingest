@@ -5,6 +5,7 @@ check:
 	uv run ruff check
 	uv run mypy
 	uv run lint-imports
+	uv run ingest lint-sources
 	uv run pytest -m "not integration"
 
 fmt:

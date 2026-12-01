@@ -20,6 +20,7 @@ from ingest.devtools import golden as golden_cmd
 from ingest.devtools import record as record_cmd
 from ingest.devtools import scaffold
 from ingest.devtools.fixtures import AuthoringError
+from ingest.devtools.source_lint import lint_sources
 from ingest.manifest import ManifestError
 from ingest.rawstore import FsRawStore
 from ingest.registry import LoadedSource, RegistryError, discover
@@ -48,6 +49,7 @@ def _parser() -> argparse.ArgumentParser:
                 "--from", dest="start", type=date.fromisoformat, required=True
             )
             c.add_argument("--to", dest="end", type=date.fromisoformat, required=True)
+    sub.add_parser("lint-sources")
     sub.add_parser("new-source").add_argument("id")
     rec = sub.add_parser("record")
     rec.add_argument("source")
@@ -98,6 +100,10 @@ def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
                 for name, spec in src.manifest.datasets.items():
                     print(f"{src.manifest.id} {name} {spec.schedule}")
         return 0
+    if args.command == "lint-sources":
+        violations = lint_sources(args.sources)
+        print("\n".join(violations) or "sources: no violations")
+        return 1 if violations else 0
     if args.command in ("new-source", "record", "golden"):
         return _author(args)
     url = os.environ.get("DATABASE_URL")
