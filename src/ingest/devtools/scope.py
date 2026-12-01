@@ -1,21 +1,32 @@
 """Path-scope check: a source change may touch only `sources/<id>/`, one source per PR.
 
-Run as an ordinary CI job (`ingest check-scope`) so the gate does not depend on the
-hosting plan. Anything else is a shared-code change and must be declared as one.
+Standard library only and no imports from `ingest`: CI runs this file directly
+(`python3 src/ingest/devtools/scope.py`) from the base branch, without installing the
+project and without executing any code of the pull request it judges.
+Anything outside one source folder is a shared-code change and must be declared as one.
 """
 
+import argparse
 import posixpath
+import re
 import subprocess
+import sys
 from collections.abc import Sequence
 from typing import Literal
 
-from ingest.devtools.fixtures import AuthoringError
+SOURCE_ID = re.compile(r"[a-z][a-z0-9_]*")
+
+
+class ScopeError(Exception):
+    pass
 
 
 def _source_id(path: str) -> str | None:
     parts = posixpath.normpath(path).split("/")
     # A file inside a folder: `sources/<id>/...`. `sources/__init__.py` is shared.
-    return parts[1] if len(parts) >= 3 and parts[0] == "sources" else None
+    if len(parts) >= 3 and parts[0] == "sources" and SOURCE_ID.fullmatch(parts[1]):
+        return parts[1]
+    return None
 
 
 def sources_touched(changed: Sequence[str]) -> set[str]:
@@ -32,14 +43,53 @@ def classify(changed: Sequence[str]) -> Literal["source", "shared"]:
     return "source"
 
 
-def changed_paths(base: str) -> list[str]:
-    """Paths changed on this branch since it diverged from `base` (three dots)."""
+def changed_paths(base: str, head: str = "HEAD") -> list[str]:
+    """Paths changed on `head` since it diverged from `base` (three dots).
+
+    `--no-renames` lists both the old and the new path of a move, so a file moved out
+    of shared code into a source folder still counts as a shared change.
+    """
     r = subprocess.run(
-        ["git", "diff", "--name-only", "-z", f"{base}...HEAD"],
+        ["git", "diff", "--name-only", "--no-renames", "-z", f"{base}...{head}"],
         capture_output=True,
         text=True,
         check=False,
     )
     if r.returncode != 0:
-        raise AuthoringError(f"git could not diff against {base!r}: {r.stderr.strip()}")
+        raise ScopeError(f"git could not diff {base!r}...{head!r}: {r.stderr.strip()}")
     return [p for p in r.stdout.split("\0") if p]
+
+
+def check(base: str, head: str, allow_shared: bool) -> int:
+    changed = changed_paths(base, head)
+    kind = classify(changed)
+    print(f"scope: {kind} change ({len(changed)} files)")
+    if kind == "source" or allow_shared:
+        return 0
+    outside = out_of_scope(changed)
+    if outside:
+        print("A source change may touch only sources/<id>/. Out of scope:")
+        print("\n".join(f"  {p}" for p in outside))
+    else:
+        touched = ", ".join(sorted(sources_touched(changed)))
+        print(f"One pull request, one source; this one touches: {touched}")
+    print("If this is a deliberate shared-code change, add the pull request label")
+    print("`shared-change`.")
+    return 1
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="scope.py")
+    p.add_argument("--base", required=True)
+    p.add_argument("--head", default="HEAD")
+    p.add_argument("--allow-shared", action="store_true")
+    a = p.parse_args(argv)
+    try:
+        return check(a.base, a.head, a.allow_shared)
+    except ScopeError as e:
+        print(f"scope: error: {e}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

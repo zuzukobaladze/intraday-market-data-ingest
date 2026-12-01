@@ -36,6 +36,9 @@ def repo(tmp_path: Path) -> Path:
     (tmp_path / "sources" / "a").mkdir(parents=True)
     (tmp_path / "docs").mkdir()
     (tmp_path / "src").mkdir()
+    (tmp_path / "scratch").mkdir()
+    (tmp_path / ".gitignore").write_text("scratch/\n.claude/settings.local.json\n")
+    git(tmp_path, "init", "-b", "main")
     return tmp_path
 
 
@@ -50,16 +53,25 @@ def guard(repo: Path, rel: str | Path, **env: str) -> subprocess.CompletedProces
 
 
 @pytest.mark.parametrize(
-    "rel", ["sources/a/scraper.py", "sources/new/x.py", "docs/x.md"]
+    "rel", ["sources/a/scraper.py", "sources/new/x.py", "scratch/notes.md"]
 )
-def test_guard_allows_sources_and_docs(repo: Path, rel: str) -> None:
+def test_guard_allows_source_folders_and_ignored_paths(repo: Path, rel: str) -> None:
     assert guard(repo, rel).returncode == 0
+
+
+@pytest.mark.parametrize(
+    "rel",
+    ["sources/__init__.py", "sources/conftest.py", "docs/x.md", "sources/_x/a.py"],
+)
+def test_guard_mirrors_the_gate(repo: Path, rel: str) -> None:
+    assert guard(repo, rel).returncode == 2
 
 
 def test_guard_blocks_shared_code_with_instructions(repo: Path) -> None:
     r = guard(repo, "src/x.py")
     assert r.returncode == 2
     assert "sources/<id>/" in r.stderr
+    assert "shared-change" in r.stderr
     assert "stop and tell the human" in r.stderr
     assert "INGEST_SHARED_CHANGE=1" in r.stderr
 
@@ -145,3 +157,15 @@ def test_guard_checks_notebook_path(repo: Path) -> None:
 
     assert notebook("src/n.ipynb") == 2
     assert notebook("sources/a/n.ipynb") == 0
+
+
+def test_stop_hook_is_given_time_to_run_make_check() -> None:
+    settings = json.loads((HOOKS.parent / "settings.json").read_text())
+    entry = settings["hooks"]["Stop"][0]["hooks"][0]
+    assert entry["timeout"] >= 300
+
+
+def test_guard_blocks_ignored_paths_under_dot_claude(repo: Path) -> None:
+    # An agent must not be able to write the override file, even where git ignores it.
+    assert guard(repo, ".claude/settings.local.json").returncode == 2
+    assert guard(repo, "scratch/notes.md").returncode == 0

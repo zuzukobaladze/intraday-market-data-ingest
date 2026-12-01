@@ -52,6 +52,7 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_parser("lint-sources")
     cs = sub.add_parser("check-scope")
     cs.add_argument("--base", required=True, help="git ref the branch is compared to")
+    cs.add_argument("--head", default="HEAD", help="git ref of the change")
     cs.add_argument("--allow-shared", action="store_true")
     sub.add_parser("new-source").add_argument("id")
     rec = sub.add_parser("record")
@@ -108,7 +109,7 @@ def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
         print("\n".join(violations) or "sources: no violations")
         return 1 if violations else 0
     if args.command == "check-scope":
-        return _check_scope(args.base, args.allow_shared)
+        return _check_scope(args.base, args.head, args.allow_shared)
     if args.command in ("new-source", "record", "golden"):
         return _author(args)
     url = os.environ.get("DATABASE_URL")
@@ -159,25 +160,11 @@ def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
     return 1 if result.outcome == "failed" else 0
 
 
-def _check_scope(base: str, allow_shared: bool) -> int:
+def _check_scope(base: str, head: str, allow_shared: bool) -> int:
     try:
-        changed = scope.changed_paths(base)
-    except AuthoringError as e:
+        return scope.check(base, head, allow_shared)
+    except scope.ScopeError as e:
         raise UsageError(str(e)) from e
-    kind = scope.classify(changed)
-    print(f"scope: {kind} change ({len(changed)} files)")
-    if kind == "source" or allow_shared:
-        return 0
-    outside = scope.out_of_scope(changed)
-    if outside:
-        print("A source change may touch only sources/<id>/. Out of scope:")
-        print("\n".join(f"  {p}" for p in outside))
-    else:
-        touched = ", ".join(sorted(scope.sources_touched(changed)))
-        print(f"One pull request, one source; this one touches: {touched}")
-    print("If this is a deliberate shared-code change, add the pull request label")
-    print("`shared-change` (it also needs the integration tests).")
-    return 1
 
 
 def _author(args: argparse.Namespace) -> int:

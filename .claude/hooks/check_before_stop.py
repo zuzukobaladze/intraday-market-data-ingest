@@ -1,10 +1,12 @@
-"""Stop hook: do not let the agent finish while `make check` fails.
+"""Stop hook: do not let the agent finish while uncommitted work fails `make check`.
 
-Exits 0 at once when the hook is already active (avoids a loop) or the working tree is
-clean. Otherwise runs `make check`; on failure exits 2 with the tail of the output so
+Exits 0 at once when the hook is already active (`stop_hook_active`, to avoid a loop)
+or the working tree has no uncommitted changes. Otherwise runs `make check`; on
+failure it exits 2 with the tail of the output, which blocks the stop once per turn so
 the agent sees what to fix.
 
-Honest limit: advisory, like every local hook. CI runs the same `make check`.
+Honest limit: advisory, like every local hook. Committed work is not checked here; CI
+runs the same `make check`.
 """
 
 import json

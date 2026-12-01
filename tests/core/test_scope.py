@@ -17,6 +17,13 @@ from ingest.devtools.scope import classify
         (["sources/__init__.py"], "shared"),
         (["sources/a"], "shared"),
         (["sources/../src/ingest/x.py"], "shared"),
+        (["sources/_x/a.py"], "shared"),
+        (["sources/.x/a.py"], "shared"),
+        (["sources/__pycache__/a.pyc"], "shared"),
+        (["sources/A/a.py"], "shared"),
+        (["sources/1a/a.py"], "shared"),
+        (["sources/conftest.py"], "shared"),
+        (["sources/demo_x/a.py"], "source"),
     ],
 )
 def test_classify(changed: list[str], expected: str) -> None:
@@ -102,3 +109,50 @@ def test_check_scope_unknown_base_is_a_usage_error(
 ) -> None:
     assert main(["check-scope", "--base", "nope"]) == 2
     assert "nope" in capsys.readouterr().err
+
+
+def test_check_scope_sees_a_file_moved_out_of_shared_code(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    write(repo, "tests/contract/test_sources.py")
+    git(repo, "add", ".")
+    git(repo, "commit", "-m", "shared file")
+    git(repo, "branch", "-f", "main")
+    (repo / "sources" / "a" / "fixtures").mkdir(parents=True)
+    git(repo, "mv", "tests/contract/test_sources.py", "sources/a/fixtures/old.json")
+    git(repo, "commit", "-m", "move")
+    assert main(["check-scope", "--base", "main"]) == 1
+    assert "tests/contract/test_sources.py" in capsys.readouterr().out
+
+
+def test_check_scope_head_option(repo: Path) -> None:
+    commit(repo, "src/ingest/x.py")
+    git(repo, "branch", "other", "main")
+    assert main(["check-scope", "--base", "main", "--head", "other"]) == 0
+    assert main(["check-scope", "--base", "main", "--head", "feature"]) == 1
+
+
+def test_standalone_script_needs_no_project_imports(repo: Path) -> None:
+    script = Path(__file__).resolve().parents[2] / "src/ingest/devtools/scope.py"
+    commit(repo, "src/ingest/x.py")
+
+    def run(*extra: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [
+                "python3",
+                "-I",
+                str(script),
+                "--base",
+                "main",
+                "--head",
+                "feature",
+                *extra,
+            ],
+            cwd=repo,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    assert run().returncode == 1
+    assert run("--allow-shared").returncode == 0
