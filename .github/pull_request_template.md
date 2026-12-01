@@ -15,12 +15,12 @@ Which day, which two or three values, compared with what page of the source:
 
 ## Checklist
 
-- [ ] Only `sources/<id>/` changed, for one source (CI `scope` job)
-- [ ] Terms of use read; automated access is allowed (link above)
-- [ ] `source.yaml` has no placeholders; units and currency are as the source reports them
+- [ ] Only `sources/<id>/` changed, for one source (`ingest check-scope`)
+- [ ] Terms or licence found and they do not forbid automated access (link above); `terms.redistribution` set from the licence
+- [ ] `source.yaml` has no placeholders; unit and currency exactly as the source reports them (reviewer checks)
 - [ ] `fetch` uses only the supplied client; no secrets in code, fixtures or logs
 - [ ] A clock-change day is recorded if the dataset is period-indexed
-- [ ] `parse` is pure and raises `ParseError` on error documents
+- [ ] `parse` is pure and returns nothing for "not published yet" and raises `ParseError` on error documents
 - [ ] Golden output checked by eye against the source (above)
 - [ ] `make check` passes
 

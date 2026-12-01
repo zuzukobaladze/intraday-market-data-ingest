@@ -9,10 +9,10 @@ Edit only `sources/<id>/`. Read `AGENTS.md` first; `sources/example/` is the ref
 
 ## 1. Research (before any code)
 
-- Find the provider's terms of use and note the URL and licence. If they forbid automated access, or you cannot find them, stop and ask the human.
+- Find the provider's terms of use and licence; note the URL. Stop and ask the human if they forbid automated access, or if you can find no terms or licence at all. A licence that permits reuse without mentioning automated access (for example CC BY 4.0) is fine: record it in the manifest and set `terms.redistribution` from it (false when in doubt).
 - Find out the time convention: UTC timestamps, local time with offset, or local date plus a period number. Period numbers mean `period_indexed: true` and `period_start_utc`; the zone sets `timezone`.
-- Find out when data is published (daily at a fixed hour, or continuously) and whether it covers the future. These set `schedule`, `lookback`, `lookahead` and `freshness`; write down why for the pull request.
-- Note the unit and currency of each series exactly as the source states them.
+- Find out when data is published (daily at a fixed hour, or continuously) and whether it covers the future. These set `schedule`, `lookback`, `lookahead` and `freshness`; write down why for the pull request. `lookback`: at least as long as the source keeps revising a value, and long enough to cover a missed run. `lookahead`: as far ahead as the source publishes (zero for measurements, a day or two for auctions and forecasts). `freshness`: normal publication interval plus a margin; it drives the staleness alert.
+- Note the unit and currency of each series exactly as the source states them. Name series: `area` is the zone code as the market uses it (`CZ`, `DE-LU`); `variable` snake_case, standalone, without area or unit (`dayahead_price`, `ida1_volume`); `unit` as reported (`EUR/MWh`, `MW`).
 
 ## 2. Build
 
@@ -20,16 +20,16 @@ Edit only `sources/<id>/`. Read `AGENTS.md` first; `sources/example/` is the ref
 2. Fill `source.yaml`; replace every `CHANGE-ME` and rename the dataset (in `scraper.py` `DATASETS` too).
 3. Write `fetch` using only the supplied `client`. One response under 64 KB: request one day or one area at a time.
 4. Record: `uv run ingest record <id> <dataset> --date YYYY-MM-DD --name normal`. If period-indexed, also a clock-change day (last Sunday of March or October), `--name clock-change`. If the source answers "not published yet" for a future day, record that too, with its own name.
-5. Write `parse`: pure, bytes in, observations out, values as `float`, delivery times aware. Raise `ParseError` on an error document, so a failed run is never mistaken for an empty one.
+5. Write `parse`: pure, bytes in, observations out, values as `float`, delivery times aware. A "not published yet" response makes `parse` return nothing (an empty run is normal); an error document makes it raise `ParseError`, so a failure is never mistaken for an empty run.
 6. `uv run ingest golden <id> <dataset>`.
 
 ## 3. Check by eye (no test can do this)
 
-Open the provider's website for the recorded day. Compare two or three values and the period counts with the golden summary (`96 of 96 periods` on a normal day, 92 or 100 on a clock-change day). A parser can be deterministic and wrong.
+Open the provider's website for the recorded day. Compare two or three values and the period counts with the golden summary (the full count for that day at the dataset's resolution: 96, or 92/100 on clock-change days, for 15 minutes; 24, or 23/25, for hourly). A parser can be deterministic and wrong.
 
 ## 4. Finish
 
-`make check` must pass. Then open a pull request using `.github/pull_request_template.md`: terms link, schedule reasoning, which values you compared and for which day.
+`make check` must pass, and `uv run ingest check-scope --base origin/main` must say `source change`. Then open a pull request using `.github/pull_request_template.md`: terms link, schedule reasoning, which values you compared and for which day.
 
 ## Stop and ask the human when
 
@@ -47,5 +47,9 @@ Never edit shared code or weaken a check to get green. Say what you tried and th
 - `over the 65536 byte limit`: record a narrower request.
 - `parse gave different results ... on two calls`: parse is not pure; remove clock, randomness, set or dict ordering.
 - `clock-change day (23 or 25 hours ...)`: record the clock-change fixture.
+- `parse returned observations on <date>, but this fixture was recorded for <day>`: wrong-day fixture, or wrong time-zone or clock-change handling; use `period_start_utc`.
+- `parse output for fixture '<name>' differs from ...`: the golden file is stale or parse is wrong; fix parse, or if the change is intended run `ingest golden <id> <dataset> --name <name>` and re-check by eye.
 - A `lint-sources` violation with a line number: an import or call outside the allowlist.
 - ruff `TID251` or `DTZ`: banned network or clock call, or a naive datetime; use the client, the window, `period_start_utc`.
+
+Commands quoted in tool messages omit `uv run`; add it.
