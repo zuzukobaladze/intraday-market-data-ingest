@@ -1,0 +1,37 @@
+"""Fetch and parse for one source. Fill in the two methods; keep the shape.
+
+Rules (checked by `make check`): import only `ingest.sdk` and the standard library
+(plus `defusedxml` for XML); no clock, no network except through `client`.
+"""
+
+from collections.abc import Iterable
+
+from ingest.sdk import Observation, RawPayload, SourceClient, Window
+
+
+class MyDataset:
+    def fetch(self, window: Window, client: SourceClient) -> Iterable[RawPayload]:
+        """The only place network access happens, and only through `client`.
+
+        Step 1: request what covers `window` (use window.local_days(tz) if the API
+        works per day), e.g. `yield client.get("/path", params={"date": "2026-01-02"})`.
+        Keep each response under 64 KB: ask for one day or one area at a time.
+        """
+        raise NotImplementedError("scraper.py: write fetch() using client.get(...)")
+
+    def parse(self, raw: RawPayload) -> Iterable[Observation]:
+        """Turn one stored response into observations. Must be pure.
+
+        Step 2: read `raw.content` (bytes) and return one Observation per value, with
+        area/variable exactly as declared under `series` in source.yaml.
+        - delivery_start must be timezone-aware; for "day + period number" data use
+          `period_start_utc(day, index, tz)` from ingest.sdk, which handles 92/100
+          period clock-change days.
+        - value must be a float, int or None (never a string or Decimal).
+        - raise ParseError if the response is an error document.
+        """
+        raise NotImplementedError("scraper.py: write parse(), then run ingest golden")
+
+
+# Step 3: the keys must equal the dataset names in source.yaml.
+DATASETS = {"my_dataset": MyDataset()}

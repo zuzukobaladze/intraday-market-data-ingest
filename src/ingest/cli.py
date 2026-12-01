@@ -13,6 +13,10 @@ from typing import Literal
 from zoneinfo import ZoneInfo
 
 from ingest import db
+from ingest.devtools import golden as golden_cmd
+from ingest.devtools import record as record_cmd
+from ingest.devtools import scaffold
+from ingest.devtools.fixtures import AuthoringError
 from ingest.rawstore import FsRawStore
 from ingest.registry import LoadedSource, discover
 from ingest.runner import RunResult, reparse_dataset, run_dataset, scheduled_window
@@ -40,6 +44,16 @@ def _parser() -> argparse.ArgumentParser:
                 "--from", dest="start", type=date.fromisoformat, required=True
             )
             c.add_argument("--to", dest="end", type=date.fromisoformat, required=True)
+    sub.add_parser("new-source").add_argument("id")
+    rec = sub.add_parser("record")
+    rec.add_argument("source")
+    rec.add_argument("dataset")
+    rec.add_argument("--date", type=date.fromisoformat, required=True)
+    rec.add_argument("--name", required=True)
+    gold = sub.add_parser("golden")
+    gold.add_argument("source")
+    gold.add_argument("dataset")
+    gold.add_argument("--name")
     return p
 
 
@@ -69,6 +83,8 @@ def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
                 for name, spec in src.manifest.datasets.items():
                     print(f"{src.manifest.id} {name} {spec.schedule}")
         return 0
+    if args.command in ("new-source", "record", "golden"):
+        return _author(args)
     url = os.environ.get("DATABASE_URL")
     if not url:
         raise UsageError("DATABASE_URL is not set")
@@ -115,6 +131,26 @@ def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
                 )
     _log(source, args, window, result, time.monotonic() - started)
     return 1 if result.outcome == "failed" else 0
+
+
+def _author(args: argparse.Namespace) -> int:
+    try:
+        if args.command == "new-source":
+            print(scaffold.new_source(args.sources, args.id))
+            return 0
+        source = _find(discover(args.sources), args.source, args.dataset)
+        if args.command == "golden":
+            print(golden_cmd.golden(source, args.dataset, args.name))
+            return 0
+        with SourceClient(source.manifest.http) as client:
+            names = record_cmd.record(
+                source, args.dataset, args.date, args.name, client
+            )
+        print(f"Wrote fixtures: {', '.join(names)}")
+        print(f"Next: ingest golden {args.source} {args.dataset}")
+        return 0
+    except AuthoringError as e:
+        raise UsageError(str(e)) from e
 
 
 def _find(found: dict[str, LoadedSource], source: str, dataset: str) -> LoadedSource:

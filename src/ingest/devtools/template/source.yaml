@@ -1,0 +1,29 @@
+# Manifest: what this source is and how the platform may use it. Every field below
+# is required. Replace each CHANGE-ME marker; `make check` fails while any remains.
+id: __SOURCE_ID__
+owner: CHANGE-ME                     # team or person who answers when it breaks
+description: CHANGE-ME               # one sentence: whose data, what it contains
+# enabled: false                     # uncomment to keep it out of `ingest list` and deployment
+terms:                               # read the provider's terms before scraping
+  url: CHANGE-ME                     # page where the terms are published
+  licence: CHANGE-ME                 # e.g. "CC BY 4.0" or "free to use, attribution"
+  redistribution: false              # may we republish the data? true only if the terms say so
+http:
+  base_url: https://CHANGE-ME        # fetch() paths are relative to this
+  rate_limit_per_minute: 10          # be polite: the client enforces this
+datasets:
+  my_dataset:                        # rename; must equal the key in DATASETS in scraper.py
+    schedule: "*/15 * * * *"         # cron, when to run
+    timezone: Europe/Prague          # IANA zone of the market's delivery days
+    lookback: PT2H                   # how far back each scheduled run re-fetches
+    freshness: PT1H                  # alert when data is older than this
+    # lookahead: PT24H               # if the data covers future periods, how far ahead
+    # period_indexed: true           # true if the source numbers periods 1..N of a local
+                                     # day; then a clock-change fixture is required
+    series:                          # one entry per (area, variable) the parser may emit
+      - area: CZ
+        variable: price
+        unit: EUR/MWh
+        resolution: PT15M
+        min: -500                    # values outside min..max fail validation
+        max: 4000
