@@ -148,7 +148,7 @@ def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
             kind: Literal["scheduled", "backfill"] = (
                 "scheduled" if args.command == "run" else "backfill"
             )
-            with SourceClient(source.manifest.http) as client:
+            with SourceClient(source.manifest.http, now=now) as client:
                 result = run_dataset(
                     source,
                     args.dataset,
@@ -157,6 +157,7 @@ def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
                     raw=raw,
                     conn=conn,
                     kind=kind,
+                    now=now,
                 )
     _log(source, args, window, result, time.monotonic() - started)
     return 1 if result.outcome == "failed" else 0
@@ -215,6 +216,8 @@ def _log(
     # Only the exception class of an error: messages can echo payload content.
     error = f" error={r.error.split(':')[0]}" if r.error else ""
     kind = "scheduled" if args.command == "run" else args.command
+    if kind == "reparse":
+        error = f" payloads_skipped={r.skipped}{error}"
     log.log(
         logging.ERROR if r.outcome == "failed" else logging.INFO,
         "source=%s dataset=%s kind=%s window=%s/%s outcome=%s rows_parsed=%d "

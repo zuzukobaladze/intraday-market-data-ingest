@@ -150,7 +150,7 @@ def parsed_output_validates(src: LoadedSource, ds: str) -> None:
     spec = src.manifest.datasets[ds]
     for name, payload in _payloads(src, ds):
         try:
-            validate(_parse(src, ds, payload), spec)
+            validate(_parse(src, ds, payload), spec, payload.fetched_at)
         except ValidationFailed as e:
             raise AssertionError(
                 f"sources/{src.manifest.id}/{ds}: fixture '{name}' fails validation: "

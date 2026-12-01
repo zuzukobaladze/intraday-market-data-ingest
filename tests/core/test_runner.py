@@ -109,6 +109,12 @@ def source(fake: Fake) -> LoadedSource:
     return LoadedSource(MANIFEST, {"ds": fake}, Path("."))
 
 
+def clock() -> Callable[[], datetime]:
+    """Run start at T0, every later reading a day on: payloads at T0 + h fit."""
+    readings = iter([T0])
+    return lambda: next(readings, T0 + timedelta(days=1))
+
+
 def run(
     fake: Fake,
     conn: psycopg.Connection,
@@ -117,7 +123,14 @@ def run(
     kind: Literal["scheduled", "backfill"] = "scheduled",
 ) -> RunResult:
     return run_dataset(
-        source(fake), "ds", WINDOW, client=client, raw=raw, conn=conn, kind=kind
+        source(fake),
+        "ds",
+        WINDOW,
+        client=client,
+        raw=raw,
+        conn=conn,
+        kind=kind,
+        now=clock(),
     )
 
 
@@ -359,3 +372,122 @@ def test_validation_reasons_name_the_payload(
     assert result.error is not None
     assert "-1.raw" in result.error
     assert "-0.raw" not in result.error
+
+
+def test_payload_fetched_before_the_run_started_fails_the_run(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient, tmp_path: Path
+) -> None:
+    # Real clock: a payload stamped 2026-01-01 cannot belong to a run started now.
+    result = run_dataset(
+        source(Fake([payload()])),
+        "ds",
+        WINDOW,
+        client=client,
+        raw=raw,
+        conn=conn,
+        kind="scheduled",
+    )
+    assert result.outcome == "failed"
+    assert result.error is not None and "fetched_at" in result.error
+    assert raw_count(tmp_path) == 0
+    assert values(conn) == []
+
+
+def test_payload_fetched_in_the_future_fails_the_run(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    tomorrow = datetime.now(UTC) + timedelta(days=1)
+    future = payload().model_copy(update={"fetched_at": tomorrow})
+    result = run_dataset(
+        source(Fake([future])),
+        "ds",
+        WINDOW,
+        client=client,
+        raw=raw,
+        conn=conn,
+        kind="scheduled",
+    )
+    assert result.outcome == "failed"
+    assert result.error is not None and "fetched_at" in result.error
+
+
+def test_published_after_fetched_at_fails_the_run(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    def look_ahead(r: RawPayload) -> list[Observation]:
+        return [
+            Observation(
+                area="CZ",
+                variable="price",
+                delivery_start=D0,
+                value=1.0,
+                source_published_at=D0,  # the delivery time, after the fetch
+            )
+        ]
+
+    result = run(Fake([payload()], look_ahead), conn, raw, client)
+    assert result.outcome == "failed"
+    assert result.error is not None and "source_published_at" in result.error
+
+
+def fault_or_number(r: RawPayload) -> list[Observation]:
+    if b"Fault" in r.content:
+        raise ParseError("SOAP fault")
+    return number(r)
+
+
+def reparse_day(fake: Fake, conn: psycopg.Connection, raw: FsRawStore) -> RunResult:
+    return reparse_dataset(
+        source(fake), "ds", T0, T0 + timedelta(days=1), raw=raw, conn=conn
+    )
+
+
+def test_reparse_skips_stored_error_documents_and_counts_them(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    fake = Fake([payload(b"1.5", 1)], fault_or_number)
+    run(fake, conn, raw, client)
+    fake.payloads = [payload(b"<Fault/>", 2)]
+    assert run(fake, conn, raw, client).outcome == "failed"  # its raw is kept
+    result = reparse_day(fake, conn, raw)
+    assert (result.outcome, result.rows_parsed, result.skipped) == ("ok", 1, 1)
+    assert values(conn) == [(1.5, False)]
+
+
+def test_reparse_fails_when_every_payload_is_skipped(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    fake = Fake([payload(b"<Fault/>", 1)], fault_or_number)
+    assert run(fake, conn, raw, client).outcome == "failed"
+    result = reparse_day(fake, conn, raw)
+    assert result.outcome == "failed"
+    assert result.error is not None and "ParseError" in result.error
+
+
+def test_reparse_removes_rows_the_fixed_parser_no_longer_emits(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    fake = Fake([payload(b"1.5", 1)])  # wrongly placed at D0
+    run(fake, conn, raw, client)
+    fixed = D0 + timedelta(minutes=15)
+    fake.parser = lambda r: [
+        Observation(
+            area="CZ", variable="price", delivery_start=fixed, value=float(r.content)
+        )
+    ]
+    assert reparse_day(fake, conn, raw).outcome == "ok"
+    assert conn.execute("select delivery_start, value from observation").fetchall() == [
+        (fixed, 1.5)
+    ]
+
+
+def test_reparse_reads_the_run_kind_from_the_raw_store(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    fake = Fake([payload(b"1.5", 1)])
+    run(fake, conn, raw, client, kind="backfill")
+    # A rebuilt database: no run records, only the raw payloads (the replay log).
+    conn.execute("truncate observation, ingest_run, series restart identity cascade")
+    conn.commit()
+    assert reparse_day(fake, conn, raw).outcome == "ok"
+    assert values(conn) == [(1.5, True)]

@@ -30,14 +30,13 @@ datasets:
 SCRAPER = """\
 from datetime import UTC, datetime
 
-from ingest.sdk import Observation, ParseError, RawPayload
+from ingest.sdk import Observation, ParseError
 
 
 class Prices:
     def fetch(self, window, client):
-        yield RawPayload(
-            content=b"1.5", media_type="text/plain", url="https://example.com/p",
-            status=200, fetched_at=datetime(2026, 1, 1, 12, tzinfo=UTC),
+        yield client.local_payload(
+            b"1.5", media_type="text/plain", url="https://example.com/p"
         )
 
     def parse(self, raw):
@@ -207,7 +206,9 @@ def test_backfill_and_reparse_use_the_requested_days(
     scratch_url: str,
     conn: psycopg.Connection,
     monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
+    caplog.set_level(logging.INFO)
     monkeypatch.setenv("DATABASE_URL", scratch_url)
     good = make_root(tmp_path / "good", GOOD)
     assert (
@@ -254,6 +255,8 @@ def test_backfill_and_reparse_use_the_requested_days(
         datetime(2026, 1, 2, tzinfo=UTC),
         "reparse",
     )
+    assert "kind=reparse" in caplog.messages[-1]
+    assert "payloads_skipped=0" in caplog.messages[-1]
 
 
 def _utc(month: int, day: int, hour: int) -> datetime:

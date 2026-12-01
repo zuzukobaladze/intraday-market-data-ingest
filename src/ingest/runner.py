@@ -3,7 +3,7 @@
 from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Literal
 
 import psycopg
@@ -12,7 +12,7 @@ from ingest import db
 from ingest.manifest import DatasetSpec
 from ingest.rawstore import RawStore
 from ingest.registry import LoadedSource
-from ingest.sdk import RawPayload, SourceClient, Window
+from ingest.sdk import ParseError, RawPayload, SourceClient, Window
 from ingest.validate import ValidationFailed, validate
 
 _MAX_ERROR = 2000
@@ -29,6 +29,11 @@ class RunResult:
     rows_parsed: int
     rows_inserted: int
     error: str | None
+    skipped: int = 0  # reparse: stored payloads whose parse raised ParseError
+
+
+def _utc_now() -> datetime:
+    return datetime.now(UTC)
 
 
 def scheduled_window(spec: DatasetSpec, now: datetime) -> Window:
@@ -44,12 +49,26 @@ def run_dataset(
     raw: RawStore,
     conn: psycopg.Connection,
     kind: Literal["scheduled", "backfill"],
+    now: Callable[[], datetime] = _utc_now,
 ) -> RunResult:
     def collect(run_id: int) -> list[_Item]:
         # Each payload is stored as it arrives, so a later failure never loses one.
         items: list[_Item] = []
+        started = now()
         for seq, p in enumerate(source.datasets[dataset_id].fetch(window, client)):
-            ref = raw.put(source.manifest.id, dataset_id, run_id, seq, p)
+            # known_at comes from fetched_at: one set by source code (or a skewed
+            # clock) must never be stored, not even as raw for a later reparse.
+            checked = now()
+            if not started <= p.fetched_at <= checked:
+                raise ValidationFailed(
+                    [
+                        f"payload {seq}: fetched_at {p.fetched_at.isoformat()} is "
+                        f"outside this run ({started.isoformat()} to "
+                        f"{checked.isoformat()}); payloads must come from the client "
+                        "(client.get, client.post or client.local_payload)"
+                    ]
+                )
+            ref = raw.put(source.manifest.id, dataset_id, run_id, seq, p, kind=kind)
             items.append((p, ref, kind == "backfill"))
         return items
 
@@ -65,18 +84,17 @@ def reparse_dataset(
     raw: RawStore,
     conn: psycopg.Connection,
 ) -> RunResult:
+    # shortcut: holds the whole range in memory and upserts every row of every
+    # payload (no insert-if-changed); fine for days of data, upgrade to streaming in
+    # batches with insert-if-changed before reparsing months.
     def collect(run_id: int) -> list[_Item]:
-        kinds: dict[int, bool] = {}
-        items: list[_Item] = []
-        for ref, p in raw.list(
-            source.manifest.id, dataset_id, fetched_from, fetched_to
-        ):
-            # The reference's file name starts with "{run_id}-{seq}".
-            original = int(ref.rsplit("/", 1)[-1].split("-", 1)[0])
-            if original not in kinds:
-                kinds[original] = db.run_kind(conn, original) == "backfill"
-            items.append((p, ref, kinds[original]))
-        return items
+        # The run kind comes from the raw sidecar, so a rebuilt database replays too.
+        return [
+            (p, ref, kind == "backfill")
+            for ref, p, kind in raw.list(
+                source.manifest.id, dataset_id, fetched_from, fetched_to
+            )
+        ]
 
     window = Window(start=fetched_from, end=fetched_to)
     return _run(source, dataset_id, "reparse", window, collect, reparse=True, conn=conn)
@@ -100,12 +118,15 @@ def _run(
     conn.commit()
     try:
         items = collect(run_id)
-        rows = _parse_all(source, dataset_id, items)
+        rows, refs = _parse_all(source, dataset_id, items, skip_errors=reparse)
         parsed = sum(len(r) for r in rows.values())
         inserted = 0
         # One transaction: nothing is visible unless the run is recorded with it.
         db.lock_dataset(conn, source.manifest.id, dataset_id)
-        ids = db.sync_series(conn, source.manifest)
+        ids = db.sync_series(conn, source.manifest, dataset_id)
+        if reparse:
+            # Rows the fixed parser no longer emits must go, not linger beside the new.
+            db.delete_loaded_from(conn, source.manifest.id, dataset_id, refs)
         for backfilled, group in rows.items():
             staged: list[db.Row] = [
                 (ids[(dataset_id, a, v)], d, k, x, pub, ref)
@@ -117,7 +138,7 @@ def _run(
         outcome: Literal["ok", "empty"] = "ok" if parsed else "empty"
         db.finish_run(conn, run_id, outcome, parsed, inserted)
         conn.commit()
-        return RunResult(outcome, parsed, inserted, None)
+        return RunResult(outcome, parsed, inserted, None, len(items) - len(refs))
     except Exception as e:
         conn.rollback()
         # Postgres rejects NUL in text, which would make the failure unrecordable.
@@ -128,18 +149,30 @@ def _run(
 
 
 def _parse_all(
-    source: LoadedSource, dataset_id: str, items: list[_Item]
-) -> dict[bool, list[_Parsed]]:
-    """Validated rows of every payload, grouped by their `backfilled` flag."""
+    source: LoadedSource, dataset_id: str, items: list[_Item], *, skip_errors: bool
+) -> tuple[dict[bool, list[_Parsed]], list[str]]:
+    """Validated rows of every payload, grouped by their `backfilled` flag, and the
+    references of the payloads parsed. With `skip_errors` (reparse), a payload whose
+    parse raises ParseError (a stored error document) is skipped, unless all are."""
     spec = source.manifest.datasets[dataset_id]
     rows: dict[bool, list[_Parsed]] = defaultdict(list)
+    refs: list[str] = []
+    last_error: ParseError | None = None
     seen: set[tuple[str, str, datetime, datetime]] = set()
     clashes: list[str] = []
     for payload, ref, backfilled in items:
         try:
-            valid = validate(source.datasets[dataset_id].parse(payload), spec)
+            observations = list(source.datasets[dataset_id].parse(payload))
+        except ParseError as e:
+            if not skip_errors:
+                raise
+            last_error = e
+            continue
+        try:
+            valid = validate(observations, spec, payload.fetched_at)
         except ValidationFailed as e:
             raise ValidationFailed([f"{ref}: {r}" for r in e.reasons]) from e
+        refs.append(ref)
         for o in valid:
             key = (o.area, o.variable, o.delivery_start, payload.fetched_at)
             if key in seen:
@@ -162,4 +195,6 @@ def _parse_all(
             )
     if clashes:
         raise ValidationFailed(clashes)
-    return rows
+    if items and not refs:
+        raise ParseError(f"all {len(items)} payloads raised ParseError: {last_error}")
+    return rows, refs

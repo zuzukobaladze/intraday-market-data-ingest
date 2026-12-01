@@ -20,7 +20,7 @@ def _at(hours: float) -> datetime:
     return T0 + timedelta(hours=hours)
 
 
-def _manifest(unit: str = "MW") -> Manifest:
+def _manifest(unit: str = "MW", resolution: str = "PT15M") -> Manifest:
     return Manifest.model_validate(
         {
             "id": "src",
@@ -40,7 +40,7 @@ def _manifest(unit: str = "MW") -> Manifest:
                             "area": "CZ",
                             "variable": "price",
                             "unit": unit,
-                            "resolution": "PT15M",
+                            "resolution": resolution,
                             "min": 0,
                             "max": 10,
                         }
@@ -53,7 +53,7 @@ def _manifest(unit: str = "MW") -> Manifest:
 
 @pytest.fixture
 def sid(conn: psycopg.Connection) -> int:
-    return db.sync_series(conn, _manifest())[("ds", "CZ", "price")]
+    return db.sync_series(conn, _manifest(), "ds")[("ds", "CZ", "price")]
 
 
 @pytest.fixture
@@ -106,11 +106,27 @@ def test_failing_migration_rolls_back_and_is_not_recorded(
         ).fetchone() == (0,)
 
 
-def test_sync_series_returns_ids_and_updates_unit(conn: psycopg.Connection) -> None:
-    first = db.sync_series(conn, _manifest("MW"))
-    again = db.sync_series(conn, _manifest("kW"))
-    assert first == again
-    assert conn.execute("select unit from series").fetchall() == [("kW",)]
+def test_sync_series_returns_ids_and_refuses_to_relabel_history(
+    conn: psycopg.Connection,
+) -> None:
+    first = db.sync_series(conn, _manifest("MW"), "ds")
+    assert db.sync_series(conn, _manifest("MW"), "ds") == first
+    with pytest.raises(ValueError, match="unit changed: add a new variable instead"):
+        db.sync_series(conn, _manifest("kW"), "ds")
+    with pytest.raises(ValueError, match="resolution changed: add a new variable"):
+        db.sync_series(conn, _manifest(resolution="PT1H"), "ds")
+    assert conn.execute("select unit, resolution from series").fetchall() == [
+        ("MW", timedelta(minutes=15))
+    ]
+
+
+def test_sync_series_touches_only_the_dataset_being_run(
+    conn: psycopg.Connection,
+) -> None:
+    m = _manifest()
+    two = m.model_copy(update={"datasets": {**m.datasets, "other": m.datasets["ds"]}})
+    assert list(db.sync_series(conn, two, "ds")) == [("ds", "CZ", "price")]
+    assert conn.execute("select dataset from series").fetchall() == [("ds",)]
 
 
 def test_same_value_later_known_at_writes_nothing(
@@ -292,7 +308,7 @@ def test_as_of_filtered_query_uses_primary_key_index(
 
 
 def _two_by_two(conn: psycopg.Connection, run_id: int) -> tuple[int, int]:
-    a = db.sync_series(conn, _manifest())[("ds", "CZ", "price")]
+    a = db.sync_series(conn, _manifest(), "ds")[("ds", "CZ", "price")]
     b = conn.execute(
         "insert into series (source, dataset, area, variable, unit, resolution) "
         "values ('src','ds','DE','price','MW','15 minutes') returning id"
@@ -383,3 +399,29 @@ def test_naive_datetime_raises(
     with pytest.raises(ValueError, match="naive"):
         _load(conn, run_id, [tuple(row)])  # type: ignore[list-item]
     assert _rows(conn, "select * from observation") == []
+
+
+def test_as_of_gap_fill_closes_the_go_live_seam(
+    conn: psycopg.Connection, sid: int, run_id: int
+) -> None:
+    # Go-live at hour 10: the first scheduled run loads its lookback (not backfilled).
+    assert _load(conn, run_id, [_row(sid, 10, 1.0)]) == 1
+    # A later backfill over those days finds the same value and inserts nothing.
+    assert _load(conn, run_id, [_row(sid, 20, 1.0)], backfilled=True) == 0
+    assert _as_of(conn, _at(2), True) == [1.0]
+    assert _as_of(conn, _at(2)) == []  # strict point-in-time: unchanged
+
+
+def test_as_of_gap_fill_closes_an_outage_seam_with_the_earliest_row(
+    conn: psycopg.Connection, sid: int, run_id: int
+) -> None:
+    rows: list[db.Row] = [
+        (sid, D0, _at(1), 1.0, None, "r"),  # known before the outage
+        (sid, D1, _at(10), 3.0, None, "r"),  # first seen after the outage
+        (sid, D1, _at(12), 4.0, None, "r"),  # revised later
+    ]
+    assert _load(conn, run_id, rows) == 3
+    q = "select value from observation_as_of(%s, %s) order by delivery_start"
+    assert [r[0] for r in conn.execute(q, (_at(5), True)).fetchall()] == [1.0, 3.0]
+    assert [r[0] for r in conn.execute(q, (_at(5), False)).fetchall()] == [1.0]
+    assert [r[0] for r in conn.execute(q, (_at(12), True)).fetchall()] == [1.0, 4.0]

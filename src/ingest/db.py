@@ -74,22 +74,38 @@ def lock_dataset(conn: psycopg.Connection, source: str, dataset: str) -> None:
 
 
 def sync_series(
-    conn: psycopg.Connection, manifest: Manifest
+    conn: psycopg.Connection, manifest: Manifest, dataset: str
 ) -> dict[tuple[str, str, str], int]:
+    """Ids of `dataset`'s series, creating new ones; a stored series never changes.
+
+    Raises ValueError when the manifest changes the unit or resolution of a stored
+    series: rewriting it would relabel every value already loaded.
+    """
     ids: dict[tuple[str, str, str], int] = {}
-    for dataset, spec in manifest.datasets.items():
-        for s in spec.series:
-            row = conn.execute(
-                "insert into series "
-                "(source, dataset, area, variable, unit, resolution) "
-                "values (%s, %s, %s, %s, %s, %s) "
-                "on conflict (source, dataset, area, variable) "
-                "do update set unit = excluded.unit, resolution = excluded.resolution "
-                "returning id",
-                (manifest.id, dataset, s.area, s.variable, s.unit, s.resolution),
-            ).fetchone()
-            assert row is not None
-            ids[(dataset, s.area, s.variable)] = row[0]
+    for s in manifest.datasets[dataset].series:
+        key = (manifest.id, dataset, s.area, s.variable)
+        conn.execute(
+            "insert into series (source, dataset, area, variable, unit, resolution) "
+            "values (%s, %s, %s, %s, %s, %s) "
+            "on conflict (source, dataset, area, variable) do nothing",
+            (*key, s.unit, s.resolution),
+        )
+        row = conn.execute(
+            "select id, unit, resolution from series "
+            "where source = %s and dataset = %s and area = %s and variable = %s",
+            key,
+        ).fetchone()
+        assert row is not None
+        for field, stored, declared in (
+            ("unit", row[1], s.unit),
+            ("resolution", row[2], s.resolution),
+        ):
+            if stored != declared:
+                raise ValueError(
+                    f"{s.area}/{s.variable}: {field} changed: add a new variable "
+                    f"instead (stored {stored}, manifest {declared})"
+                )
+        ids[(dataset, s.area, s.variable)] = row[0]
     return ids
 
 
@@ -105,13 +121,16 @@ def start_run(
     return int(row[0])
 
 
-def run_kind(conn: psycopg.Connection, run_id: int) -> str:
-    row = conn.execute(
-        "select kind from ingest_run where id = %s", (run_id,)
-    ).fetchone()
-    if row is None:
-        raise ValueError(f"no ingest_run with id {run_id}")
-    return str(row[0])
+def delete_loaded_from(
+    conn: psycopg.Connection, source: str, dataset: str, raw_refs: Sequence[str]
+) -> int:
+    """Delete the dataset's observation rows loaded from `raw_refs` (reparse only)."""
+    cur = conn.execute(
+        "delete from observation where raw_ref = any(%s) and series_id in "
+        "(select id from series where source = %s and dataset = %s)",
+        (list(raw_refs), source, dataset),
+    )
+    return cur.rowcount
 
 
 def finish_run(

@@ -119,6 +119,27 @@ class SourceClient:
     ) -> RawPayload:
         return self._request("POST", path, None, headers, content, meta)
 
+    def local_payload(
+        self,
+        content: bytes,
+        *,
+        media_type: str,
+        url: str,
+        meta: Mapping[str, str] | None = None,
+    ) -> RawPayload:
+        """A payload built without a request (offline sources), stamped by the client.
+
+        `fetched_at` always comes from the platform's clock, never from source code.
+        """
+        return RawPayload(
+            content=content,
+            media_type=media_type,
+            url=url,
+            status=200,
+            fetched_at=self._now(),
+            meta=dict(meta or {}),
+        )
+
     def _request(
         self,
         method: str,
@@ -180,7 +201,8 @@ class SourceClient:
                         .strip(),
                         url=url,
                         status=status,
-                        fetched_at=self._last_start,
+                        # When the response arrived, not when the request started.
+                        fetched_at=self._now(),
                         meta=dict(meta or {}),
                     )
                 outcome = str(status)

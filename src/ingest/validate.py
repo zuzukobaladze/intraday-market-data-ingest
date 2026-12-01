@@ -18,8 +18,11 @@ class ValidationFailed(Exception):
 
 
 def validate(
-    observations: Iterable[Observation], spec: DatasetSpec
+    observations: Iterable[Observation],
+    spec: DatasetSpec,
+    fetched_at: datetime | None = None,
 ) -> list[Observation]:
+    """Rows that break the manifest are all reported; `fetched_at` is the payload's."""
     series = {(s.area, s.variable): s for s in spec.series}
     rows = list(observations)
     reasons: list[str] = []
@@ -34,6 +37,13 @@ def validate(
             reasons.append(f"{where}: value {o.value} outside [{s.min}, {s.max}]")
         if (o.delivery_start - _EPOCH) % s.resolution:
             reasons.append(f"{where}: not aligned to the {s.resolution} resolution")
+        published = o.source_published_at
+        if fetched_at and published and published > fetched_at:
+            # A publication time after the fetch would leak into earlier as-of views.
+            reasons.append(
+                f"{where}: source_published_at {published.isoformat()} is after the "
+                f"payload's fetched_at {fetched_at.isoformat()}"
+            )
         key = (o.area, o.variable, o.delivery_start)
         if key in seen:
             reasons.append(f"{where}: duplicate observation")

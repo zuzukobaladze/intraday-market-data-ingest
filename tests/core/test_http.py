@@ -309,3 +309,28 @@ def test_caller_headers_cannot_override_user_agent_or_auth() -> None:
     assert seen[0].headers["User-Agent"].startswith("intraday-ingest/")
     assert seen[0].headers["X-Api-Key"] == TOKEN
     assert seen[0].headers["Accept"] == "text/csv"
+
+
+def test_fetched_at_is_stamped_after_the_response_arrives() -> None:
+    clock = Clock()
+    start = clock.t
+
+    def slow(request: httpx.Request) -> httpx.Response:
+        clock.t += timedelta(seconds=7)  # the server takes 7 s to answer
+        return httpx.Response(200, content=b"ok")
+
+    assert make(slow, clock).get("/x").fetched_at == start + timedelta(seconds=7)
+
+
+def test_local_payload_is_stamped_by_the_client_clock() -> None:
+    clock = Clock()
+    p = make(sequence(), clock).local_payload(
+        b"a,b", media_type="text/csv", url="https://example.invalid/x", meta={"d": "1"}
+    )
+    assert (p.content, p.media_type, p.status, p.meta) == (
+        b"a,b",
+        "text/csv",
+        200,
+        {"d": "1"},
+    )
+    assert p.fetched_at == clock.t

@@ -28,13 +28,11 @@ class Prices:
                 f"{day},{i},{50 + i % 24}"
                 for i in range(1, periods_in_day(day, TZ) + 1)
             ]
-            yield RawPayload(
-                content="\n".join(lines).encode(),
+            # The client stamps fetched_at: a source never sets it (or reads a clock).
+            yield client.local_payload(
+                "\n".join(lines).encode(),
                 media_type="text/csv",
                 url=f"https://example.invalid/prices?date={day}",
-                status=200,
-                # Sources may not read the clock; the window end is a fine stand-in.
-                fetched_at=window.end,
             )
 
     def parse(self, raw: RawPayload) -> Iterable[Observation]:

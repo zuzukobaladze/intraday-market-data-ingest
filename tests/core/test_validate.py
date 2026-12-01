@@ -83,3 +83,18 @@ def test_all_reasons_are_reported_together() -> None:
         obs(1.0, D0 + timedelta(minutes=15)),
     )
     assert len(found) == 4
+
+
+def test_published_after_the_fetch_is_rejected_as_look_ahead() -> None:
+    fetched = D0 - timedelta(hours=1)
+    row = Observation(
+        area="CZ",
+        variable="price",
+        delivery_start=D0,
+        value=1.0,
+        source_published_at=fetched + timedelta(seconds=1),
+    )
+    with pytest.raises(ValidationFailed, match=r"source_published_at.*after"):
+        validate([row], SPEC, fetched_at=fetched)
+    ok = row.model_copy(update={"source_published_at": fetched})
+    assert validate([ok], SPEC, fetched_at=fetched) == [ok]

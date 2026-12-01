@@ -24,7 +24,7 @@ def _parse(source: LoadedSource, dataset: str, name: str) -> list[Observation]:
     try:
         payload = read_fixture(source.path, dataset, name)
         observations = list(source.datasets[dataset].parse(payload))
-        validate(observations, spec)
+        validate(observations, spec, payload.fetched_at)
     except ValidationFailed as e:
         raise AuthoringError(
             f"fixture '{name}' fails validation, no golden written: "

@@ -8,11 +8,12 @@ import tempfile
 from collections.abc import Iterator, Sequence
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
-from typing import Protocol
+from typing import Literal, Protocol
 
 from ingest.sdk import RawPayload
 
 _IDENT = re.compile(r"[a-z][a-z0-9_]*")
+Kind = Literal["scheduled", "backfill"]
 
 
 class RawStoreError(Exception):
@@ -21,15 +22,23 @@ class RawStoreError(Exception):
 
 class RawStore(Protocol):
     def put(
-        self, source: str, dataset: str, run_id: int, seq: int, payload: RawPayload
+        self,
+        source: str,
+        dataset: str,
+        run_id: int,
+        seq: int,
+        payload: RawPayload,
+        *,
+        kind: Kind,
     ) -> str:
-        """Store a payload under a new key and return its reference."""
+        """Store a payload and the kind of run that fetched it; return its reference."""
         ...
 
     def list(
         self, source: str, dataset: str, fetched_from: datetime, fetched_to: datetime
-    ) -> Iterator[tuple[str, RawPayload]]:
-        """Payloads with fetched_from <= fetched_at < fetched_to, oldest first."""
+    ) -> Iterator[tuple[str, RawPayload, Kind]]:
+        """(reference, payload, run kind) with fetched_from <= fetched_at < fetched_to,
+        oldest first."""
         ...
 
 
@@ -58,7 +67,14 @@ class FsRawStore:
         self._root = root
 
     def put(
-        self, source: str, dataset: str, run_id: int, seq: int, payload: RawPayload
+        self,
+        source: str,
+        dataset: str,
+        run_id: int,
+        seq: int,
+        payload: RawPayload,
+        *,
+        kind: Kind,
     ) -> str:
         _ident("source", source)
         _ident("dataset", dataset)
@@ -77,7 +93,10 @@ class FsRawStore:
         meta_linked = False
         try:
             # Same directory as the targets, so os.link below stays on one filesystem.
-            for data in (encode_sidecar(payload), payload.content):
+            # The run kind lives with the payload, so a reparse needs no database.
+            sidecar = {**json.loads(encode_sidecar(payload)), "kind": kind}
+            encoded = json.dumps(sidecar, sort_keys=True).encode()
+            for data in (encoded, payload.content):
                 fd, name = tempfile.mkstemp(dir=raw.parent, suffix=".tmp")
                 tmps.append(name)
                 with os.fdopen(fd, "wb") as f:
@@ -97,7 +116,7 @@ class FsRawStore:
 
     def list(
         self, source: str, dataset: str, fetched_from: datetime, fetched_to: datetime
-    ) -> Iterator[tuple[str, RawPayload]]:
+    ) -> Iterator[tuple[str, RawPayload, Kind]]:
         # Validate now, not on first iteration; the generator does the reading.
         _ident("source", source)
         _ident("dataset", dataset)
@@ -107,8 +126,8 @@ class FsRawStore:
 
     def _scan(
         self, source: str, dataset: str, fetched_from: datetime, fetched_to: datetime
-    ) -> Iterator[tuple[str, RawPayload]]:
-        found: Sequence[tuple[datetime, str, RawPayload]] = ()
+    ) -> Iterator[tuple[str, RawPayload, Kind]]:
+        found: Sequence[tuple[datetime, str, RawPayload, Kind]] = ()
         if fetched_from < fetched_to:
             day = fetched_from.astimezone(UTC).date()
             last = (fetched_to - timedelta.resolution).astimezone(UTC).date()
@@ -117,20 +136,24 @@ class FsRawStore:
                     *found,
                     *self._read_day(source, dataset, day + timedelta(days=n)),
                 )
-        for at, ref, payload in sorted(found, key=lambda t: (t[0], t[1])):
+        for at, ref, payload, kind in sorted(found, key=lambda t: (t[0], t[1])):
             if fetched_from <= at < fetched_to:
-                yield ref, payload
+                yield ref, payload, kind
 
     def _read_day(
         self, source: str, dataset: str, day: date
-    ) -> Sequence[tuple[datetime, str, RawPayload]]:
+    ) -> Sequence[tuple[datetime, str, RawPayload, Kind]]:
         folder = self._root / source / dataset / f"{day:%Y/%m/%d}"
-        out: dict[str, tuple[datetime, str, RawPayload]] = {}
+        out: dict[str, tuple[datetime, str, RawPayload, Kind]] = {}
         for raw in sorted(folder.glob("*.raw")):
             ref = raw.relative_to(self._root).as_posix()
             meta_path = raw.with_name(raw.stem + ".meta.json")
             if not meta_path.exists():
                 raise RawStoreError(f"{ref}: sidecar missing")
-            payload = decode_payload(raw.read_bytes(), meta_path.read_bytes(), ref)
-            out[ref] = (payload.fetched_at, ref, payload)
+            sidecar = meta_path.read_bytes()
+            payload = decode_payload(raw.read_bytes(), sidecar, ref)
+            # Sidecars written before the kind was stored came from scheduled runs.
+            stored = json.loads(sidecar).get("kind")
+            kind: Kind = "backfill" if stored == "backfill" else "scheduled"
+            out[ref] = (payload.fetched_at, ref, payload, kind)
         return tuple(out.values())
