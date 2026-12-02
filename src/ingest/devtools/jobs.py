@@ -37,6 +37,11 @@ def render_jobs(root: Path, include_disabled: bool = False) -> str:
                     f"job name {name!r} ({where}) must start and end with a letter "
                     "or digit; remove the leading or trailing underscore"
                 )
+            if name.startswith("probe-"):
+                raise ManifestError(
+                    f"job name {name!r} ({where}) starts with probe-, which is kept "
+                    "for the platform's probe CronJobs; rename the source"
+                )
             if name in owner:
                 raise ManifestError(
                     f"{owner[name]} and {where} both map to job name {name!r}; "

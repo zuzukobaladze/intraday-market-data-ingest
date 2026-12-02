@@ -202,9 +202,32 @@ def test_run_exit_codes_window_and_log(
     ):
         assert part in line
     bad = make_root(tmp_path / "bad", "raise ParseError('fault\\nsecond line')")
-    assert cli(bad, "run", "demo", "prices") == 1
+    assert cli(bad, "run", "demo", "prices") == 3
     line = caplog.messages[-1]
     assert "run_id=2 " in line and line.endswith("error=ParseError: fault")
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    ("body", "code"),
+    [
+        ("raise ParseError('error document')", 3),
+        (GOOD.replace("value=1.5", "value=99.0"), 3),  # outside the series' max 10
+        ("raise RuntimeError('unexpected')", 1),
+    ],
+)
+def test_run_exit_code_says_whether_a_retry_can_help(
+    tmp_path: Path,
+    scratch_url: str,
+    conn: psycopg.Connection,
+    monkeypatch: pytest.MonkeyPatch,
+    body: str,
+    code: int,
+) -> None:
+    """3: deterministic (validation or parse), a retry would fail the same way.
+    1: anything else (fetch, database, unexpected), worth retrying."""
+    monkeypatch.setenv("DATABASE_URL", scratch_url)
+    assert cli(make_root(tmp_path, body), "run", "demo", "prices") == code
 
 
 @pytest.mark.integration

@@ -31,6 +31,8 @@ class RunResult:
     rows_inserted: int
     error: str | None
     skipped: int = 0  # reparse: stored payloads whose parse raised ParseError
+    # Failed on its input (validation or ParseError): a retry would fail the same way.
+    deterministic: bool = False
 
 
 def _utc_now() -> datetime:
@@ -149,7 +151,8 @@ def _run(
         error = f"{type(e).__name__}: {e}".replace("\x00", "")[:_MAX_ERROR]
         db.finish_run(conn, run_id, "failed", 0, 0, error)
         conn.commit()
-        return RunResult(run_id, "failed", 0, 0, error, len(skipped))
+        deterministic = isinstance(e, ParseError | ValidationFailed)
+        return RunResult(run_id, "failed", 0, 0, error, len(skipped), deterministic)
 
 
 def _parse_all(

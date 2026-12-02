@@ -8,7 +8,7 @@ import pytest
 import yaml
 
 from ingest.cli import main
-from ingest.registry import DEFAULT_ROOT, source_ids
+from ingest.registry import DEFAULT_ROOT, load_source, source_ids
 
 REPO = Path(__file__).parents[2]
 
@@ -140,27 +140,100 @@ def test_adding_a_source_folder_only_adds_its_jobs(
     }
 
 
-def test_repository_sources_render() -> None:
-    assert main(["render-jobs", "--all"]) == 0
+def test_probe_prefix_is_reserved(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    add_source(tmp_path, "probe", {"example_prices": "0 * * * *"})
+    code, _, err = render(tmp_path, capsys)
+    assert code == 2
+    assert len(err.strip().splitlines()) == 1
+    assert "probe-example-prices" in err and "probe example_prices" in err
 
 
-def test_deploy_names_no_source() -> None:
-    """Scheduling comes from render-jobs; no tracked file under deploy/ names a source.
-    `example`, the offline reference source, is the platform's own probe."""
-    files = subprocess.run(
+def test_name_must_be_a_dns_label(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    add_source(tmp_path, "a", {"b_": "0 * * * *"})
+    code, _, err = render(tmp_path, capsys)
+    assert code == 2
+    assert len(err.strip().splitlines()) == 1
+    assert "'a-b-'" in err and "a b_" in err
+
+
+def test_example_source_has_the_probe_dataset() -> None:
+    """The chart's probe-example-prices CronJob runs `ingest run example prices`."""
+    assert "prices" in load_source(DEFAULT_ROOT, "example").manifest.datasets
+
+
+def test_repository_sources_render(capsys: pytest.CaptureFixture[str]) -> None:
+    code = main(["render-jobs", "--all"])
+    err = capsys.readouterr().err.strip()
+    assert code == 0, (
+        f"{err}\nEvery dataset becomes a CronJob named <source>-<dataset> (underscores "
+        "become hyphens); that name must be at most 52 characters, unique, and must "
+        "not start with probe-. Shorten or rename the source or dataset id."
+    )
+
+
+# A source id hard-coded into deploy/: as a `run` argument, a label value, a `source`
+# value, or a CronJob name. A plain word (a source called `kind`, `helm`, `image`)
+# is not a reference.
+def hardcoded(text: str, sid: str) -> bool:
+    i = re.escape(sid)
+    end = r"""(?![^"'\s,\])])"""  # then a quote, space, comma, bracket or the end
+    return any(
+        re.search(p, text)
+        for p in (
+            rf"\brun[\"']?\s*,?\s*[\"']?{i}{end}",
+            rf"ingest/source[\"']?\s*[:=]\s*[\"']?{i}{end}",
+            rf"\bsource[\"']?\s*(?:[:=]\s*[\"']?|\s+[\"']){i}{end}",
+            rf"\bcronjob/{i}-",
+        )
+    )
+
+
+def deploy_files() -> list[Path]:
+    out = subprocess.run(
         ["git", "ls-files", "--cached", "--others", "--exclude-standard", "deploy"],
         cwd=REPO,
         capture_output=True,
         text=True,
         check=True,
     ).stdout.split()
-    assert files
+    assert out
+    return [REPO / f for f in out]
+
+
+def test_deploy_names_no_source() -> None:
+    """Scheduling comes from render-jobs; no file under deploy/ hard-codes a source.
+    `example`, the offline reference source, is the platform's own probe."""
     ids = [i for i in source_ids(DEFAULT_ROOT) if i != "example"]
-    pattern = re.compile(rf"(?<![a-z0-9])({'|'.join(ids)})(?![a-z0-9])", re.I)
     hits = [
-        f"{f}: {m.group(0)}"
-        for f in files
-        for m in [pattern.search((REPO / f).read_text(errors="replace"))]
-        if m
+        f"{f.relative_to(REPO)}: {sid}"
+        for f in deploy_files()
+        for sid in ids
+        if hardcoded(f.read_text(errors="replace"), sid)
     ]
-    assert not hits, f"deploy/ names a source: {hits}"
+    assert not hits, f"deploy/ hard-codes a source: {hits}"
+
+
+@pytest.mark.parametrize("sid", ["kind", "helm", "ingest", "image", "source"])
+def test_a_source_named_like_a_tool_is_not_a_reference(sid: str) -> None:
+    for f in deploy_files():
+        assert not hardcoded(f.read_text(errors="replace"), sid), f
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        'args: ["run", "kind", "prices"]',
+        '(list "run" "kind" "prices")',
+        "command: ingest run kind prices",
+        "ingest/source: kind",
+        '"source" "kind" "dataset" "prices"',
+        'source = "kind"',
+        "kubectl create job --from=cronjob/kind-prices x",
+    ],
+)
+def test_a_hard_coded_source_is_found(text: str) -> None:
+    assert hardcoded(text, "kind")

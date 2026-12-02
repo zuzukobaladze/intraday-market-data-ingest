@@ -44,6 +44,11 @@ variable "image_tag" {
   type        = string
 }
 
+variable "image_id" {
+  description = "ID of that image (`docker image inspect -f '{{.Id}}'`): any content change upgrades the release, which re-runs the migrate hook, even under the same tag."
+  type        = string
+}
+
 variable "jobs_file" {
   description = "YAML from `ingest render-jobs` (`jobs:` list) that `make up` writes to a git-ignored file; the chart's CronJobs."
   type        = string

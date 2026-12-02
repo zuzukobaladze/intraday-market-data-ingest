@@ -6,6 +6,9 @@ image:
   repository: ingest
   # Required: the git short sha, with `-dirty` when the tree had uncommitted changes.
   tag: ""
+  # Required: the image ID (`docker image inspect -f '{{.Id}}'`), a pod annotation.
+  # Two dirty builds share a tag; a new ID still makes an upgrade, so migrate runs.
+  id: ""
 
 # One CronJob per entry. Never written by hand: `ingest render-jobs` renders this list
 # from the manifests (`{name, source, dataset, schedule, timezone, intervalSeconds}`).
@@ -20,12 +23,16 @@ s3:
   # Raw-store bucket (INGEST_RAW_S3_BUCKET) and in-cluster endpoint (AWS_ENDPOINT_URL_S3).
   bucket: ""
   endpoint: ""
-  # Secret with AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, loaded with envFrom.
+  # Secret holding AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, read key by key.
   secretName: ingest-s3
 
 # Optional Secret of INGEST_SECRET_* keys for sources that need a credential, loaded
 # with envFrom. Empty: none.
 sourceSecretsName: ""
+
+# Set by stage 2: a hash of every chart file. Unused by the templates; it changes the
+# release values when a template changes, which the provider would otherwise miss.
+chartHash: ""
 
 probe:
   # Adds the suspended CronJob probe-example-prices: it runs the offline `example`

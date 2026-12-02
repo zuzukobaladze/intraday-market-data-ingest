@@ -7,6 +7,9 @@ metadata:
   labels:
     app.kubernetes.io/name: ingest
     {{- toYaml .labels | nindent 4 }}
+  annotations:
+    # Any new image content changes the release, so the migrate hook runs again.
+    ingest/image-id: {{ required "image.id is required" .root.Values.image.id | quote }}
 spec:
   restartPolicy: Never
   automountServiceAccountToken: false
@@ -35,13 +38,18 @@ spec:
         # botocore needs a region; the object store ignores it.
         - name: AWS_DEFAULT_REGION
           value: us-east-1
+        {{- range list "AWS_ACCESS_KEY_ID" "AWS_SECRET_ACCESS_KEY" }}
+        - name: {{ . }}
+          valueFrom:
+            secretKeyRef:
+              name: {{ $.root.Values.s3.secretName | quote }}
+              key: {{ . }}
+        {{- end }}
+      {{- with .root.Values.sourceSecretsName }}
       envFrom:
         - secretRef:
-            name: {{ .root.Values.s3.secretName | quote }}
-        {{- with .root.Values.sourceSecretsName }}
-        - secretRef:
             name: {{ . | quote }}
-        {{- end }}
+      {{- end }}
       # With the S3 raw store the application writes nothing to disk.
       securityContext:
         allowPrivilegeEscalation: false

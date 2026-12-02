@@ -96,7 +96,11 @@ IMAGE_TAG = $(shell git rev-parse --short HEAD)$(if $(shell git status --porcela
 # `ingest render-jobs` output for stage 2; var/ is git-ignored.
 JOBS_FILE := var/jobs.yaml
 CHART := deploy/chart/ingest
-CHECK_VALUES := --set image.tag=check --set s3.bucket=check --set s3.endpoint=http://check:8333
+CHECK_VALUES := --set image.tag=check --set image.id=check --set s3.bucket=check \
+	--set s3.endpoint=http://check:8333
+# Validate against the cluster's Kubernetes version: the kind node image's tag in
+# deploy/terraform/cluster/versions.tf.
+K8S_VERSION = $(shell sed -n 's|.*kindest/node:v\([0-9.]*\)@.*|\1|p' $(CLUSTER_TF)/versions.tf)
 
 image:
 	@# No provenance attestation: it is new on every build, so the image ID would change
@@ -110,7 +114,9 @@ check-deploy:
 	uv run ingest render-jobs > var/check-jobs.yaml
 	helm lint $(CHART) -f var/check-jobs.yaml $(CHECK_VALUES)
 	helm template ingest $(CHART) -f var/check-jobs.yaml $(CHECK_VALUES) > var/check-chart.yaml
-	kubeconform -strict -summary -ignore-missing-schemas var/check-chart.yaml
+	@test -n "$(K8S_VERSION)" || { echo "no kindest/node version in $(CLUSTER_TF)/versions.tf" >&2; exit 1; }
+	kubeconform -strict -summary -ignore-missing-schemas -kubernetes-version $(K8S_VERSION) \
+		var/check-chart.yaml
 	$(TF) fmt -check -recursive deploy/terraform
 	$(TF) -chdir=$(CLUSTER_TF) init -input=false -backend=false >/dev/null
 	$(TF) -chdir=$(CLUSTER_TF) validate
@@ -122,28 +128,28 @@ check-deploy:
 # recovered with `make down && make up`.
 up:
 	TF=$(TF) deploy/scripts/preflight.sh
+	@mkdir -p var
+	uv run ingest render-jobs > $(JOBS_FILE)
 	$(MAKE) --no-print-directory image IMAGE_TAG=$(IMAGE_TAG)
 	$(TF) -chdir=$(CLUSTER_TF) init -input=false
 	$(TF) -chdir=$(CLUSTER_TF) apply -input=false -auto-approve
 	kind load docker-image ingest:$(IMAGE_TAG) --name ingest
-	@mkdir -p var
-	uv run ingest render-jobs > $(JOBS_FILE)
 	$(TF) -chdir=$(PLATFORM_TF) init -input=false
-	kc=$$($(KUBECONFIG_OUT)) && \
+	kc=$$($(KUBECONFIG_OUT)) && id=$$(docker image inspect -f '{{.Id}}' ingest:$(IMAGE_TAG)) && \
 	$(TF) -chdir=$(PLATFORM_TF) apply -input=false -auto-approve -var kubeconfig_path="$$kc" \
-		-var image_tag=$(IMAGE_TAG) -var jobs_file="$(abspath $(JOBS_FILE))" && \
+		-var image_tag=$(IMAGE_TAG) -var image_id="$$id" -var jobs_file="$(abspath $(JOBS_FILE))" && \
 	kubectl --kubeconfig "$$kc" -n ingest wait cluster/ingest-db --for=condition=Ready --timeout=10m
 
 # Reverse order. Stage 2 lives inside the cluster, so it is skipped when the cluster is
 # gone, and a failed stage-2 destroy still tears the cluster down. Destroy needs no jobs
-# list, hence /dev/null.
+# list or image, hence /dev/null and none.
 down:
 	$(TF) -chdir=$(CLUSTER_TF) init -input=false >/dev/null
 	@kc=$$($(KUBECONFIG_OUT) 2>/dev/null); \
 	if [ -n "$$kc" ] && [ -f "$$kc" ] && kind get clusters 2>/dev/null | grep -qx ingest; then \
 		$(TF) -chdir=$(PLATFORM_TF) init -input=false >/dev/null && \
 		$(TF) -chdir=$(PLATFORM_TF) destroy -input=false -auto-approve -var kubeconfig_path="$$kc" \
-			-var image_tag=$(IMAGE_TAG) -var jobs_file=/dev/null || \
+			-var image_tag=$(IMAGE_TAG) -var image_id=none -var jobs_file=/dev/null || \
 		echo "warning: stage-2 destroy failed; destroying the cluster anyway" >&2; \
 	fi
 	$(TF) -chdir=$(CLUSTER_TF) destroy -input=false -auto-approve

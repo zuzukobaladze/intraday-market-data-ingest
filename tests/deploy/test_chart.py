@@ -31,9 +31,12 @@ JOBS = [
 ]
 
 
+IMAGE_ID = "sha256:c9906d4cc176d52c912d55828198aa8bc7978c47124997e4cdeca1d37e2511bb"
+
+
 def render(tmp_path: Path, **values: Any) -> list[dict[str, Any]]:
     base: dict[str, Any] = {
-        "image": {"repository": "ingest", "tag": "abc1234"},
+        "image": {"repository": "ingest", "tag": "abc1234", "id": IMAGE_ID},
         "jobs": JOBS,
         "database": {"secretName": "db-app"},
         "s3": {"bucket": "raw", "endpoint": "http://s3:8333", "secretName": "s3"},
@@ -55,14 +58,18 @@ def cronjobs(docs: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     return {d["metadata"]["name"]: d for d in docs if d["kind"] == "CronJob"}
 
 
-def pod_specs(docs: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    specs = []
+def pod_templates(docs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    templates = []
     for d in docs:
         if d["kind"] == "CronJob":
-            specs.append(d["spec"]["jobTemplate"]["spec"]["template"]["spec"])
+            templates.append(d["spec"]["jobTemplate"]["spec"]["template"])
         elif d["kind"] == "Job":
-            specs.append(d["spec"]["template"]["spec"])
-    return specs
+            templates.append(d["spec"]["template"])
+    return templates
+
+
+def pod_specs(docs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [t["spec"] for t in pod_templates(docs)]
 
 
 def test_one_cronjob_per_job_and_the_probe(tmp_path: Path) -> None:
@@ -98,6 +105,19 @@ def test_every_cronjob_is_bounded(tmp_path: Path) -> None:
         assert job["activeDeadlineSeconds"] == 600, name
         assert job["ttlSecondsAfterFinished"] == 3600, name
         assert job["template"]["spec"]["restartPolicy"] == "Never", name
+        # Exit 3 is a deterministic failure (validation, parse): no retry.
+        assert job["podFailurePolicy"] == {
+            "rules": [
+                {
+                    "action": "FailJob",
+                    "onExitCodes": {
+                        "containerName": "ingest",
+                        "operator": "In",
+                        "values": [3],
+                    },
+                }
+            ]
+        }, name
 
 
 def test_cronjob_runs_its_dataset(tmp_path: Path) -> None:
@@ -142,11 +162,13 @@ def test_secrets_are_referenced_never_literal(tmp_path: Path) -> None:
             "name": "DATABASE_URL",
             "valueFrom": {"secretKeyRef": {"name": "db-app", "key": "uri"}},
         }
-        assert not any(
-            "value" in e for n, e in env.items() if n.startswith("AWS_") and "KEY" in n
-        )
+        for key in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"):
+            assert env[key] == {
+                "name": key,
+                "valueFrom": {"secretKeyRef": {"name": "s3", "key": key}},
+            }
         refs = [s["secretRef"]["name"] for s in c["envFrom"]]
-        assert refs == ["s3", "ingest-source-secrets"]
+        assert refs == ["ingest-source-secrets"]
         assert env["INGEST_RAW_S3_BUCKET"]["value"] == "raw"
         assert env["AWS_ENDPOINT_URL_S3"]["value"] == "http://s3:8333"
         assert env["AWS_DEFAULT_REGION"]["value"] == "us-east-1"
@@ -154,8 +176,7 @@ def test_secrets_are_referenced_never_literal(tmp_path: Path) -> None:
 
 def test_source_secrets_are_optional(tmp_path: Path) -> None:
     for spec in pod_specs(render(tmp_path)):
-        refs = [s["secretRef"]["name"] for s in spec["containers"][0]["envFrom"]]
-        assert refs == ["s3"]
+        assert "envFrom" not in spec["containers"][0]
 
 
 def test_migrate_job_is_a_pre_install_and_pre_upgrade_hook(tmp_path: Path) -> None:
@@ -171,5 +192,20 @@ def test_migrate_job_is_a_pre_install_and_pre_upgrade_hook(tmp_path: Path) -> No
 
 def test_image_tag_is_required(tmp_path: Path) -> None:
     with pytest.raises(subprocess.CalledProcessError) as e:
-        render(tmp_path, image={"repository": "ingest", "tag": ""})
+        render(tmp_path, image={"repository": "ingest", "tag": "", "id": IMAGE_ID})
     assert "image.tag" in e.value.stderr
+
+
+def test_every_pod_carries_the_image_id(tmp_path: Path) -> None:
+    """A rebuilt image under the same tag still changes the release, so the
+    pre-upgrade migrate hook runs."""
+    templates = pod_templates(render(tmp_path))
+    assert len(templates) == 4
+    for t in templates:
+        assert t["metadata"]["annotations"]["ingest/image-id"] == IMAGE_ID
+
+
+def test_image_id_is_required(tmp_path: Path) -> None:
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        render(tmp_path, image={"repository": "ingest", "tag": "abc1234", "id": ""})
+    assert "image.id" in e.value.stderr

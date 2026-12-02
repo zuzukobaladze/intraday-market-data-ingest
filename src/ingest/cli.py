@@ -1,5 +1,9 @@
 """Command line: `ingest migrate | list | render-jobs | run | backfill | reparse |
-lint-sources | check-scope | new-source | record | golden`."""
+lint-sources | check-scope | new-source | record | golden`.
+
+Exit codes: 0 ok; 1 the run failed and a retry may help (fetch, database, anything
+unexpected); 2 usage or configuration error; 3 the run failed on its input (validation
+or ParseError), so a retry would fail the same way and the CronJob does not retry."""
 
 import argparse
 import logging
@@ -179,7 +183,9 @@ def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
                     now=now,
                 )
     _log(source, args, window, result, time.monotonic() - started)
-    return 1 if result.outcome == "failed" else 0
+    if result.outcome != "failed":
+        return 0
+    return 3 if result.deterministic else 1
 
 
 def _check_scope(base: str, head: str | None, allow_shared: bool) -> int:
