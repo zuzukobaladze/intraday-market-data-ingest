@@ -1,8 +1,9 @@
 # Stage 1: the kind cluster. Its kubeconfig goes to a git-ignored file next to this
 # stage, never into ~/.kube/config; every later command passes that file explicitly.
 resource "kind_cluster" "ingest" {
-  name            = "ingest"
-  node_image      = local.node_image
+  name       = "ingest"
+  node_image = local.node_image
+  # Absolute and ForceNew: moving the checkout plans a cluster replacement.
   kubeconfig_path = abspath("${path.module}/kubeconfig")
   wait_for_ready  = true
 

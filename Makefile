@@ -87,22 +87,28 @@ s3:
 TF ?= terraform
 CLUSTER_TF := deploy/terraform/cluster
 PLATFORM_TF := deploy/terraform/platform
-KUBECONFIG_FILE := $(CURDIR)/$(CLUSTER_TF)/kubeconfig
-KUBECTL := kubectl --kubeconfig $(KUBECONFIG_FILE)
+# The kubeconfig path comes from stage 1's output, its one source of truth.
+KUBECONFIG_OUT = $(TF) -chdir=$(CLUSTER_TF) output -raw kubeconfig_path
 
+# An interrupted `make up` (for example a Helm release left in pending-install) is
+# recovered with `make down && make up`.
 up:
 	TF=$(TF) deploy/scripts/preflight.sh
 	$(TF) -chdir=$(CLUSTER_TF) init -input=false
 	$(TF) -chdir=$(CLUSTER_TF) apply -input=false -auto-approve
 	$(TF) -chdir=$(PLATFORM_TF) init -input=false
-	$(TF) -chdir=$(PLATFORM_TF) apply -input=false -auto-approve -var kubeconfig_path=$(KUBECONFIG_FILE)
-	$(KUBECTL) -n ingest wait cluster/ingest-db --for=condition=Ready --timeout=10m
+	kc=$$($(KUBECONFIG_OUT)) && \
+	$(TF) -chdir=$(PLATFORM_TF) apply -input=false -auto-approve -var kubeconfig_path="$$kc" && \
+	kubectl --kubeconfig "$$kc" -n ingest wait cluster/ingest-db --for=condition=Ready --timeout=10m
 
-# Reverse order. Stage 2 lives inside the cluster, so it is skipped when the cluster is gone.
+# Reverse order. Stage 2 lives inside the cluster, so it is skipped when the cluster is
+# gone, and a failed stage-2 destroy still tears the cluster down.
 down:
-	@if [ -f $(KUBECONFIG_FILE) ] && kind get clusters 2>/dev/null | grep -qx ingest; then \
-		$(TF) -chdir=$(PLATFORM_TF) init -input=false >/dev/null && \
-		$(TF) -chdir=$(PLATFORM_TF) destroy -input=false -auto-approve -var kubeconfig_path=$(KUBECONFIG_FILE) || exit 1; \
-	fi
 	$(TF) -chdir=$(CLUSTER_TF) init -input=false >/dev/null
+	@kc=$$($(KUBECONFIG_OUT) 2>/dev/null); \
+	if [ -n "$$kc" ] && [ -f "$$kc" ] && kind get clusters 2>/dev/null | grep -qx ingest; then \
+		$(TF) -chdir=$(PLATFORM_TF) init -input=false >/dev/null && \
+		$(TF) -chdir=$(PLATFORM_TF) destroy -input=false -auto-approve -var kubeconfig_path="$$kc" || \
+		echo "warning: stage-2 destroy failed; destroying the cluster anyway" >&2; \
+	fi
 	$(TF) -chdir=$(CLUSTER_TF) destroy -input=false -auto-approve

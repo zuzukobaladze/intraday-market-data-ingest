@@ -24,6 +24,17 @@ resource "helm_release" "cnpg" {
   namespace        = "cnpg-system"
   create_namespace = true
   values = [yamlencode({
+    # The operator performs failover, so it must survive the node it runs on: two
+    # replicas (built-in leader election) that never share a node.
+    replicaCount = 2
+    affinity = {
+      podAntiAffinity = {
+        requiredDuringSchedulingIgnoredDuringExecution = [{
+          labelSelector = { matchLabels = { "app.kubernetes.io/name" = "cloudnative-pg" } }
+          topologyKey   = "kubernetes.io/hostname"
+        }]
+      }
+    }
     resources = {
       requests = { cpu = "50m", memory = "64Mi" }
       limits   = { memory = "256Mi" }

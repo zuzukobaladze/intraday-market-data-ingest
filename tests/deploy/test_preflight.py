@@ -11,9 +11,9 @@ GIB = 1024**3
 TOOLS = ("docker", "kind", "kubectl", "helm", "terraform")
 
 
-def stub(bin_dir: Path, name: str, output: str = "") -> None:
+def stub(bin_dir: Path, name: str, output: str = "", status: int = 0) -> None:
     path = bin_dir / name
-    path.write_text(f"#!/bin/sh\nprintf '%s' '{output}'\n")
+    path.write_text(f"#!/bin/sh\nprintf '%s' '{output}'\nexit {status}\n")
     path.chmod(0o755)
 
 
@@ -21,7 +21,8 @@ def run(
     tmp_path: Path,
     *,
     missing: tuple[str, ...] = (),
-    memory: int = 8 * GIB,
+    memory: int | str = 8 * GIB,
+    docker_status: int = 0,
     clusters: str = "",
     state: str | None = None,
 ) -> subprocess.CompletedProcess[str]:
@@ -32,7 +33,8 @@ def run(
     (bin_dir / "grep").symlink_to(grep)
     for tool in TOOLS:
         if tool not in missing:
-            stub(bin_dir, tool, {"docker": str(memory), "kind": clusters}.get(tool, ""))
+            output = {"docker": str(memory), "kind": clusters}.get(tool, "")
+            stub(bin_dir, tool, output, docker_status if tool == "docker" else 0)
     state_file = tmp_path / "terraform.tfstate"
     if state is not None:
         state_file.write_text(state)
@@ -74,10 +76,25 @@ def test_reports_docker_memory_under_7_gib(tmp_path: Path) -> None:
     assert "at least 7 GiB" in r.stderr
 
 
+def test_reports_docker_not_running(tmp_path: Path) -> None:
+    r = run(tmp_path, memory="", docker_status=1)
+    assert r.returncode == 1
+    assert "docker is not running" in r.stderr
+
+
+def test_reports_non_numeric_docker_output(tmp_path: Path) -> None:
+    r = run(tmp_path, memory="Cannot connect to the Docker daemon")
+    assert r.returncode == 1
+    assert "docker is not running" in r.stderr
+    assert "MiB" not in r.stderr
+
+
 def test_reports_a_cluster_terraform_does_not_know(tmp_path: Path) -> None:
     r = run(tmp_path, clusters="other\ningest")
     assert r.returncode == 1
     assert "kind cluster named ingest" in r.stderr
+    # The hint names an absolute path, so it works from any directory.
+    assert f"--kubeconfig {SCRIPT.parents[1]}/terraform/cluster/kubeconfig" in r.stderr
 
 
 def test_accepts_the_cluster_terraform_created(tmp_path: Path) -> None:
