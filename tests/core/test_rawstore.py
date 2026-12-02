@@ -10,7 +10,7 @@ from typing import Any
 import boto3
 import pytest
 from botocore.config import Config
-from botocore.exceptions import ClientError
+from botocore.exceptions import ClientError, ReadTimeoutError
 
 from ingest.rawstore import (
     FsRawStore,
@@ -121,21 +121,13 @@ def test_binary_content_round_trips(backend: Backend) -> None:
 def test_put_twice_keeps_first_bytes(backend: Backend) -> None:
     store = backend.store
     store.put("a", "d", 1, 0, payload(content=b"first"), kind="scheduled")
-    with pytest.raises(FileExistsError):
+    with pytest.raises(RawStoreError):
         store.put("a", "d", 1, 0, payload(content=b"second"), kind="scheduled")
     assert [p.content for _, p, _ in store.list("a", "d", *WIDE)] == [b"first"]
     assert backend.keys() == [
         "a/d/2026/11/29/1-0.meta.json",
         "a/d/2026/11/29/1-0.raw",
     ]
-
-
-def test_s3_put_twice_error_is_a_raw_store_error(backend: Backend) -> None:
-    if not isinstance(backend.store, S3RawStore):
-        pytest.skip("filesystem store raises FileExistsError")
-    backend.store.put("a", "d", 1, 0, payload(), kind="scheduled")
-    with pytest.raises(RawStoreError, match="already stored"):
-        backend.store.put("a", "d", 1, 0, payload(), kind="scheduled")
 
 
 def test_sidecar_has_fields_and_sha(backend: Backend) -> None:
@@ -236,12 +228,16 @@ def test_sidecar_written_before_kind_was_stored_reads_as_scheduled(
     assert kind == "scheduled"
 
 
-def test_failed_raw_put_removes_our_sidecar(
+def _s3_store(backend: Backend) -> S3RawStore:
+    if not isinstance(backend.store, S3RawStore):
+        pytest.skip("S3 only; the filesystem equivalent is below")
+    return backend.store
+
+
+def test_s3_definite_content_failure_leaves_an_orphan_sidecar_list_ignores(
     backend: Backend, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    store = backend.store
-    if not isinstance(store, S3RawStore):
-        pytest.skip("S3 only; the filesystem equivalent is below")
+    store = _s3_store(backend)
     real = store._s3.put_object
     calls: list[int] = []
 
@@ -254,7 +250,33 @@ def test_failed_raw_put_removes_our_sidecar(
     monkeypatch.setattr(store._s3, "put_object", flaky)
     with pytest.raises(OSError):
         store.put("ote", "d", 1, 0, payload(), kind="scheduled")
-    assert backend.keys() == []
+    assert backend.keys() == ["ote/d/2026/11/29/1-0.meta.json"]
+    assert list(store.list("ote", "d", *WIDE)) == []
+
+
+def test_s3_ambiguous_content_failure_keeps_sidecar_and_list_works(
+    backend: Backend, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The server commits the object, then the client sees a timeout.
+    store = _s3_store(backend)
+    real = store._s3.put_object
+    calls: list[int] = []
+
+    def commits_then_times_out(**kw: Any) -> Any:
+        calls.append(1)
+        out = real(**kw)
+        if len(calls) == 2:
+            raise ReadTimeoutError(endpoint_url="http://x")
+        return out
+
+    monkeypatch.setattr(store._s3, "put_object", commits_then_times_out)
+    with pytest.raises(RawStoreError):
+        store.put("ote", "d", 1, 0, payload(), kind="scheduled")
+    assert backend.keys() == [
+        "ote/d/2026/11/29/1-0.meta.json",
+        "ote/d/2026/11/29/1-0.raw",
+    ]
+    assert [p for _, p, _ in store.list("ote", "d", *WIDE)] == [payload()]
 
 
 def test_s3_errors_carry_no_credentials_or_urls() -> None:
@@ -330,7 +352,7 @@ def test_fs_failed_raw_link_removes_our_sidecar(
     store.put("ote", "d", 1, 0, payload(content=b"old"), kind="scheduled")
     folder = tmp_path / "ote/d/2026/11/29"
     (folder / "1-0.meta.json").unlink()  # e.g. a partial restore
-    with pytest.raises(FileExistsError):
+    with pytest.raises(RawStoreError):
         store.put("ote", "d", 1, 0, payload(content=b"new"), kind="scheduled")
     assert sorted(f.name for f in folder.iterdir()) == ["1-0.raw"]
     # same failure via an injected error on the second link only
@@ -354,7 +376,7 @@ def test_fs_failed_put_leaves_no_files(
 ) -> None:
     store = FsRawStore(tmp_path)
     store.put("ote", "d", 1, 0, payload(), kind="scheduled")
-    with pytest.raises(FileExistsError):
+    with pytest.raises(RawStoreError):
         store.put("ote", "d", 1, 0, payload(), kind="scheduled")
 
     def boom(*_: object) -> None:

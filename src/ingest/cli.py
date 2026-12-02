@@ -132,7 +132,13 @@ def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
         return 0
     source = _find(args.sources, args.source, args.dataset)
     spec = source.manifest.datasets[args.dataset]
-    raw = from_env(os.environ)
+    try:
+        raw = from_env(os.environ)
+    except ValueError:  # botocore echoes the endpoint, which may hold credentials
+        raise UsageError(
+            "invalid S3 configuration; check AWS_ENDPOINT_URL_S3 (needs http:// or "
+            "https://) and AWS_DEFAULT_REGION"
+        ) from None
     if args.command != "run" and args.start > args.end:
         raise UsageError("--from must not be after --to")
     started = time.monotonic()

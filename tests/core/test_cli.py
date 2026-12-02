@@ -372,3 +372,16 @@ def test_missing_sources_directory_is_a_one_line_error(
     assert cli(tmp_path / "nope", "list") == 2
     err = capsys.readouterr().err.strip()
     assert len(err.splitlines()) == 1 and "not found" in err
+
+
+def test_malformed_s3_endpoint_is_a_one_line_usage_error(
+    root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql://unused")
+    monkeypatch.setenv("INGEST_RAW_S3_BUCKET", "b")
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
+    monkeypatch.setenv("AWS_ENDPOINT_URL_S3", "user:hunter2@localhost:58333")
+    assert cli(root, "run", "demo", "prices") == 2
+    err = capsys.readouterr().err
+    assert err.startswith("ingest: error:") and "AWS_ENDPOINT_URL_S3" in err
+    assert err.count("\n") == 1 and "hunter2" not in err

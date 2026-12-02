@@ -14,13 +14,14 @@ fmt:
 
 export DATABASE_URL ?= postgresql://ingest:ingest@localhost:54329/ingest
 
-# Throwaway values for the local SeaweedFS container only; not secrets.
-export AWS_ENDPOINT_URL_S3 ?= http://localhost:58333
-export AWS_ACCESS_KEY_ID ?= ingest-dev
-export AWS_SECRET_ACCESS_KEY ?= ingest-dev-secret
-export AWS_DEFAULT_REGION ?= us-east-1
-export INGEST_RAW_S3_BUCKET ?= ingest-raw
-export INGEST_REQUIRE_S3 = 1
+# Throwaway values for the local SeaweedFS container only; not secrets. Plain `=` so a
+# developer's real AWS credentials are never inherited. Only these two targets get them.
+test-integration s3: export AWS_ENDPOINT_URL_S3 = http://localhost:58333
+test-integration s3: export AWS_ACCESS_KEY_ID = ingest-dev
+test-integration s3: export AWS_SECRET_ACCESS_KEY = ingest-dev-secret
+test-integration s3: export AWS_DEFAULT_REGION = us-east-1
+test-integration s3: export INGEST_RAW_S3_BUCKET = ingest-raw
+test-integration: export INGEST_REQUIRE_S3 = 1
 
 test-integration:
 	uv run pytest -m integration

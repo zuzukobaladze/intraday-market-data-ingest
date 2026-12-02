@@ -1,6 +1,5 @@
 """Write-once store for provider responses, kept so they can be parsed again later."""
 
-import contextlib
 import hashlib
 import json
 import os
@@ -28,7 +27,7 @@ class RawStoreError(Exception):
     """Stored data is missing or does not match its recorded checksum."""
 
 
-class KeyExistsError(RawStoreError, FileExistsError):
+class KeyExistsError(RawStoreError):
     """The key is already stored; payloads are write-once, so use a new seq."""
 
 
@@ -132,7 +131,7 @@ class FsRawStore:
         raw, meta = self._root / ref, self._root / f"{base}.meta.json"
         raw.parent.mkdir(parents=True, exist_ok=True)
         # Deliberate: a crash between the two links leaves an orphan sidecar. list()
-        # ignores it, and a retry of that exact key raises FileExistsError (the safe
+        # ignores it, and a retry of that exact key raises KeyExistsError (the safe
         # side: the alternative could overwrite data); use a new seq. Needs a
         # filesystem with hard links.
         tmps: list[str] = []
@@ -148,6 +147,10 @@ class FsRawStore:
             os.link(tmps[0], meta)
             meta_linked = True
             os.link(tmps[1], raw)
+        except FileExistsError:
+            if meta_linked:
+                meta.unlink(missing_ok=True)
+            raise KeyExistsError(f"{ref}: already stored") from None
         except BaseException:
             if meta_linked:
                 meta.unlink(missing_ok=True)
@@ -219,13 +222,10 @@ class S3RawStore:
         # Sidecar first so a .raw always has its metadata. A crash between the two
         # leaves an orphan sidecar that list() ignores; a retry of that key fails.
         self._create(meta, _sidecar_with_kind(payload, kind))
-        try:
-            self._create(f"{base}.raw", payload.content)
-        except BaseException:
-            # the original error matters more than a failed cleanup
-            with contextlib.suppress(RawStoreError):
-                self._call("delete", Key=self._prefix + meta)
-            raise
+        # Never delete the sidecar if this fails: an S3 error does not prove the object
+        # was not stored (timeout after commit), and a .raw without a sidecar breaks
+        # list(). An orphan sidecar is harmless; list() ignores it.
+        self._create(f"{base}.raw", payload.content)
         return f"{base}.raw"
 
     def _create(self, ref: str, data: bytes) -> None:
