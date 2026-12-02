@@ -1,4 +1,4 @@
-.PHONY: check fmt test-integration db s3
+.PHONY: check fmt test-integration db s3 up down
 
 check:
 	uv run ruff format --check
@@ -38,7 +38,7 @@ db:
 	@if docker inspect ingest-dev-db >/dev/null 2>&1; then docker start ingest-dev-db >/dev/null || exit 1; \
 	else docker run -d --name ingest-dev-db -p 54329:5432 \
 		-e POSTGRES_USER=ingest -e POSTGRES_PASSWORD=ingest -e POSTGRES_DB=ingest \
-		timescale/timescaledb:2.31.2-pg18-oss >/dev/null || exit 1; fi
+		timescale/timescaledb:2.32.0-pg18-oss >/dev/null || exit 1; fi
 	@for i in $$(seq 1 60); do \
 		docker exec ingest-dev-db pg_isready -h 127.0.0.1 -U ingest -d ingest -q && exit 0; sleep 1; \
 	done; echo "ingest-dev-db did not accept connections within 60s" >&2; exit 1
@@ -79,3 +79,29 @@ s3:
 		-e AWS_ACCESS_KEY_ID=$(AWS_ACCESS_KEY_ID) -e AWS_SECRET_ACCESS_KEY=$(AWS_SECRET_ACCESS_KEY) \
 		chrislusf/seaweedfs:4.56 server -s3 >/dev/null || exit 1; fi
 	@uv run python -c "$$MAKE_BUCKET"
+
+# Local cluster from infrastructure as code. Every kubectl, helm and Terraform call gets
+# the project kubeconfig explicitly. (On destroy the tehcyx/kind provider also looks in
+# ~/.kube/config for a stale `kind-ingest` context and removes only that, if present.)
+TF ?= terraform
+CLUSTER_TF := deploy/terraform/cluster
+PLATFORM_TF := deploy/terraform/platform
+KUBECONFIG_FILE := $(CURDIR)/$(CLUSTER_TF)/kubeconfig
+KUBECTL := kubectl --kubeconfig $(KUBECONFIG_FILE)
+
+up:
+	TF=$(TF) deploy/scripts/preflight.sh
+	$(TF) -chdir=$(CLUSTER_TF) init -input=false
+	$(TF) -chdir=$(CLUSTER_TF) apply -input=false -auto-approve
+	$(TF) -chdir=$(PLATFORM_TF) init -input=false
+	$(TF) -chdir=$(PLATFORM_TF) apply -input=false -auto-approve -var kubeconfig_path=$(KUBECONFIG_FILE)
+	$(KUBECTL) -n ingest wait cluster/ingest-db --for=condition=Ready --timeout=10m
+
+# Reverse order. Stage 2 lives inside the cluster, so it is skipped when the cluster is gone.
+down:
+	@if [ -f $(KUBECONFIG_FILE) ] && kind get clusters 2>/dev/null | grep -qx ingest; then \
+		$(TF) -chdir=$(PLATFORM_TF) init -input=false >/dev/null && \
+		$(TF) -chdir=$(PLATFORM_TF) destroy -input=false -auto-approve -var kubeconfig_path=$(KUBECONFIG_FILE) || exit 1; \
+	fi
+	$(TF) -chdir=$(CLUSTER_TF) init -input=false >/dev/null
+	$(TF) -chdir=$(CLUSTER_TF) destroy -input=false -auto-approve
