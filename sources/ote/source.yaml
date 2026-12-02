@@ -56,11 +56,15 @@ datasets:
       - {area: CZ, variable: positive_imbalance, unit: MWh, resolution: PT15M, min: 0, max: 5000}
       - {area: CZ, variable: negative_imbalance, unit: MWh, resolution: PT15M, min: -5000, max: 0}
       - {area: CZ, variable: rounded_imbalance, unit: MWh, resolution: PT15M, min: -5000, max: 5000}
+      # OTE's definitions of these price and cost fields are unconfirmed, so their real
+      # range is unknown. The bounds are a sanity guard against garbage (a parse or unit
+      # error), not a market limit: tighten them once the definitions are confirmed.
+      # Bounds from a few days of observed data failed on the first outlier (8.26 million).
       - {area: CZ, variable: re_cost, unit: CZK, resolution: PT15M, min: -1000000000, max: 1000000000}
       - {area: CZ, variable: imbalance_cost, unit: CZK, resolution: PT15M, min: -1000000000, max: 1000000000}
-      - {area: CZ, variable: settl_imbalance_price, unit: CZK/MWh, resolution: PT15M, min: -1000000, max: 1000000}
-      - {area: CZ, variable: settl_counter_imbalance_price, unit: CZK/MWh, resolution: PT15M, min: -1000000, max: 1000000}
-      - {area: CZ, variable: price_ware, unit: CZK/MWh, resolution: PT15M, min: -1000000, max: 1000000}
-      - {area: CZ, variable: price_re, unit: CZK/MWh, resolution: PT15M, min: -1000000, max: 1000000}
-      - {area: CZ, variable: price_waim, unit: CZK/MWh, resolution: PT15M, min: -1000000, max: 1000000}
-      - {area: CZ, variable: price_curve, unit: CZK/MWh, resolution: PT15M, min: -1000000, max: 1000000}
+      - {area: CZ, variable: settl_imbalance_price, unit: CZK/MWh, resolution: PT15M, min: -1000000000, max: 1000000000}
+      - {area: CZ, variable: settl_counter_imbalance_price, unit: CZK/MWh, resolution: PT15M, min: -1000000000, max: 1000000000}
+      - {area: CZ, variable: price_ware, unit: CZK/MWh, resolution: PT15M, min: -1000000000, max: 1000000000}
+      - {area: CZ, variable: price_re, unit: CZK/MWh, resolution: PT15M, min: -1000000000, max: 1000000000}
+      - {area: CZ, variable: price_waim, unit: CZK/MWh, resolution: PT15M, min: -1000000000, max: 1000000000}
+      - {area: CZ, variable: price_curve, unit: CZK/MWh, resolution: PT15M, min: -1000000000, max: 1000000000}
