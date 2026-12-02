@@ -354,6 +354,24 @@ def test_fetch_that_requests_only_the_first_day_is_caught(tmp_path: Path) -> Non
         checks.fetch_covers_the_scheduled_window(src, "prices")
 
 
+def test_fetch_of_a_multi_request_dataset_must_cover_every_day(tmp_path: Path) -> None:
+    ote = Path(__file__).parents[2] / "sources" / "ote"
+    shutil.copytree(ote, tmp_path / "ote", ignore=shutil.ignore_patterns("__pycache__"))
+    src = discover(tmp_path)["ote"]
+    checks.fetch_covers_the_scheduled_window(src, "ida_prices")  # all days: passes
+    scraper = src.path / "scraper.py"
+    scraper.write_text(
+        scraper.read_text().replace(
+            "for day in window.local_days(TZ):", "for day in window.local_days(TZ)[:3]:"
+        )
+    )
+    src = discover(tmp_path)["ote"]
+    with pytest.raises(
+        AssertionError, match=r"(?s)9 request.*at least 12.*4 local days.*3 per day"
+    ):
+        checks.fetch_covers_the_scheduled_window(src, "ida_prices")
+
+
 def test_fetch_that_raises_is_caught(tmp_path: Path) -> None:
     src = example(tmp_path)
     record_both(src)

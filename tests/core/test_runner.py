@@ -462,6 +462,7 @@ def test_reparse_fails_when_every_payload_is_skipped(
     result = reparse_day(fake, conn, raw)
     assert result.outcome == "failed"
     assert result.error is not None and "ParseError" in result.error
+    assert result.skipped == 1
 
 
 def test_reparse_removes_rows_the_fixed_parser_no_longer_emits(

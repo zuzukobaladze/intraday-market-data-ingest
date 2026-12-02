@@ -73,6 +73,36 @@ def test_bad_cron(tmp_path: Path) -> None:
     bad(tmp_path, VALID.replace('"*/15 * * * *"', '"every day"'), "cron")
 
 
+@pytest.mark.parametrize(
+    ("cron", "field"),
+    [
+        ("99 99 99 99 99", "minute"),
+        ("0 24 * * *", "hour"),
+        ("0 0 0 * *", "day"),
+        ("0 0 * 13 *", "month"),
+        ("0 0 * * 8", "weekday"),
+        ("*/15 * * * * *", "5"),
+        ("* * * *", "5"),
+        ("@hourly", "5"),
+        ("0 0 * JAN *", "month"),
+        ("0 0 * * MON", "weekday"),
+        ("5-1 * * * *", "minute"),
+        ("*/0 * * * *", "minute"),
+        ("5/10 * * * *", "minute"),
+        ("1,,2 * * * *", "minute"),
+    ],
+)
+def test_bad_cron_fields(tmp_path: Path, cron: str, field: str) -> None:
+    bad(tmp_path, VALID.replace('"*/15 * * * *"', f'"{cron}"'), field)
+
+
+@pytest.mark.parametrize(
+    "cron", ["*/15 * * * *", "0 6,18 * * 1-5", "30 2 1 */3 0", "0-30/10 * * * 7"]
+)
+def test_good_cron(tmp_path: Path, cron: str) -> None:
+    load_manifest(write(tmp_path, VALID.replace('"*/15 * * * *"', f'"{cron}"')))
+
+
 def test_bad_timezone(tmp_path: Path) -> None:
     bad(tmp_path, VALID.replace("Europe/Prague", "Mars/Base"), "time zone")
 

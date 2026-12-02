@@ -49,7 +49,7 @@ STDLIB_ALLOWED = frozenset(
     }
 )
 # Submodules allowed although their package is not (xml.sax itself parses unsafely).
-MODULES_ALLOWED = frozenset({"xml.sax.saxutils"})
+SAXUTILS_ALLOWED = frozenset({"escape", "quoteattr"})
 FORBIDDEN_CALLS = frozenset(
     {
         "__import__",
@@ -76,7 +76,7 @@ def _import_problem(module: str, level: int) -> str | None:
             None if level == 1 else "relative import must stay inside the source folder"
         )
     top = module.split(".")[0]
-    if module in MODULES_ALLOWED or top in STDLIB_ALLOWED:
+    if top in STDLIB_ALLOWED:
         return None
     if module == "ingest.sdk" or top in {"defusedxml", "__future__"}:
         return None
@@ -138,9 +138,10 @@ def _lint_code(path: Path, period_indexed: bool = True) -> list[str]:
             names = [(a.name, 0) for a in node.names]
         elif isinstance(node, ast.ImportFrom):
             module = node.module or ""
-            # `from xml.sax import saxutils` names an allowed submodule.
-            if module == "xml.sax" and {a.name for a in node.names} == {"saxutils"}:
-                module = "xml.sax.saxutils"
+            if module == "xml.sax.saxutils" and {a.name for a in node.names} <= (
+                SAXUTILS_ALLOWED
+            ):
+                continue
             names = [(module, node.level)]
         for module, level in names:
             if problem := _import_problem(module, level):

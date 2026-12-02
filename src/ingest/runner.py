@@ -117,9 +117,12 @@ def _run(
     # a crashed run is detected.
     run_id = db.start_run(conn, source.manifest.id, dataset_id, kind, window)
     conn.commit()
+    skipped: list[str] = []  # filled by _parse_all, so a failed run reports it too
     try:
         items = collect(run_id)
-        rows, refs = _parse_all(source, dataset_id, items, skip_errors=reparse)
+        rows, refs = _parse_all(
+            source, dataset_id, items, skip_errors=reparse, skipped=skipped
+        )
         parsed = sum(len(r) for r in rows.values())
         inserted = 0
         # One transaction: nothing is visible unless the run is recorded with it.
@@ -139,23 +142,28 @@ def _run(
         outcome: Literal["ok", "empty"] = "ok" if parsed else "empty"
         db.finish_run(conn, run_id, outcome, parsed, inserted)
         conn.commit()
-        skipped = len(items) - len(refs)
-        return RunResult(run_id, outcome, parsed, inserted, None, skipped)
+        return RunResult(run_id, outcome, parsed, inserted, None, len(skipped))
     except Exception as e:
         conn.rollback()
         # Postgres rejects NUL in text, which would make the failure unrecordable.
         error = f"{type(e).__name__}: {e}".replace("\x00", "")[:_MAX_ERROR]
         db.finish_run(conn, run_id, "failed", 0, 0, error)
         conn.commit()
-        return RunResult(run_id, "failed", 0, 0, error)
+        return RunResult(run_id, "failed", 0, 0, error, len(skipped))
 
 
 def _parse_all(
-    source: LoadedSource, dataset_id: str, items: list[_Item], *, skip_errors: bool
+    source: LoadedSource,
+    dataset_id: str,
+    items: list[_Item],
+    *,
+    skip_errors: bool,
+    skipped: list[str],
 ) -> tuple[dict[bool, list[_Parsed]], list[str]]:
     """Validated rows of every payload, grouped by their `backfilled` flag, and the
     references of the payloads parsed. With `skip_errors` (reparse), a payload whose
-    parse raises ParseError (a stored error document) is skipped, unless all are."""
+    parse raises ParseError (a stored error document) is skipped (its reference is
+    added to `skipped`), unless all are."""
     spec = source.manifest.datasets[dataset_id]
     rows: dict[bool, list[_Parsed]] = defaultdict(list)
     refs: list[str] = []
@@ -169,6 +177,7 @@ def _parse_all(
             if not skip_errors:
                 raise
             last_error = e
+            skipped.append(ref)
             continue
         try:
             valid = validate(observations, spec, payload.fetched_at)
