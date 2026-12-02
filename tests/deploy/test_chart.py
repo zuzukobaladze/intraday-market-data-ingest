@@ -233,7 +233,11 @@ def test_one_cronjob_alert_per_job_with_its_threshold(tmp_path: Path) -> None:
         expr = " ".join(r["expr"].split())
         (name,) = set(re.findall(r'cronjob="([^"]+)"', expr))
         assert 'namespace="ingest"' in expr, expr
-        assert "kube_cronjob_status_last_successful_time" in expr, expr
+        sel = f'{{namespace="ingest", cronjob="{name}"}}'
+        # A CronJob that never succeeded has no last-success sample: the creation
+        # time stands in, or the rule could never fire for it.
+        assert f"(kube_cronjob_status_last_successful_time{sel} " in expr, expr
+        assert f"or kube_cronjob_created{sel})" in expr, expr
         thresholds[name] = int(expr.rsplit(">", 1)[1])
     # 3 x the interval, at least 15 minutes; 26 hours without an interval. The
     # suspended probe gets no rule.
@@ -249,8 +253,18 @@ def test_exactly_one_series_stale_rule(tmp_path: Path) -> None:
     (rule,) = alert_rules(render(tmp_path), "IngestSeriesStale")
     assert rule["for"] == "10m"
     expr = " ".join(rule["expr"].split())
-    assert expr.startswith("ingest_series_age_seconds >"), expr
-    assert expr.endswith("ingest_series_freshness_target_seconds"), expr
+    # Matched per series whatever other labels the scrape adds; and when the target
+    # metric is gone altogether (exporter or its database down) the same alert fires
+    # instead of going silent.
+    assert expr == (
+        "(ingest_series_age_seconds > on (source, dataset, area, variable) "
+        "ingest_series_freshness_target_seconds) "
+        "or on () absent(ingest_series_freshness_target_seconds)"
+    ), expr
+    # Whoever reads the alert can tell the two cases apart.
+    summary = rule["annotations"]["summary"]
+    assert "{{ if $labels.variable }}" in summary, summary
+    assert "exporter" in summary, summary
 
 
 def test_dashboard_is_a_grafana_sidecar_configmap(tmp_path: Path) -> None:
