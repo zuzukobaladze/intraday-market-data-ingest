@@ -1,4 +1,4 @@
-.PHONY: check check-deploy fmt test-integration db s3 image up down
+.PHONY: check check-deploy fmt test-integration db s3 image up down smoke chaos backfill grafana
 
 check:
 	uv run ruff format --check
@@ -141,7 +141,31 @@ up:
 	kc=$$($(KUBECONFIG_OUT)) && id=$$(docker image inspect -f '{{.Id}}' ingest:$(IMAGE_TAG)) && \
 	$(TF) -chdir=$(PLATFORM_TF) apply -input=false -auto-approve -var kubeconfig_path="$$kc" \
 		-var image_tag=$(IMAGE_TAG) -var image_id="$$id" -var jobs_file="$(abspath $(JOBS_FILE))" && \
-	kubectl --kubeconfig "$$kc" -n ingest wait cluster/ingest-db --for=condition=Ready --timeout=10m
+	kubectl --kubeconfig "$$kc" -n ingest wait cluster/ingest-db --for=condition=Ready --timeout=10m && \
+	deploy/scripts/smoke.sh "$$kc"
+
+# Operational runs against the cluster `make up` built: one-off Jobs made from the
+# installed CronJobs; nothing is installed.
+smoke:
+	@kc=$$($(KUBECONFIG_OUT)) && deploy/scripts/smoke.sh "$$kc"
+
+# Stops the worker hosting the database primary for about two minutes; restarts it.
+chaos:
+	@kc=$$($(KUBECONFIG_OUT)) && deploy/scripts/chaos.sh "$$kc"
+
+# make backfill SOURCE=ote DATASET=dayahead_prices FROM=2026-11-02 TO=2026-11-08
+backfill:
+	$(if $(and $(SOURCE),$(DATASET),$(FROM),$(TO)),,$(error usage: make backfill SOURCE=<source> DATASET=<dataset> FROM=YYYY-MM-DD TO=YYYY-MM-DD))
+	@kc=$$($(KUBECONFIG_OUT)) && bash -c '. deploy/scripts/smoke.sh && kc=$$0 && backfill "$$@"' \
+		"$$kc" "$(SOURCE)" "$(DATASET)" "$(FROM)" "$(TO)"
+
+# Port-forwards Grafana until Ctrl-C. The password is never printed, only how to read it.
+GRAFANA_PORT ?= 3000
+grafana:
+	@kc=$$($(KUBECONFIG_OUT)) && \
+	echo "Grafana: http://127.0.0.1:$(GRAFANA_PORT) as user admin (Ctrl-C stops the port-forward)" && \
+	echo "Password: kubectl --kubeconfig $$kc -n monitoring get secret grafana-admin -o jsonpath='{.data.admin-password}' | base64 -d; echo" && \
+	kubectl --kubeconfig "$$kc" -n monitoring port-forward svc/monitoring-grafana $(GRAFANA_PORT):80
 
 # Reverse order. Stage 2 lives inside the cluster, so it is skipped when the cluster is
 # gone, and a failed stage-2 destroy still tears the cluster down. Destroy needs no jobs

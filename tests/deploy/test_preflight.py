@@ -8,7 +8,7 @@ import pytest
 
 SCRIPT = Path(__file__).parents[2] / "deploy" / "scripts" / "preflight.sh"
 GIB = 1024**3
-TOOLS = ("docker", "kind", "kubectl", "helm", "terraform")
+TOOLS = ("docker", "kind", "kubectl", "helm", "jq", "terraform")
 
 
 def stub(bin_dir: Path, name: str, output: str = "", status: int = 0) -> None:

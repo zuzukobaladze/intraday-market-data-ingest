@@ -1,0 +1,18 @@
+Memory footprint of the local kind cluster, 2026-12-02 15:01:17 UTC.
+
+State: built from nothing by `make up` (14:30-14:38), after three chaos rounds (the last
+ended 14:51:34) and one backfill Job; everything running (34 pods: CloudNativePG with 3
+instances and its operator with 2 replicas, SeaweedFS with 3 masters, 3 volume servers
+and 2 filers, kube-prometheus-stack, sql_exporter). All four OTE CronJobs had fired and
+succeeded (last successes 15:00:09-15:00:27 UTC, ote-imbalance-settlement for the first
+time at 15:00:14). Docker has 7.748 GiB.
+
+docker stats --no-stream ingest-control-plane ingest-worker ingest-worker2 ingest-worker3
+NAME                   MEM USAGE / LIMIT     MEM %     CPU %
+ingest-control-plane   1.459GiB / 7.748GiB   18.83%    17.47%
+ingest-worker          525.3MiB / 7.748GiB   6.62%     19.22%
+ingest-worker2         840MiB / 7.748GiB     10.59%    6.50%
+ingest-worker3         1.283GiB / 7.748GiB   16.56%    21.05%
+
+Total of the four node containers: 4173 MiB = 4.08 GiB, under the 7 GiB budget.
+Nothing was changed: no limit or replica count lowered.

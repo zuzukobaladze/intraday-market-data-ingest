@@ -13,7 +13,8 @@ fail() {
 	problems=$((problems + 1))
 }
 
-for tool in docker kind kubectl helm "$tf"; do
+# jq: the smoke and chaos scripts build their one-off Jobs with it.
+for tool in docker kind kubectl helm jq "$tf"; do
 	command -v "$tool" >/dev/null 2>&1 || fail "missing tool: $tool"
 done
 
