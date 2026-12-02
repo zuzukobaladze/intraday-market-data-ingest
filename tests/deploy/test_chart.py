@@ -1,6 +1,7 @@
 """The application chart, rendered by `helm template` (run by `make check-deploy`)."""
 
 import json
+import re
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -79,7 +80,9 @@ def test_one_cronjob_per_job_and_the_probe(tmp_path: Path) -> None:
         "beta-imbalance-volumes",
         "probe-example-prices",
     }
-    assert sorted(d["kind"] for d in docs) == ["CronJob"] * 3 + ["Job"]
+    assert sorted(d["kind"] for d in docs) == (
+        ["ConfigMap"] + ["CronJob"] * 3 + ["Job", "PrometheusRule"]
+    )
     probe = cronjobs(docs)["probe-example-prices"]
     assert probe["spec"]["suspend"] is True
     container = probe["spec"]["jobTemplate"]["spec"]["template"]["spec"]["containers"]
@@ -209,3 +212,65 @@ def test_image_id_is_required(tmp_path: Path) -> None:
     with pytest.raises(subprocess.CalledProcessError) as e:
         render(tmp_path, image={"repository": "ingest", "tag": "abc1234", "id": ""})
     assert "image.id" in e.value.stderr
+
+
+def alert_rules(docs: list[dict[str, Any]], alert: str) -> list[dict[str, Any]]:
+    (rule,) = [d for d in docs if d["kind"] == "PrometheusRule"]
+    return [
+        r for g in rule["spec"]["groups"] for r in g["rules"] if r["alert"] == alert
+    ]
+
+
+def test_one_cronjob_alert_per_job_with_its_threshold(tmp_path: Path) -> None:
+    jobs = [
+        *JOBS,
+        {**JOBS[0], "name": "gamma-fast", "intervalSeconds": 60},
+        {**JOBS[0], "name": "delta-irregular", "intervalSeconds": None},
+    ]
+    rules = alert_rules(render(tmp_path, jobs=jobs), "IngestCronJobNotSucceeding")
+    thresholds = {}
+    for r in rules:
+        expr = " ".join(r["expr"].split())
+        (name,) = set(re.findall(r'cronjob="([^"]+)"', expr))
+        assert 'namespace="ingest"' in expr, expr
+        assert "kube_cronjob_status_last_successful_time" in expr, expr
+        thresholds[name] = int(expr.rsplit(">", 1)[1])
+    # 3 x the interval, at least 15 minutes; 26 hours without an interval. The
+    # suspended probe gets no rule.
+    assert thresholds == {
+        "alpha-prices": 1800,
+        "beta-imbalance-volumes": 10800,
+        "gamma-fast": 900,
+        "delta-irregular": 93600,
+    }
+
+
+def test_exactly_one_series_stale_rule(tmp_path: Path) -> None:
+    (rule,) = alert_rules(render(tmp_path), "IngestSeriesStale")
+    assert rule["for"] == "10m"
+    expr = " ".join(rule["expr"].split())
+    assert expr.startswith("ingest_series_age_seconds >"), expr
+    assert expr.endswith("ingest_series_freshness_target_seconds"), expr
+
+
+def test_dashboard_is_a_grafana_sidecar_configmap(tmp_path: Path) -> None:
+    (cm,) = [d for d in render(tmp_path) if d["kind"] == "ConfigMap"]
+    assert cm["metadata"]["labels"]["grafana_dashboard"] == "1"
+    dashboard = json.loads(cm["data"]["ingest.json"])
+    exprs = " ".join(
+        t["expr"] for p in dashboard["panels"] for t in p.get("targets", [])
+    )
+    for metric in (
+        "ingest_runs_total",
+        "ingest_rows_inserted_total",
+        "ingest_series_age_seconds",
+        "ingest_series_freshness_target_seconds",
+        "cnpg_pg_replication_lag",
+    ):
+        assert metric in exprs, metric
+
+
+def test_monitoring_is_optional(tmp_path: Path) -> None:
+    """Renders where the PrometheusRule CRD is absent."""
+    docs = render(tmp_path, monitoring={"enabled": False})
+    assert sorted(d["kind"] for d in docs) == ["CronJob"] * 3 + ["Job"]

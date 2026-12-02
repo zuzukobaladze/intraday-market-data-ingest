@@ -36,5 +36,6 @@ resource "helm_release" "ingest" {
       probe             = { enabled = true }
     }),
   ]
-  depends_on = [helm_release.database, kubernetes_job_v1.raw_bucket, kubernetes_secret_v1.source_secrets]
+  # The monitoring release installs the PrometheusRule CRD the chart's alerts need.
+  depends_on = [helm_release.database, kubernetes_job_v1.raw_bucket, kubernetes_secret_v1.source_secrets, helm_release.monitoring]
 }

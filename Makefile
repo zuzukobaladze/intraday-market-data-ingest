@@ -115,7 +115,10 @@ check-deploy:
 	helm lint $(CHART) -f var/check-jobs.yaml $(CHECK_VALUES)
 	helm template ingest $(CHART) -f var/check-jobs.yaml $(CHECK_VALUES) > var/check-chart.yaml
 	@test -n "$(K8S_VERSION)" || { echo "no kindest/node version in $(CLUSTER_TF)/versions.tf" >&2; exit 1; }
-	kubeconform -strict -summary -ignore-missing-schemas -kubernetes-version $(K8S_VERSION) \
+	@# PrometheusRule (a Prometheus Operator CRD) has no bundled schema: skipped by name,
+	@# so any other kind without a schema still fails. Its shape is asserted by the chart
+	@# tests, and Prometheus loading it is checked in the cluster.
+	kubeconform -strict -summary -skip PrometheusRule -kubernetes-version $(K8S_VERSION) \
 		var/check-chart.yaml
 	$(TF) fmt -check -recursive deploy/terraform
 	$(TF) -chdir=$(CLUSTER_TF) init -input=false -backend=false >/dev/null

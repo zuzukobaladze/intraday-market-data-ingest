@@ -1,0 +1,44 @@
+{{- if .Values.monitoring.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: ingest
+  labels:
+    app.kubernetes.io/name: ingest
+spec:
+  groups:
+    - name: ingest
+      rules:
+        # One rule per job, selected by the CronJob's name: kube-state-metrics exports no
+        # CronJob labels unless allow-listed. A CronJob that never succeeded counts from
+        # its creation. The suspended probe CronJob is not in .Values.jobs: no rule.
+        {{- range .Values.jobs }}
+        {{- /* 3 runs missed, at least 15 minutes; 26 hours when the schedule has no fixed interval. */}}
+        {{- $threshold := 93600 }}
+        {{- if .intervalSeconds }}
+        {{- $threshold = max 900 (mul 3 .intervalSeconds) }}
+        {{- end }}
+        {{- $sel := printf "namespace=%q, cronjob=%q" $.Release.Namespace .name }}
+        - alert: IngestCronJobNotSucceeding
+          expr: >-
+            time() - (kube_cronjob_status_last_successful_time{ {{- $sel -}} }
+            or kube_cronjob_created{ {{- $sel -}} }) > {{ $threshold }}
+          labels:
+            severity: warning
+            source: {{ .source | quote }}
+            dataset: {{ .dataset | quote }}
+          annotations:
+            summary: {{ printf "CronJob %s has not succeeded for over %d seconds" .name (int $threshold) | quote }}
+        {{- end }}
+        # A series with no rows exports no age sample, so it cannot fire here; the CronJob
+        # alert covers a dataset that never loaded.
+        - alert: IngestSeriesStale
+          expr: >-
+            ingest_series_age_seconds > on (source, dataset, area, variable)
+            ingest_series_freshness_target_seconds
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{`{{ $labels.source }}/{{ $labels.dataset }} {{ $labels.area }} {{ $labels.variable }}`}}: no new value for longer than the manifest's freshness"
+{{- end }}

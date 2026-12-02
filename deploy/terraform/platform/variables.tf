@@ -21,6 +21,18 @@ variable "cnpg_chart_version" {
   default     = "0.29.2"
 }
 
+variable "kube_prometheus_stack_chart_version" {
+  description = "kube-prometheus-stack Helm chart (https://prometheus-community.github.io/helm-charts). 94.4.0 ships Prometheus Operator 0.95.2, Prometheus 3.16.0, Alertmanager 0.35.1, Grafana 13.3.2, kube-state-metrics 2.20.0; the chart version pins every image tag."
+  type        = string
+  default     = "94.4.0"
+}
+
+variable "sql_exporter_chart_version" {
+  description = "burningalchemist/sql_exporter Helm chart (https://burningalchemist.github.io/sql_exporter/). 0.18.16 ships sql_exporter 0.24.14."
+  type        = string
+  default     = "0.18.16"
+}
+
 variable "seaweedfs_chart_version" {
   description = "Official SeaweedFS Helm chart (https://seaweedfs.github.io/seaweedfs/helm). 4.56.0 ships SeaweedFS 4.56."
   type        = string

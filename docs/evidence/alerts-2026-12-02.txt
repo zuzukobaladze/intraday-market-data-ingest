@@ -1,0 +1,83 @@
+Both ingest alerts firing in the local kind cluster, 2026-12-02 (times UTC).
+
+One dataset serves both proofs: ote/intraday_continuous (CronJob ote-intraday-continuous,
+every 5 minutes, so its IngestCronJobNotSucceeding threshold is the 15-minute floor).
+Thresholds and the 10-minute `for` were not lowered.
+
+Timeline
+  13:35:08  last successful run of ote-intraday-continuous (CronJob status.lastSuccessfulTime)
+  13:38:21  CronJob suspended
+  13:50:34  IngestCronJobNotSucceeding firing (no `for`; 926 s since the last success)
+  13:50:55  freshness of ote/intraday_continuous/CZ/intraday_continuous_price set to 1 second
+  13:52:04  IngestSeriesStale pending
+  14:02:04  IngestSeriesStale firing (after its 10-minute `for`)
+  14:02:45  alert listing below saved
+  14:02:52  CronJob un-suspended; the missed 14:00 run started at once and finished at 14:03:01,
+            and its sync_series reset the freshness to the manifest's PT1H
+  ~14:03:00 IngestCronJobNotSucceeding resolved (last firing sample 14:02:52)
+  ~14:03:35 IngestSeriesStale resolved (last firing sample 14:03:22)
+  14:04:12  /api/v1/alerts returns no alerts
+
+Commands (KC is the stage-1 kubeconfig: `terraform -chdir=deploy/terraform/cluster output -raw kubeconfig_path`)
+  kubectl --kubeconfig "$KC" -n monitoring port-forward svc/monitoring-prometheus 29090:9090
+  kubectl --kubeconfig "$KC" -n ingest patch cronjob ote-intraday-continuous -p '{"spec":{"suspend":true}}'
+  curl -s http://127.0.0.1:29090/api/v1/alerts            # polled until IngestCronJobNotSucceeding fired
+  kubectl --kubeconfig "$KC" -n ingest exec ingest-db-2 -c postgres -- psql -U postgres -d ingest -Atc \
+    "update series set freshness = interval '1 second' where source = 'ote' and dataset = 'intraday_continuous'
+     and area = 'CZ' and variable = 'intraday_continuous_price' returning id, variable, freshness;"
+      -> 13|intraday_continuous_price|00:00:01
+  curl -s http://127.0.0.1:29090/api/v1/alerts            # polled until IngestSeriesStale fired; output below
+  kubectl --kubeconfig "$KC" -n ingest patch cronjob ote-intraday-continuous -p '{"spec":{"suspend":false}}'
+  curl -s http://127.0.0.1:29090/api/v1/alerts            # after the next run
+      -> {"status":"success","data":{"alerts":[]}}
+  kubectl --kubeconfig "$KC" -n ingest exec ingest-db-2 -c postgres -- psql -U postgres -d ingest -Atc \
+    "select variable, freshness from series where dataset='intraday_continuous'"
+      -> intraday_continuous_volume|01:00:00
+         intraday_continuous_price|01:00:00
+
+GET /api/v1/alerts at 14:02:45
+{
+    "status": "success",
+    "data": {
+        "alerts": [
+            {
+                "labels": {
+                    "alertname": "IngestCronJobNotSucceeding",
+                    "container": "kube-state-metrics",
+                    "cronjob": "ote-intraday-continuous",
+                    "dataset": "intraday_continuous",
+                    "endpoint": "http",
+                    "instance": "10.244.4.49:8080",
+                    "job": "kube-state-metrics",
+                    "namespace": "ingest",
+                    "pod": "monitoring-kube-state-metrics-6676df647d-f9vt6",
+                    "service": "monitoring-kube-state-metrics",
+                    "severity": "warning",
+                    "source": "ote"
+                },
+                "annotations": {
+                    "summary": "CronJob ote-intraday-continuous has not succeeded for over 900 seconds"
+                },
+                "state": "firing",
+                "activeAt": "2026-12-02T13:50:34.479481644Z",
+                "value": "1.6164790000915527e+03"
+            },
+            {
+                "labels": {
+                    "alertname": "IngestSeriesStale",
+                    "area": "CZ",
+                    "dataset": "intraday_continuous",
+                    "severity": "warning",
+                    "source": "ote",
+                    "variable": "intraday_continuous_price"
+                },
+                "annotations": {
+                    "summary": "ote/intraday_continuous CZ intraday_continuous_price: no new value for longer than the manifest's freshness"
+                },
+                "state": "firing",
+                "activeAt": "2026-12-02T13:52:04.479481644Z",
+                "value": "1.60923897e+03"
+            }
+        ]
+    }
+}

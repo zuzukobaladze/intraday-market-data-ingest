@@ -84,19 +84,24 @@ def lock_dataset(conn: psycopg.Connection, source: str, dataset: str) -> None:
 def sync_series(
     conn: psycopg.Connection, manifest: Manifest, dataset: str
 ) -> dict[tuple[str, str, str], int]:
-    """Ids of `dataset`'s series, creating new ones; a stored series never changes.
+    """Ids of `dataset`'s series, creating new ones and keeping `freshness` current.
 
     Raises ValueError when the manifest changes the unit or resolution of a stored
-    series: rewriting it would relabel every value already loaded.
+    series: rewriting it would relabel every value already loaded. Freshness is only
+    an alert target, so it follows the manifest.
     """
     ids: dict[tuple[str, str, str], int] = {}
-    for s in manifest.datasets[dataset].series:
+    spec = manifest.datasets[dataset]
+    for s in spec.series:
         key = (manifest.id, dataset, s.area, s.variable)
         conn.execute(
-            "insert into series (source, dataset, area, variable, unit, resolution) "
-            "values (%s, %s, %s, %s, %s, %s) "
-            "on conflict (source, dataset, area, variable) do nothing",
-            (*key, s.unit, s.resolution),
+            "insert into series "
+            "(source, dataset, area, variable, unit, resolution, freshness) "
+            "values (%s, %s, %s, %s, %s, %s, %s) "
+            "on conflict (source, dataset, area, variable) do update "
+            "set freshness = excluded.freshness "
+            "where series.freshness is distinct from excluded.freshness",
+            (*key, s.unit, s.resolution, spec.freshness),
         )
         row = conn.execute(
             "select id, unit, resolution from series "

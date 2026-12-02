@@ -50,7 +50,40 @@ locals {
         limits   = { memory = "384Mi" }
       }
       storage = { size = "1Gi" }
+      # The SQL exporter's login (monitoring.tf): reads everything, writes nothing. The
+      # instance manager reconciles roles in place, without a restart; no grant lives
+      # in a migration.
+      managed = {
+        roles = [{
+          name            = "exporter"
+          ensure          = "present"
+          login           = true
+          inRoles         = ["pg_read_all_data"]
+          connectionLimit = 4
+          passwordSecret  = { name = kubernetes_secret_v1.exporter.metadata[0].name }
+        }]
+      }
     }
+  }
+}
+
+resource "random_password" "exporter" {
+  length  = 32
+  special = false # it is also embedded in the DSN below, unescaped
+}
+
+# username and password for CloudNativePG (it requires a basic-auth Secret); dsn for the
+# exporter, through the read-only service (replicas only).
+resource "kubernetes_secret_v1" "exporter" {
+  metadata {
+    name      = "ingest-db-exporter"
+    namespace = kubernetes_namespace_v1.ingest.metadata[0].name
+  }
+  type = "kubernetes.io/basic-auth"
+  data = {
+    username = "exporter"
+    password = random_password.exporter.result
+    dsn      = "postgres://exporter:${random_password.exporter.result}@ingest-db-ro.${kubernetes_namespace_v1.ingest.metadata[0].name}.svc.cluster.local:5432/ingest?sslmode=require"
   }
 }
 
@@ -59,5 +92,5 @@ resource "helm_release" "database" {
   namespace  = kubernetes_namespace_v1.ingest.metadata[0].name
   chart      = "${path.module}/charts/manifests"
   values     = [yamlencode({ manifests = [local.database] })]
-  depends_on = [helm_release.cnpg]
+  depends_on = [helm_release.cnpg, kubernetes_secret_v1.exporter]
 }

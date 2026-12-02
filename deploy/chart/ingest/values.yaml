@@ -38,3 +38,8 @@ probe:
   # Adds the suspended CronJob probe-example-prices: it runs the offline `example`
   # source (no network) when a smoke or chaos test triggers it by hand.
   enabled: true
+
+monitoring:
+  # Adds the PrometheusRule (alerts) and the Grafana dashboard ConfigMap. Needs the
+  # Prometheus Operator CRDs installed first; set false where they are absent.
+  enabled: true
