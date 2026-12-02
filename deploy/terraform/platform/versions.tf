@@ -15,8 +15,3 @@ terraform {
     }
   }
 }
-
-locals {
-  # CloudNativePG chart 0.29.2 installs operator 1.30.2 (the chart's appVersion).
-  cnpg_chart_version = "0.29.2"
-}

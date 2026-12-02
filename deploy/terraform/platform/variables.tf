@@ -15,6 +15,12 @@ variable "timescaledb_image" {
   default     = "ghcr.io/cloudnative-pg/timescaledb-oss:2.32.0-202611301201-18-trixie@sha256:ed7f34dd1689e1de50a645a5952cfc631b6f1285e3d464b4d81b56e994e91d9f"
 }
 
+variable "cnpg_chart_version" {
+  description = "CloudNativePG Helm chart. 0.29.2 installs operator 1.30.2 (the chart's appVersion)."
+  type        = string
+  default     = "0.29.2"
+}
+
 variable "seaweedfs_chart_version" {
   description = "Official SeaweedFS Helm chart (https://seaweedfs.github.io/seaweedfs/helm). 4.56.0 ships SeaweedFS 4.56."
   type        = string

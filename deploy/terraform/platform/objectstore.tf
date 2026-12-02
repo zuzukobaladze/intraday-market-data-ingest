@@ -7,12 +7,26 @@
 #   - 2 filers, each with its own embedded store (leveldb2 on its volume); filers
 #     replay each other's metadata changes, so either one serves every bucket and
 #     object. Each filer runs the S3 gateway; the chart's `seaweedfs-s3` Service
-#     balances over the ready ones.
+#     balances over the ready ones. The filers sync asynchronously, so a write-once put
+#     (IfNoneMatch) is not linearizable across them; raw keys are unique per run and
+#     versioning keeps every version, so no bytes can be lost.
 # kind's volumes are node-local, so a pod never moves to another node: the chart's
 # default required anti-affinity keeps one master, volume server and filer per node.
 locals {
   s3_endpoint = "http://seaweedfs-s3.${kubernetes_namespace_v1.ingest.metadata[0].name}.svc.cluster.local:8333"
   raw_bucket  = "ingest-raw"
+  # The gateway's identities file. The key pair is the only identity: with identities
+  # configured, an unsigned request is refused. (The chart's own generated config would
+  # add a second, read-only identity.)
+  s3_config = jsonencode({
+    identities = [{
+      name        = "ingest"
+      credentials = [{ accessKey = random_password.s3_access_key.result, secretKey = random_password.s3_secret_key.result }]
+      actions     = ["Admin", "Read", "Write", "List"]
+    }]
+  })
+  # Labels the chart puts on every SeaweedFS pod (masters, volume servers, filers).
+  seaweedfs_pods = { "app.kubernetes.io/name" = "seaweedfs", "app.kubernetes.io/instance" = helm_release.seaweedfs.name }
 }
 
 resource "random_password" "s3_access_key" {
@@ -37,22 +51,13 @@ resource "kubernetes_secret_v1" "s3" {
   }
 }
 
-# The gateway's identities file. The key pair above is the only identity: with
-# identities configured, an unsigned request is refused. (The chart's own generated
-# config would add a second, read-only identity.)
 resource "kubernetes_secret_v1" "s3_config" {
   metadata {
     name      = "seaweedfs-s3-config"
     namespace = kubernetes_namespace_v1.ingest.metadata[0].name
   }
   data = {
-    seaweedfs_s3_config = jsonencode({
-      identities = [{
-        name        = "ingest"
-        credentials = [{ accessKey = random_password.s3_access_key.result, secretKey = random_password.s3_secret_key.result }]
-        actions     = ["Admin", "Read", "Write", "List"]
-      }]
-    })
+    seaweedfs_s3_config = local.s3_config
   }
 }
 
@@ -92,7 +97,8 @@ resource "helm_release" "seaweedfs" {
     volume = {
       replicas      = 3
       imageOverride = var.seaweedfs_image
-      # 16 volumes of 128 MB fill the 2Gi claim.
+      # At most 16 volumes of 128 MB, 2 GB per server. kind's storage class does not
+      # enforce the 2Gi claim, and all nodes share the Docker VM's disk.
       dataDirs             = [{ name = "data", type = "persistentVolumeClaim", size = "2Gi", storageClass = "standard", maxVolumes = 16 }]
       resizeHook           = { enabled = false }
       extraEnvironmentVars = { GOMEMLIMIT = "76MiB" }
@@ -111,6 +117,12 @@ resource "helm_release" "seaweedfs" {
         enableAuth           = true
         existingConfigSecret = kubernetes_secret_v1.s3_config.metadata[0].name
       }
+      # The identities file is read at start: a new key pair must restart the filers.
+      podAnnotations = { "checksum/ingest-s3-config" = nonsensitive(sha256(local.s3_config)) }
+      # Out of the Service after 45s of failures, not the chart's 25 minutes. The probe
+      # stays HTTP on the filer port (same process as the gateway): the chart can point
+      # it at 8333 only as a TCP check, which a hung process still passes.
+      readinessProbe = { failureThreshold = 3 }
       # The filer also runs the S3 gateway: the largest of the three (about 150Mi without GOMEMLIMIT).
       extraEnvironmentVars = { GOMEMLIMIT = "192MiB" }
       resources = {
@@ -120,6 +132,37 @@ resource "helm_release" "seaweedfs" {
     }
   })]
   depends_on = [kubernetes_secret_v1.s3_config]
+}
+
+# Only the S3 port is authenticated. The filer API (8888), volume servers (8080), masters
+# (9333) and their gRPC and metrics ports take unsigned requests, and the filer API could
+# overwrite or delete raw objects past S3 versioning. So other pods reach only 8333;
+# SeaweedFS pods reach each other on every port. Today nothing else needs in (the
+# application and the bucket Job use S3); a metrics scraper added later needs its own rule.
+resource "kubernetes_network_policy_v1" "seaweedfs" {
+  metadata {
+    name      = "seaweedfs"
+    namespace = kubernetes_namespace_v1.ingest.metadata[0].name
+  }
+  spec {
+    pod_selector {
+      match_labels = local.seaweedfs_pods
+    }
+    policy_types = ["Ingress"]
+    ingress {
+      from {
+        pod_selector {
+          match_labels = local.seaweedfs_pods
+        }
+      }
+    }
+    ingress {
+      ports {
+        port     = "8333"
+        protocol = "TCP"
+      }
+    }
+  }
 }
 
 # Creates the bucket and turns versioning on. Safe to re-run: it creates the bucket only

@@ -20,7 +20,7 @@ resource "helm_release" "cnpg" {
   name             = "cnpg"
   repository       = "https://cloudnative-pg.github.io/charts"
   chart            = "cloudnative-pg"
-  version          = local.cnpg_chart_version
+  version          = var.cnpg_chart_version
   namespace        = "cnpg-system"
   create_namespace = true
   values = [yamlencode({
