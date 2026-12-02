@@ -22,7 +22,7 @@ from ingest.devtools.fixtures import (
     recorded_date,
     unrecorded_message,
 )
-from ingest.manifest import load_manifest
+from ingest.manifest import cron_interval, load_manifest
 from ingest.registry import LoadedSource, discover
 from ingest.runner import scheduled_window
 from ingest.sdk import (
@@ -315,16 +315,6 @@ def parse_rejects_non_payloads(src: LoadedSource, ds: str) -> None:
 _NORMAL = re.compile(r"normal(-\d+)?")
 
 
-def _interval(cron: str) -> timedelta | None:
-    """Time between scheduled runs, when the minute field makes it obvious."""
-    minute, hour = cron.split()[:2]
-    if hour != "*":
-        return None
-    if minute.startswith("*/") and minute[2:].isdigit():
-        return timedelta(minutes=int(minute[2:]))
-    return timedelta(hours=1) if minute.isdigit() else None
-
-
 def fetch_covers_the_scheduled_window(src: LoadedSource, ds: str) -> None:
     """Run fetch over one scheduled window; every request gets a recorded fixture."""
     found = _payloads(src, ds)
@@ -378,7 +368,7 @@ def fetch_covers_the_scheduled_window(src: LoadedSource, ds: str) -> None:
             f"{per_day} per day (the 'normal' fixtures). Loop over "
             "window.local_days(TZ) and make every request for each day."
         )
-    interval = _interval(spec.schedule)
+    interval = cron_interval(spec.schedule)
     seconds = n * 60 / http.rate_limit_per_minute
     assert interval is None or seconds <= interval.total_seconds(), (
         f"{where}, fetch made {n} requests: at rate_limit_per_minute "

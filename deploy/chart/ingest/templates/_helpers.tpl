@@ -1,0 +1,57 @@
+{{/*
+The pod template every CronJob and the migrate Job share. Call it with
+(dict "root" $ "args" (list ...) "labels" (dict ...)).
+*/}}
+{{- define "ingest.pod" -}}
+metadata:
+  labels:
+    app.kubernetes.io/name: ingest
+    {{- toYaml .labels | nindent 4 }}
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: ingest
+      image: {{ printf "%s:%s" .root.Values.image.repository (required "image.tag is required" .root.Values.image.tag) | quote }}
+      # make up loads the image into every kind node; nothing is pulled.
+      imagePullPolicy: IfNotPresent
+      args: {{ toJson .args }}
+      env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: {{ .root.Values.database.secretName | quote }}
+              key: uri
+        - name: INGEST_RAW_S3_BUCKET
+          value: {{ required "s3.bucket is required" .root.Values.s3.bucket | quote }}
+        - name: AWS_ENDPOINT_URL_S3
+          value: {{ required "s3.endpoint is required" .root.Values.s3.endpoint | quote }}
+        # botocore needs a region; the object store ignores it.
+        - name: AWS_DEFAULT_REGION
+          value: us-east-1
+      envFrom:
+        - secretRef:
+            name: {{ .root.Values.s3.secretName | quote }}
+        {{- with .root.Values.sourceSecretsName }}
+        - secretRef:
+            name: {{ . | quote }}
+        {{- end }}
+      # With the S3 raw store the application writes nothing to disk.
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      resources:
+        requests:
+          cpu: 50m
+          memory: 96Mi
+        limits:
+          memory: 256Mi
+{{- end }}

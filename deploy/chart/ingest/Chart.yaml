@@ -1,0 +1,5 @@
+apiVersion: v2
+name: ingest
+description: The ingest application - one CronJob per dataset of every enabled source, and the database migration.
+type: application
+version: 0.1.0

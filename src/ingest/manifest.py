@@ -60,6 +60,17 @@ def _cron(value: str) -> str:
     return value
 
 
+def cron_interval(cron: str) -> timedelta | None:
+    """Time between scheduled runs, when the minute field makes it obvious:
+    `*/N` minutes or one fixed minute, every hour. Otherwise None."""
+    minute, hour = cron.split()[:2]
+    if hour != "*":
+        return None
+    if minute.startswith("*/") and minute[2:].isdigit():
+        return timedelta(minutes=int(minute[2:]))
+    return timedelta(hours=1) if minute.isdigit() else None
+
+
 def _timezone(value: str) -> str:
     try:
         ZoneInfo(value)

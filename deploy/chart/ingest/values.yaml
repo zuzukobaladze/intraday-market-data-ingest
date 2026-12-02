@@ -1,0 +1,33 @@
+# Values for the ingest chart. `make up` sets every one of them through stage 2
+# (deploy/terraform/platform/ingest.tf); the defaults only make `helm lint` work.
+
+image:
+  # The image built by `make image` and loaded into kind by `make up`.
+  repository: ingest
+  # Required: the git short sha, with `-dirty` when the tree had uncommitted changes.
+  tag: ""
+
+# One CronJob per entry. Never written by hand: `ingest render-jobs` renders this list
+# from the manifests (`{name, source, dataset, schedule, timezone, intervalSeconds}`).
+jobs: []
+
+database:
+  # Secret with the application connection string under key `uri` (CloudNativePG's
+  # `<cluster>-app` Secret). Becomes DATABASE_URL.
+  secretName: ingest-db-app
+
+s3:
+  # Raw-store bucket (INGEST_RAW_S3_BUCKET) and in-cluster endpoint (AWS_ENDPOINT_URL_S3).
+  bucket: ""
+  endpoint: ""
+  # Secret with AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, loaded with envFrom.
+  secretName: ingest-s3
+
+# Optional Secret of INGEST_SECRET_* keys for sources that need a credential, loaded
+# with envFrom. Empty: none.
+sourceSecretsName: ""
+
+probe:
+  # Adds the suspended CronJob probe-example-prices: it runs the offline `example`
+  # source (no network) when a smoke or chaos test triggers it by hand.
+  enabled: true

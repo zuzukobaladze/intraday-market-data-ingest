@@ -1,0 +1,12 @@
+# Build context of deploy/Dockerfile: deny everything, then let in only what the image
+# needs. Keeps out .git, tests, fixtures, Terraform state, kubeconfig, var/ and dist/.
+*
+!pyproject.toml
+!uv.lock
+!src/ingest
+!sources
+!db/migrations
+sources/*/fixtures
+sources/*/expected
+**/__pycache__
+**/*.pyc

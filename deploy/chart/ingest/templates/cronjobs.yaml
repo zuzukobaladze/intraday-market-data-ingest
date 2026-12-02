@@ -1,0 +1,37 @@
+{{- /* One CronJob per entry of .Values.jobs (rendered by `ingest render-jobs`). */}}
+{{- $jobs := .Values.jobs }}
+{{- if .Values.probe.enabled }}
+{{- $probe := dict "name" "probe-example-prices" "source" "example" "dataset" "prices" "schedule" "0 0 * * *" "timezone" "UTC" "suspend" true }}
+{{- $jobs = append $jobs $probe }}
+{{- end }}
+{{- range $jobs }}
+{{- $labels := dict "ingest/source" .source "ingest/dataset" .dataset }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .name | quote }}
+  labels:
+    app.kubernetes.io/name: ingest
+    {{- toYaml $labels | nindent 4 }}
+spec:
+  schedule: {{ .schedule | quote }}
+  timeZone: {{ .timezone | quote }}
+  suspend: {{ .suspend | default false }}
+  # A run still going when the next is due: skip the next, never overlap.
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ingest
+        {{- toYaml $labels | nindent 8 }}
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 600
+      ttlSecondsAfterFinished: 3600
+      template:
+        {{- include "ingest.pod" (dict "root" $ "args" (list "run" .source .dataset) "labels" $labels) | nindent 8 }}
+{{- end }}

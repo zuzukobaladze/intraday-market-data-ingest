@@ -1,5 +1,5 @@
-"""Command line: `ingest migrate | list | run | backfill | reparse | lint-sources |
-check-scope | new-source | record | golden`."""
+"""Command line: `ingest migrate | list | render-jobs | run | backfill | reparse |
+lint-sources | check-scope | new-source | record | golden`."""
 
 import argparse
 import logging
@@ -19,6 +19,7 @@ from ingest.devtools import golden as golden_cmd
 from ingest.devtools import record as record_cmd
 from ingest.devtools import scaffold, scope
 from ingest.devtools.fixtures import AuthoringError, FetchFailed
+from ingest.devtools.jobs import render_jobs
 from ingest.devtools.source_lint import lint_sources
 from ingest.manifest import ManifestError
 from ingest.rawstore import from_env
@@ -47,6 +48,7 @@ def _parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("migrate")
     sub.add_parser("list").add_argument("--all", action="store_true")
+    sub.add_parser("render-jobs").add_argument("--all", action="store_true")
     for name in ("run", "backfill", "reparse"):
         c = sub.add_parser(name)
         c.add_argument("source")
@@ -113,6 +115,9 @@ def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
             if src.manifest.enabled or args.all:
                 for name, spec in src.manifest.datasets.items():
                     print(f"{src.manifest.id} {name} {spec.schedule}")
+        return 0
+    if args.command == "render-jobs":
+        print(render_jobs(args.sources, args.all), end="")
         return 0
     if args.command == "lint-sources":
         violations = lint_sources(args.sources)

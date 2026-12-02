@@ -32,3 +32,24 @@ variable "aws_cli_image" {
   type        = string
   default     = "docker.io/amazon/aws-cli:2.40.3@sha256:33a16c53ea442e918b58df67301ad76a8fb57082c39f7e78753b898c3f3e87c2"
 }
+
+variable "image_tag" {
+  description = "Tag of the application image `ingest:<tag>` that `make up` built and loaded into kind."
+  type        = string
+}
+
+variable "jobs_file" {
+  description = "YAML from `ingest render-jobs` (`jobs:` list) that `make up` writes to a git-ignored file; the chart's CronJobs."
+  type        = string
+}
+
+variable "source_secrets" {
+  description = "Credentials for sources that need one, as INGEST_SECRET_* environment variables. Set only in an untracked terraform.tfvars; empty means no Secret."
+  type        = map(string)
+  default     = {}
+  sensitive   = true
+  validation {
+    condition     = alltrue([for k in keys(var.source_secrets) : can(regex("^INGEST_SECRET_[A-Z0-9_]+$", k))])
+    error_message = "Every source_secrets key must match ^INGEST_SECRET_[A-Z0-9_]+$."
+  }
+}

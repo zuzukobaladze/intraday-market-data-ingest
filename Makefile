@@ -1,4 +1,4 @@
-.PHONY: check fmt test-integration db s3 up down
+.PHONY: check check-deploy fmt test-integration db s3 image up down
 
 check:
 	uv run ruff format --check
@@ -6,7 +6,7 @@ check:
 	uv run mypy
 	uv run lint-imports
 	uv run ingest lint-sources
-	uv run pytest -m "not integration"
+	uv run pytest -m "not integration and not deploy"
 
 fmt:
 	uv run ruff format
@@ -90,25 +90,60 @@ PLATFORM_TF := deploy/terraform/platform
 # The kubeconfig path comes from stage 1's output, its one source of truth.
 KUBECONFIG_OUT = $(TF) -chdir=$(CLUSTER_TF) output -raw kubeconfig_path
 
+# The application image: ingest:<git short sha>, with -dirty when the working tree has
+# uncommitted or untracked files (they would be in the image), so a tag never lies.
+IMAGE_TAG = $(shell git rev-parse --short HEAD)$(if $(shell git status --porcelain),-dirty)
+# `ingest render-jobs` output for stage 2; var/ is git-ignored.
+JOBS_FILE := var/jobs.yaml
+CHART := deploy/chart/ingest
+CHECK_VALUES := --set image.tag=check --set s3.bucket=check --set s3.endpoint=http://check:8333
+
+image:
+	@# No provenance attestation: it is new on every build, so the image ID would change
+	@# and kind load would copy an unchanged image to every node again.
+	docker build --provenance=false -f deploy/Dockerfile -t ingest:$(IMAGE_TAG) .
+
+# Needs helm, kubeconform and terraform, but no cluster. kubeconform fetches the
+# Kubernetes JSON schemas from GitHub.
+check-deploy:
+	@mkdir -p var
+	uv run ingest render-jobs > var/check-jobs.yaml
+	helm lint $(CHART) -f var/check-jobs.yaml $(CHECK_VALUES)
+	helm template ingest $(CHART) -f var/check-jobs.yaml $(CHECK_VALUES) > var/check-chart.yaml
+	kubeconform -strict -summary -ignore-missing-schemas var/check-chart.yaml
+	$(TF) fmt -check -recursive deploy/terraform
+	$(TF) -chdir=$(CLUSTER_TF) init -input=false -backend=false >/dev/null
+	$(TF) -chdir=$(CLUSTER_TF) validate
+	$(TF) -chdir=$(PLATFORM_TF) init -input=false -backend=false >/dev/null
+	$(TF) -chdir=$(PLATFORM_TF) validate
+	uv run pytest -m deploy
+
 # An interrupted `make up` (for example a Helm release left in pending-install) is
 # recovered with `make down && make up`.
 up:
 	TF=$(TF) deploy/scripts/preflight.sh
+	$(MAKE) --no-print-directory image IMAGE_TAG=$(IMAGE_TAG)
 	$(TF) -chdir=$(CLUSTER_TF) init -input=false
 	$(TF) -chdir=$(CLUSTER_TF) apply -input=false -auto-approve
+	kind load docker-image ingest:$(IMAGE_TAG) --name ingest
+	@mkdir -p var
+	uv run ingest render-jobs > $(JOBS_FILE)
 	$(TF) -chdir=$(PLATFORM_TF) init -input=false
 	kc=$$($(KUBECONFIG_OUT)) && \
-	$(TF) -chdir=$(PLATFORM_TF) apply -input=false -auto-approve -var kubeconfig_path="$$kc" && \
+	$(TF) -chdir=$(PLATFORM_TF) apply -input=false -auto-approve -var kubeconfig_path="$$kc" \
+		-var image_tag=$(IMAGE_TAG) -var jobs_file="$(abspath $(JOBS_FILE))" && \
 	kubectl --kubeconfig "$$kc" -n ingest wait cluster/ingest-db --for=condition=Ready --timeout=10m
 
 # Reverse order. Stage 2 lives inside the cluster, so it is skipped when the cluster is
-# gone, and a failed stage-2 destroy still tears the cluster down.
+# gone, and a failed stage-2 destroy still tears the cluster down. Destroy needs no jobs
+# list, hence /dev/null.
 down:
 	$(TF) -chdir=$(CLUSTER_TF) init -input=false >/dev/null
 	@kc=$$($(KUBECONFIG_OUT) 2>/dev/null); \
 	if [ -n "$$kc" ] && [ -f "$$kc" ] && kind get clusters 2>/dev/null | grep -qx ingest; then \
 		$(TF) -chdir=$(PLATFORM_TF) init -input=false >/dev/null && \
-		$(TF) -chdir=$(PLATFORM_TF) destroy -input=false -auto-approve -var kubeconfig_path="$$kc" || \
+		$(TF) -chdir=$(PLATFORM_TF) destroy -input=false -auto-approve -var kubeconfig_path="$$kc" \
+			-var image_tag=$(IMAGE_TAG) -var jobs_file=/dev/null || \
 		echo "warning: stage-2 destroy failed; destroying the cluster anyway" >&2; \
 	fi
 	$(TF) -chdir=$(CLUSTER_TF) destroy -input=false -auto-approve

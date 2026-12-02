@@ -70,7 +70,10 @@ mypy_path = "src"
 
 [tool.pytest.ini_options]
 addopts = "--disable-socket --allow-hosts=127.0.0.1,localhost,::1 --strict-markers"
-markers = ["integration: needs the development database"]
+markers = [
+    "integration: needs the development database",
+    "deploy: needs the cluster tools (helm); run by make check-deploy",
+]
 pythonpath = ["."]
 testpaths = ["tests"]
 
