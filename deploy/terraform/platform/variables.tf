@@ -14,3 +14,21 @@ variable "timescaledb_image" {
   type        = string
   default     = "ghcr.io/cloudnative-pg/timescaledb-oss:2.32.0-202611301201-18-trixie@sha256:ed7f34dd1689e1de50a645a5952cfc631b6f1285e3d464b4d81b56e994e91d9f"
 }
+
+variable "seaweedfs_chart_version" {
+  description = "Official SeaweedFS Helm chart (https://seaweedfs.github.io/seaweedfs/helm). 4.56.0 ships SeaweedFS 4.56."
+  type        = string
+  default     = "4.56.0"
+}
+
+variable "seaweedfs_image" {
+  description = "SeaweedFS image for every object-store pod: the same 4.56 as `make s3`, where the raw-store S3 tests run."
+  type        = string
+  default     = "docker.io/chrislusf/seaweedfs:4.56@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d"
+}
+
+variable "aws_cli_image" {
+  description = "S3 client for the bucket Job."
+  type        = string
+  default     = "docker.io/amazon/aws-cli:2.40.3@sha256:33a16c53ea442e918b58df67301ad76a8fb57082c39f7e78753b898c3f3e87c2"
+}
