@@ -21,7 +21,7 @@ from ingest.devtools import scaffold, scope
 from ingest.devtools.fixtures import AuthoringError, FetchFailed
 from ingest.devtools.source_lint import lint_sources
 from ingest.manifest import ManifestError
-from ingest.rawstore import FsRawStore
+from ingest.rawstore import from_env
 from ingest.registry import (
     DEFAULT_ROOT,
     LoadedSource,
@@ -132,7 +132,7 @@ def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
         return 0
     source = _find(args.sources, args.source, args.dataset)
     spec = source.manifest.datasets[args.dataset]
-    raw = FsRawStore(Path(os.environ.get("INGEST_RAW_DIR", "var/raw")))
+    raw = from_env(os.environ)
     if args.command != "run" and args.start > args.end:
         raise UsageError("--from must not be after --to")
     started = time.monotonic()

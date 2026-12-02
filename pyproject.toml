@@ -9,6 +9,7 @@ dependencies = [
     "defusedxml",
     "psycopg[binary]>=3",
     "PyYAML",
+    "boto3>=1.44.17",
 ]
 
 [project.scripts]
@@ -24,6 +25,7 @@ dev = [
     "import-linter",
     "types-PyYAML",
     "types-defusedxml",
+    "boto3-stubs[s3]>=1.44.16",
 ]
 
 [build-system]

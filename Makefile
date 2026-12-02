@@ -1,4 +1,4 @@
-.PHONY: check fmt test-integration db
+.PHONY: check fmt test-integration db s3
 
 check:
 	uv run ruff format --check
@@ -13,6 +13,14 @@ fmt:
 	uv run ruff check --fix
 
 export DATABASE_URL ?= postgresql://ingest:ingest@localhost:54329/ingest
+
+# Throwaway values for the local SeaweedFS container only; not secrets.
+export AWS_ENDPOINT_URL_S3 ?= http://localhost:58333
+export AWS_ACCESS_KEY_ID ?= ingest-dev
+export AWS_SECRET_ACCESS_KEY ?= ingest-dev-secret
+export AWS_DEFAULT_REGION ?= us-east-1
+export INGEST_RAW_S3_BUCKET ?= ingest-raw
+export INGEST_REQUIRE_S3 = 1
 
 test-integration:
 	uv run pytest -m integration
@@ -34,3 +42,40 @@ db:
 	@for i in $$(seq 1 60); do \
 		docker exec ingest-dev-db pg_isready -h 127.0.0.1 -U ingest -d ingest -q && exit 0; sleep 1; \
 	done; echo "ingest-dev-db did not accept connections within 60s" >&2; exit 1
+
+define MAKE_BUCKET
+import os, time, boto3, botocore.exceptions as e
+c = boto3.client("s3", config=boto3.session.Config(s3={"addressing_style": "path"}))
+b = os.environ["INGEST_RAW_S3_BUCKET"]
+for _ in range(60):
+    try:
+        c.create_bucket(Bucket=b)
+        break
+    except e.ClientError as err:
+        if err.response["Error"]["Code"] in ("BucketAlreadyOwnedByYou", "BucketAlreadyExists"):
+            break
+        time.sleep(1)
+    except e.BotoCoreError:
+        time.sleep(1)
+else:
+    raise SystemExit("ingest-dev-s3 did not accept requests within 60s")
+c.put_bucket_versioning(Bucket=b, VersioningConfiguration={"Status": "Enabled"})
+print(b, "versioning", c.get_bucket_versioning(Bucket=b).get("Status"))
+endef
+export MAKE_BUCKET
+
+s3:
+	@if docker inspect ingest-dev-s3 >/dev/null 2>&1; then \
+		port=$$(docker inspect -f '{{(index .HostConfig.PortBindings "8333/tcp" 0).HostPort}}' ingest-dev-s3 2>/dev/null); \
+		if [ "$$port" != 58333 ]; then \
+			echo "Container ingest-dev-s3 maps host port $$port, not 58333." >&2; \
+			echo "Removing it destroys its data, so make s3 will not do it. To recreate it, run:" >&2; \
+			echo "  docker container rm --force ingest-dev-s3 && make s3" >&2; \
+			exit 1; \
+		fi; \
+	fi
+	@if docker inspect ingest-dev-s3 >/dev/null 2>&1; then docker start ingest-dev-s3 >/dev/null || exit 1; \
+	else docker run -d --name ingest-dev-s3 -p 58333:8333 \
+		-e AWS_ACCESS_KEY_ID=$(AWS_ACCESS_KEY_ID) -e AWS_SECRET_ACCESS_KEY=$(AWS_SECRET_ACCESS_KEY) \
+		chrislusf/seaweedfs:4.56 server -s3 >/dev/null || exit 1; fi
+	@uv run python -c "$$MAKE_BUCKET"

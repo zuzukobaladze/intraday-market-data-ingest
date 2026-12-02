@@ -49,6 +49,8 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
+      # Starts the pinned SeaweedFS (see Makefile) and creates the versioned bucket.
+      - run: make s3
       - run: make test-integration
 
   # Official gitleaks container, not the gitleaks-action (which needs a paid licence

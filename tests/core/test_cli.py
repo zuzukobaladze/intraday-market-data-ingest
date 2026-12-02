@@ -73,6 +73,9 @@ def cli(root: Path, *args: str) -> int:
 @pytest.fixture(autouse=True)
 def env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv(
+        "INGEST_RAW_S3_BUCKET", raising=False
+    )  # these tests use a folder
     monkeypatch.setenv("INGEST_RAW_DIR", str(tmp_path / "raw"))
 
 
