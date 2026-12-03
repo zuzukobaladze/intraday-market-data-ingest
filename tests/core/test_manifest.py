@@ -81,6 +81,12 @@ def test_bad_cron(tmp_path: Path) -> None:
         ("0 0 0 * *", "day"),
         ("0 0 * 13 *", "month"),
         ("0 0 * * 8", "weekday"),
+        # Kubernetes rejects 7: Sunday is 0.
+        ("0 0 * * 7", r"weekday .*0 for Sunday"),
+        ("0 0 * * 5-7", "weekday"),
+        # Non-ASCII digits pass str.isdigit() and int().
+        ("\u0663 * * * *", "minute"),
+        ("*/\u0663 * * * *", "minute"),
         ("*/15 * * * * *", "5"),
         ("* * * *", "5"),
         ("@hourly", "5"),
@@ -97,7 +103,7 @@ def test_bad_cron_fields(tmp_path: Path, cron: str, field: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "cron", ["*/15 * * * *", "0 6,18 * * 1-5", "30 2 1 */3 0", "0-30/10 * * * 7"]
+    "cron", ["*/15 * * * *", "0 6,18 * * 1-5", "30 2 1 */3 0", "0-30/10 * * * 6"]
 )
 def test_good_cron(tmp_path: Path, cron: str) -> None:
     load_manifest(write(tmp_path, VALID.replace('"*/15 * * * *"', f'"{cron}"')))

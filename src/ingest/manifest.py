@@ -29,19 +29,24 @@ _CRON_RANGES = (
     ("hour", 0, 23),
     ("day", 1, 31),
     ("month", 1, 12),
-    ("weekday", 0, 7),
+    ("weekday", 0, 6),  # Kubernetes rejects 7 for Sunday
 )
+
+
+def _number(text: str) -> bool:
+    # ASCII only: str.isdigit() and int() also accept digits Kubernetes rejects.
+    return text.isascii() and text.isdigit()
 
 
 def _cron_part(part: str, lo: int, hi: int) -> bool:
     """One list item: `*`, `n`, `a-b`, optionally with `/step` (not on a single n)."""
     base, slash, step = part.partition("/")
-    if slash and not (step.isdigit() and int(step) > 0):
+    if slash and not (_number(step) and int(step) > 0):
         return False
     if base == "*":
         return True
     start, dash, end = base.partition("-")
-    if not (start.isdigit() and (not dash or end.isdigit())):
+    if not (_number(start) and (not dash or _number(end))):
         return False
     first, last = int(start), int(end) if dash else int(start)
     return lo <= first <= last <= hi and (bool(dash) or not slash)
@@ -53,9 +58,10 @@ def _cron(value: str) -> str:
         raise ValueError(f"not a 5-field cron expression: {value!r}")
     for text, (name, lo, hi) in zip(fields, _CRON_RANGES, strict=True):
         if not all(_cron_part(p, lo, hi) for p in text.split(",")):
+            sunday = "; write 0 for Sunday" if name == "weekday" else ""
             raise ValueError(
                 f"cron {name} field {text!r} is not valid (allowed: *, numbers "
-                f"{lo}-{hi}, lists, ranges, /step): {value!r}"
+                f"{lo}-{hi}, lists, ranges, /step{sunday}): {value!r}"
             )
     return value
 
