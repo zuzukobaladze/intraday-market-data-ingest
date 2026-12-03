@@ -15,6 +15,7 @@ from ingest.sdk import (
 )
 
 TZ = "Europe/Prague"  # must equal `timezone` in source.yaml
+LAST_DAY = date(2030, 12, 31)  # the generated data ends here
 
 
 class Prices:
@@ -23,10 +24,12 @@ class Prices:
         #   yield client.get("/path", params={"date": str(day)}, meta={"day": str(day)})
         # This example builds its payload locally only because it must run offline.
         for day in window.local_days(TZ):
-            # A day has 92, 96 or 100 periods; periods_in_day knows which.
+            # A day has 92, 96 or 100 periods; periods_in_day knows which. A day after
+            # LAST_DAY gets the header only: the usual shape of a provider's "not
+            # published yet" answer, recorded as the fixture `not-published`.
+            count = periods_in_day(day, TZ) if day <= LAST_DAY else 0
             lines = ["date,period,value"] + [
-                f"{day},{i},{50 + i % 24}"
-                for i in range(1, periods_in_day(day, TZ) + 1)
+                f"{day},{i},{50 + i % 24}" for i in range(1, count + 1)
             ]
             # The client stamps fetched_at: a source never sets it (or reads a clock).
             yield client.local_payload(
@@ -43,6 +46,8 @@ class Prices:
         # page must fail the run, never pass as a day without data.
         if not lines or lines[0] != "date,period,value":
             raise ParseError(f"not the expected CSV, first line: {lines[:1]!r}")
+        # The header without rows is "not published yet": return nothing (an empty
+        # run is normal). Know that shape exactly; anything else unexpected raises.
         for line in lines[1:]:
             try:
                 day, period, value = line.split(",")
