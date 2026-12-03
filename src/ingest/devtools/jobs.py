@@ -24,6 +24,7 @@ def render_jobs(root: Path, include_disabled: bool = False) -> str:
         if not (src.manifest.enabled or include_disabled):
             continue
         sid = src.manifest.id
+        auth = src.manifest.http.auth
         for dataset, spec in src.manifest.datasets.items():
             name = f"{sid}-{dataset}".replace("_", "-")
             where = f"{sid} {dataset}"
@@ -59,6 +60,8 @@ def render_jobs(root: Path, include_disabled: bool = False) -> str:
                     "intervalSeconds": int(interval.total_seconds())
                     if interval
                     else None,
+                    # The one key of the shared Secret the chart mounts into this job.
+                    "secretEnv": auth.secret_env if auth else None,
                 }
             )
     return yaml.safe_dump({"jobs": jobs}, sort_keys=False)

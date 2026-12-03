@@ -213,6 +213,18 @@ def test_secret_env_must_be_an_ingest_secret(tmp_path: Path, name: str) -> None:
     bad(tmp_path, VALID.replace("INGEST_SECRET_DEMO_KEY", name), "INGEST_SECRET_")
 
 
+@pytest.mark.parametrize(
+    "name", ["INGEST_SECRET_OTHER_KEY", "INGEST_SECRET_DEMO", "INGEST_SECRET_DEMO_"]
+)
+def test_secret_env_must_be_the_sources_own(tmp_path: Path, name: str) -> None:
+    """Only the source's own variable is mounted into its pods; never another's."""
+    bad(
+        tmp_path,
+        VALID.replace("INGEST_SECRET_DEMO_KEY", name),
+        "must start with INGEST_SECRET_DEMO_",
+    )
+
+
 @pytest.mark.parametrize("resolution", ["PT2H", "P1D"])
 def test_resolution_above_an_hour_is_not_supported_yet(
     tmp_path: Path, resolution: str

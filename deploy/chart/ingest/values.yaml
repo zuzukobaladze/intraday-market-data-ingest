@@ -11,7 +11,8 @@ image:
   id: ""
 
 # One CronJob per entry. Never written by hand: `ingest render-jobs` renders this list
-# from the manifests (`{name, source, dataset, schedule, timezone, intervalSeconds}`).
+# from the manifests (`{name, source, dataset, schedule, timezone, intervalSeconds,
+# secretEnv}`).
 jobs: []
 
 database:
@@ -26,9 +27,10 @@ s3:
   # Secret holding AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, read key by key.
   secretName: ingest-s3
 
-# Optional Secret of INGEST_SECRET_* keys for sources that need a credential, loaded
-# with envFrom. Empty: none.
-sourceSecretsName: ""
+# Secret of INGEST_SECRET_<SOURCE>_* keys for sources that need a credential. Each
+# source's CronJobs get only the one key its manifest names (`secretEnv`), as an
+# optional reference: the Secret need not exist.
+sourceSecretsName: ingest-source-secrets
 
 # Set by stage 2: a hash of every chart file. Unused by the templates; it changes the
 # release values when a template changes, which the provider would otherwise miss.

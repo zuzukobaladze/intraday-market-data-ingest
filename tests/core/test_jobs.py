@@ -18,7 +18,7 @@ owner: me
 description: Demo
 enabled: {enabled}
 terms: {{url: "https://x", licence: open, redistribution: true}}
-http: {{base_url: "https://example.com", rate_limit_per_minute: 10}}
+http: {{base_url: "https://example.com", rate_limit_per_minute: 10{auth}}}
 datasets:
 {datasets}"""
 
@@ -40,12 +40,18 @@ def add_source(
     datasets: dict[str, str],
     *,
     enabled: bool = True,
+    secret_env: str | None = None,
 ) -> None:
     folder = root / sid
     folder.mkdir(parents=True)
     text = "".join(DATASET.format(name=n, schedule=s) for n, s in datasets.items())
+    auth = (
+        f", auth: {{kind: header, name: X-Key, secret_env: {secret_env}}}"
+        if secret_env
+        else ""
+    )
     (folder / "source.yaml").write_text(
-        MANIFEST.format(sid=sid, enabled=str(enabled).lower(), datasets=text)
+        MANIFEST.format(sid=sid, enabled=str(enabled).lower(), datasets=text, auth=auth)
     )
     keys = ", ".join(f"{n!r}: None" for n in datasets)
     (folder / "scraper.py").write_text(f"DATASETS = {{{keys}}}\n")
@@ -75,10 +81,30 @@ def test_renders_enabled_sources_only_unless_all(
             "schedule": "*/10 * * * *",
             "timezone": "Europe/Prague",
             "intervalSeconds": 600,
+            "secretEnv": None,
         }
     ]
     code, jobs, _ = render(tmp_path, capsys, "--all")
     assert [j["name"] for j in jobs] == ["idle-prices", "live-prices"]
+
+
+def test_each_job_names_its_sources_secret_variable(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The chart mounts that one key into the source's own CronJobs, nothing else."""
+    add_source(
+        tmp_path,
+        "keyed",
+        {"a": "0 * * * *", "b": "5 * * * *"},
+        secret_env="INGEST_SECRET_KEYED_TOKEN",
+    )
+    add_source(tmp_path, "open", {"c": "0 * * * *"})
+    _, jobs, _ = render(tmp_path, capsys)
+    assert {j["name"]: j["secretEnv"] for j in jobs} == {
+        "keyed-a": "INGEST_SECRET_KEYED_TOKEN",
+        "keyed-b": "INGEST_SECRET_KEYED_TOKEN",
+        "open-c": None,
+    }
 
 
 def test_name_replaces_underscores_with_hyphens(

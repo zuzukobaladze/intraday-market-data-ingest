@@ -42,5 +42,5 @@ spec:
       activeDeadlineSeconds: 600
       ttlSecondsAfterFinished: 3600
       template:
-        {{- include "ingest.pod" (dict "root" $ "args" (list "run" .source .dataset) "labels" $labels) | nindent 8 }}
+        {{- include "ingest.pod" (dict "root" $ "args" (list "run" .source .dataset) "labels" $labels "secretEnv" .secretEnv) | nindent 8 }}
 {{- end }}

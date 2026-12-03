@@ -20,6 +20,7 @@ JOBS = [
         "schedule": "*/10 * * * *",
         "timezone": "Europe/Prague",
         "intervalSeconds": 600,
+        "secretEnv": "INGEST_SECRET_ALPHA_TOKEN",
     },
     {
         "name": "beta-imbalance-volumes",
@@ -28,6 +29,7 @@ JOBS = [
         "schedule": "5 * * * *",
         "timezone": "America/New_York",
         "intervalSeconds": 3600,
+        "secretEnv": None,
     },
 ]
 
@@ -160,6 +162,7 @@ def test_secrets_are_referenced_never_literal(tmp_path: Path) -> None:
     assert all(d["kind"] != "Secret" for d in docs)
     for spec in pod_specs(docs):
         c = spec["containers"][0]
+        assert "envFrom" not in c
         env = {e["name"]: e for e in c["env"]}
         assert env["DATABASE_URL"] == {
             "name": "DATABASE_URL",
@@ -170,16 +173,37 @@ def test_secrets_are_referenced_never_literal(tmp_path: Path) -> None:
                 "name": key,
                 "valueFrom": {"secretKeyRef": {"name": "s3", "key": key}},
             }
-        refs = [s["secretRef"]["name"] for s in c["envFrom"]]
-        assert refs == ["ingest-source-secrets"]
         assert env["INGEST_RAW_S3_BUCKET"]["value"] == "raw"
         assert env["AWS_ENDPOINT_URL_S3"]["value"] == "http://s3:8333"
         assert env["AWS_DEFAULT_REGION"]["value"] == "us-east-1"
 
 
-def test_source_secrets_are_optional(tmp_path: Path) -> None:
-    for spec in pod_specs(render(tmp_path)):
-        assert "envFrom" not in spec["containers"][0]
+def source_secret_env(template: dict[str, Any]) -> list[dict[str, Any]]:
+    env = template["spec"]["containers"][0]["env"]
+    return [e for e in env if e["name"].startswith("INGEST_SECRET_")]
+
+
+def test_a_source_gets_only_its_own_secret_key(tmp_path: Path) -> None:
+    """Exactly the key its manifest names, from the shared Secret, into its own
+    CronJobs; an unkeyed source, the probe and the migrate Job get none."""
+    docs = render(tmp_path, sourceSecretsName="ingest-source-secrets")
+    keyed = cronjobs(docs)["alpha-prices"]["spec"]["jobTemplate"]["spec"]["template"]
+    assert source_secret_env(keyed) == [
+        {
+            "name": "INGEST_SECRET_ALPHA_TOKEN",
+            "valueFrom": {
+                "secretKeyRef": {
+                    "name": "ingest-source-secrets",
+                    "key": "INGEST_SECRET_ALPHA_TOKEN",
+                    "optional": True,
+                }
+            },
+        }
+    ]
+    others = [t for t in pod_templates(docs) if t is not keyed]
+    assert len(others) == 3
+    for t in others:
+        assert source_secret_env(t) == [], t["metadata"]["labels"]
 
 
 def test_migrate_job_is_a_pre_install_and_pre_upgrade_hook(tmp_path: Path) -> None:

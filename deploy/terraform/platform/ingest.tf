@@ -32,7 +32,7 @@ resource "helm_release" "ingest" {
       image             = { repository = "ingest", tag = var.image_tag, id = var.image_id }
       database          = { secretName = "ingest-db-app" }
       s3                = { bucket = local.raw_bucket, endpoint = local.s3_endpoint, secretName = kubernetes_secret_v1.s3.metadata[0].name }
-      sourceSecretsName = local.has_source_secrets ? "ingest-source-secrets" : ""
+      sourceSecretsName = "ingest-source-secrets" # referenced key by key, optional
       probe             = { enabled = true }
     }),
   ]

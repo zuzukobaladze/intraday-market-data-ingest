@@ -67,7 +67,7 @@ variable "jobs_file" {
 }
 
 variable "source_secrets" {
-  description = "Credentials for sources that need one, as INGEST_SECRET_* environment variables. Set only in an untracked terraform.tfvars; empty means no Secret."
+  description = "Credentials for sources that need one, as INGEST_SECRET_<SOURCE_ID>_* environment variables; each source gets only the key its manifest names. Set only in an untracked terraform.tfvars; empty means no Secret."
   type        = map(string)
   default     = {}
   sensitive   = true

@@ -1,6 +1,7 @@
 {{/*
 The pod template every CronJob and the migrate Job share. Call it with
-(dict "root" $ "args" (list ...) "labels" (dict ...)).
+(dict "root" $ "args" (list ...) "labels" (dict ...)), plus "secretEnv" for a source
+whose manifest names a credential variable.
 */}}
 {{- define "ingest.pod" -}}
 metadata:
@@ -45,11 +46,16 @@ spec:
               name: {{ $.root.Values.s3.secretName | quote }}
               key: {{ . }}
         {{- end }}
-      {{- with .root.Values.sourceSecretsName }}
-      envFrom:
-        - secretRef:
-            name: {{ . | quote }}
-      {{- end }}
+        {{- with .secretEnv }}
+        # Only this source's own key of the shared Secret; optional, so a source whose
+        # key is not set fails its run (exit 3) instead of the pod never starting.
+        - name: {{ . }}
+          valueFrom:
+            secretKeyRef:
+              name: {{ $.root.Values.sourceSecretsName | quote }}
+              key: {{ . }}
+              optional: true
+        {{- end }}
       # With the S3 raw store the application writes nothing to disk.
       securityContext:
         allowPrivilegeEscalation: false

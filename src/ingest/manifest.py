@@ -194,6 +194,20 @@ class Manifest(_Model):
     http: HttpSpec
     datasets: dict[Identifier, DatasetSpec]
 
+    @model_validator(mode="after")
+    def _own_secret(self) -> Self:
+        # Only this variable is mounted into the source's pods: never another's.
+        if self.http.auth is None:
+            return self
+        prefix = f"INGEST_SECRET_{self.id.upper().replace('-', '_')}_"
+        name = self.http.auth.secret_env
+        if not name.startswith(prefix) or name == prefix:
+            raise ValueError(
+                f"http.auth.secret_env {name!r} must start with {prefix} followed by "
+                f"a name, e.g. {prefix}TOKEN"
+            )
+        return self
+
 
 def load_manifest(path: Path) -> Manifest:
     """Read and validate `path`; the manifest id must equal its folder name."""
