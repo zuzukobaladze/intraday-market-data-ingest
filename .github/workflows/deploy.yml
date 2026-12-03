@@ -3,7 +3,17 @@
 #
 # Runs code from the pull request, so it is `pull_request` (never pull_request_target):
 # read-only token, no secrets. `labeled` is listed so that adding `shared-change` starts
-# the e2e job without a new push.
+# the e2e job without a new push; adding any other label runs nothing.
+# The `shared-change` label is a standing approval: later pushes to a labelled pull
+# request run e2e without another review. With no secrets and a read-only token, the
+# exposure is runner time.
+#
+# Memory: the cluster uses about 4.2 GiB, and `make up`'s preflight refuses to start
+# unless Docker has at least 7 GiB. Where the default runner has less, set the
+# repository variable E2E_RUNNER to the label of a larger runner.
+#
+# kubectl's checksum is fetched at run time from the same origin as the binary: the
+# price of keeping the Kubernetes version in one place (the kind node image tag).
 name: deploy
 
 on:
@@ -16,8 +26,12 @@ on:
 permissions:
   contents: read
 
+# A run for an unrelated label gets a group of its own, so it cancels nothing.
 concurrency:
-  group: deploy-${{ github.workflow }}-${{ github.ref }}
+  group: >-
+    deploy-${{ github.workflow }}-${{ github.ref }}${{
+    github.event.action == 'labeled' && github.event.label.name != 'shared-change'
+    && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The tools both jobs install: the versions on the developer machine. Each SHA-256 is
@@ -34,7 +48,9 @@ env:
 
 jobs:
   check-deploy:
-    if: github.event_name != 'workflow_dispatch'
+    if: >-
+      github.event_name != 'workflow_dispatch' &&
+      (github.event.action != 'labeled' || github.event.label.name == 'shared-change')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -70,10 +86,12 @@ jobs:
 
   e2e:
     if: >-
-      github.event_name != 'pull_request' ||
-      contains(github.event.pull_request.labels.*.name, 'shared-change')
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
+      (github.event_name != 'pull_request' ||
+      contains(github.event.pull_request.labels.*.name, 'shared-change')) &&
+      (github.event.action != 'labeled' || github.event.label.name == 'shared-change')
+    runs-on: ${{ vars.E2E_RUNNER || 'ubuntu-latest' }}
+    # Above the sum of the step timeouts, so a hung step still leaves time for diagnostics.
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -86,21 +104,31 @@ jobs:
       - run: |
           sudo sysctl fs.inotify.max_user_watches=524288
           sudo sysctl fs.inotify.max_user_instances=512
+      # Step timeouts turn a hang into a failure, so diagnostics still run. Measured on a
+      # laptop with warm images: make up about 500 s, a chaos round 170-350 s; the rest
+      # is room for a cold runner (smoke's own Job waits allow up to 10 minutes).
       - run: make up
+        timeout-minutes: 40
       - run: make smoke
+        timeout-minutes: 15
       - run: make chaos
-      # Pods, events and logs only: never Secret objects.
+        timeout-minutes: 25
+      # Nodes, pods, events and logs only: never Secret objects.
       - name: Collect diagnostics
         if: failure()
         run: |
           set +e # collect what can be collected
           mkdir -p diagnostics
           kc=$(terraform -chdir=deploy/terraform/cluster output -raw kubeconfig_path 2>/dev/null) || exit 0
+          k() { kubectl --kubeconfig "$kc" --request-timeout=20s "$@"; }
+          k get nodes -o wide > diagnostics/nodes.txt 2>&1
+          for ns in kube-system ingest cnpg-system monitoring; do
+            k -n "$ns" get pods -o wide > "diagnostics/$ns-pods.txt" 2>&1
+            k -n "$ns" get events --sort-by=.lastTimestamp > "diagnostics/$ns-events.txt" 2>&1
+          done
           for ns in ingest cnpg-system monitoring; do
-            kubectl --kubeconfig "$kc" -n "$ns" get pods -o wide > "diagnostics/$ns-pods.txt" 2>&1
-            kubectl --kubeconfig "$kc" -n "$ns" get events --sort-by=.lastTimestamp > "diagnostics/$ns-events.txt" 2>&1
-            for pod in $(kubectl --kubeconfig "$kc" -n "$ns" get pods -o name); do
-              kubectl --kubeconfig "$kc" -n "$ns" logs "$pod" --all-containers --prefix > "diagnostics/$ns-${pod#pod/}.log" 2>&1
+            for pod in $(k -n "$ns" get pods -o name); do
+              k -n "$ns" logs "$pod" --all-containers --prefix > "diagnostics/$ns-${pod#pod/}.log" 2>&1
             done
           done
       - if: failure()

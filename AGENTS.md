@@ -67,7 +67,7 @@ The gate is `.github/workflows/scope.yml`, run from the base branch so a pull re
 - `make fmt` - fix formatting. `make db` then `make test-integration` - database tests.
 - `uv run ingest list` - sources and schedules. `uv run ingest lint-sources` - static source lint.
 - `uv run ingest check-scope --base origin/main` - what the scope workflow will say (any ref or commit as base).
-- `make up` - the whole system on a local kind cluster, then a smoke test (needs Docker with 7 GiB; `make down` removes it).
+- `make up` - the whole system on a local kind cluster, then a smoke test (needs Docker with 7 GiB).
 - `make chaos` - stops the worker hosting the database primary during a load and checks nothing is lost (several minutes; after `make up`).
 - `make check-deploy` - chart lint and schema check, Terraform validate, deployment tests; no cluster needed. CI runs it.
 - Commands quoted in tool messages omit the `uv run` prefix; add it.
