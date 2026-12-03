@@ -8,7 +8,7 @@
 # metrics would dominate Prometheus's memory), no node exporter, none of the chart's
 # default rules or dashboards. Kept: the operator, kube-state-metrics (CronJob status),
 # one Prometheus, Alertmanager, Grafana. Every container has a small request and a
-# limit; the limits add up to about 1.15 GiB with the exporter.
+# limit; the limits add up to about 1.3 GiB with the exporter.
 resource "kubernetes_namespace_v1" "monitoring" {
   metadata {
     name = "monitoring"
@@ -114,10 +114,10 @@ resource "helm_release" "monitoring" {
       sidecar = {
         dashboards  = { searchNamespace = kubernetes_namespace_v1.ingest.metadata[0].name }
         datasources = { enabled = false }
-        # 96Mi was OOM-killed at start.
+        # 96Mi was OOM-killed at start. A CPU limit, like Grafana's below.
         resources = {
           requests = { cpu = "5m", memory = "64Mi" }
-          limits   = { memory = "128Mi" }
+          limits   = { cpu = "100m", memory = "128Mi" }
         }
       }
       datasources = {
@@ -135,10 +135,13 @@ resource "helm_release" "monitoring" {
         }
       }
       # The chart sets GOMEMLIMIT to 90% of the limit; at 256Mi Grafana 13 never finished
-      # starting (garbage collection at the limit) and the liveness probe restarted it.
+      # starting (garbage collection at the limit) and the liveness probe restarted it;
+      # at 384Mi it was OOM-killed on restarts.
+      # The one exception to memory-limits-only: garbage collection thrashing near the
+      # memory limit saturated a node and starved the API server and database probes.
       resources = {
         requests = { cpu = "25m", memory = "160Mi" }
-        limits   = { memory = "384Mi" }
+        limits   = { cpu = "500m", memory = "512Mi" }
       }
     }
   })]

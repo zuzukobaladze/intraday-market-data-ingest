@@ -23,3 +23,14 @@ Bring-up from nothing on the same day (wall-clock, measured around the make comm
   make up     14:30:01 to 14:38:23   502 s  (preflight, render jobs, image (docker build
               cache hit), stage 1, kind load, stage 2 with every image pulled again by
               the new nodes, wait for the database, smoke test: PASS), no manual step
+
+2026-12-03 08:34:51 UTC, after Grafana's limits were raised to 500m CPU / 512Mi (its
+dashboard sidecar: 100m CPU / 128Mi); the monitoring limits now add up to about 1.3 GiB.
+Same command:
+NAME                   MEM USAGE / LIMIT     MEM %     CPU %
+ingest-control-plane   1.291GiB / 7.748GiB   16.67%    12.90%
+ingest-worker          825.4MiB / 7.748GiB   10.40%    15.39%
+ingest-worker2         974.8MiB / 7.748GiB   12.29%    15.17%
+ingest-worker3         1.123GiB / 7.748GiB   14.50%    14.65%
+
+Total of the four node containers: 4272 MiB = 4.17 GiB, under the 7 GiB budget.
