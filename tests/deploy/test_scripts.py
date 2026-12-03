@@ -2,7 +2,9 @@
 against stub kubectl and docker on an isolated PATH."""
 
 import shutil
+import signal
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
@@ -12,25 +14,32 @@ pytestmark = pytest.mark.deploy
 ROOT = Path(__file__).parents[2]
 SCRIPTS = ROOT / "deploy" / "scripts"
 BASH = shutil.which("bash") or "bash"
+# What `kubectl create job --from ... --dry-run=client -o json` gives start_job to edit.
+JOB = '{"spec": {"template": {"spec": {"containers": [{}]}}}}'
 
 
-def stubs(tmp_path: Path, node: str) -> dict[str, str]:
+def stubs(tmp_path: Path, node: str, docker_status: int = 1) -> dict[str, str]:
     """kubectl answers `node` to a nodeName query, one source CronJob to a list of all,
-    no CronJob to a label query, and 1 to anything else; docker logs its arguments
-    and fails."""
+    no CronJob to a label query, a running load to the in-flight checks, and 1 to
+    anything else; docker logs its arguments and exits with `docker_status`."""
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     cronjobs = (
         '{"items": [{"metadata": {"name": "src-ds", '
         '"labels": {"ingest/source": "src", "ingest/dataset": "ds"}}}]}'
     )
+    inflight = (
+        "3|fetching and storing raw payloads, connected to the primary|2026-12-03"
+    )
     (bin_dir / "kubectl").write_text(
         f"#!/bin/sh\ncase \"$*\" in *nodeName*) printf '%s' '{node}' ;; "
         f"*'get cronjobs -o json'*) printf '%s' '{cronjobs}' ;; "
-        "*cronjobs*) ;; *) printf 1 ;; esac\n"
+        f"*dry-run*) printf '%s' '{JOB}' ;; *'create -f -'*) cat >/dev/null ;; "
+        "*cronjobs*) ;; *status.phase*) printf Running ;; "
+        f"*pg_stat_activity*) printf '%s' '{inflight}' ;; *) printf 1 ;; esac\n"
     )
     (bin_dir / "docker").write_text(
-        f'#!/bin/sh\necho "$*" >> {tmp_path}/docker.log\nexit 1\n'
+        f'#!/bin/sh\necho "$*" >> {tmp_path}/docker.log\nexit {docker_status}\n'
     )
     for f in bin_dir.iterdir():
         f.chmod(0o755)
@@ -81,9 +90,74 @@ def test_chaos_refuses_any_other_node_before_docker(tmp_path: Path, node: str) -
 def test_chaos_stops_a_project_worker(tmp_path: Path, node: str) -> None:
     env = stubs(tmp_path, node)
     r = run([BASH, str(SCRIPTS / "chaos.sh"), env["KC"]], env)
-    # The stub docker fails, so the script stops right after calling it.
+    # The stub docker fails, so the script stops right after calling it, and still
+    # starts the worker again: a failed stop may have stopped it.
     assert r.returncode != 0
-    assert (tmp_path / "docker.log").read_text() == f"stop {node}\n"
+    assert (tmp_path / "docker.log").read_text() == f"stop {node}\nstart {node}\n"
+
+
+def test_chaos_restores_the_worker_when_a_later_step_is_interrupted(
+    tmp_path: Path,
+) -> None:
+    env = stubs(tmp_path, "ingest-worker3", docker_status=0)
+    log = tmp_path / "docker.log"
+    proc = subprocess.Popen(
+        [BASH, str(SCRIPTS / "chaos.sh"), env["KC"]],
+        env=env,
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    deadline = time.monotonic() + 30
+    while not (log.exists() and "stop" in log.read_text()):
+        assert proc.poll() is None and time.monotonic() < deadline, proc.communicate()
+        time.sleep(0.2)
+    # Step 3 now polls for a new primary that the stub never reports.
+    proc.send_signal(signal.SIGTERM)
+    out, err = proc.communicate(timeout=30)
+    assert proc.returncode != 0
+    assert log.read_text() == "stop ingest-worker3\nstart ingest-worker3\n", out + err
+
+
+def smoke_stub(tmp_path: Path, coverage: str) -> dict[str, str]:
+    """kubectl for a smoke run whose job completes, whose run and raw objects are found,
+    and whose window-coverage query runs `coverage` (shell)."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "kubectl").write_text(
+        '#!/bin/sh\ncase "$*" in '
+        f"*dry-run*) printf '%s' '{JOB}' ;; *'create -f -'*) cat >/dev/null ;; "
+        f"*generate_series*) {coverage} ;; "
+        "*conditions*) printf 'Complete ' ;; "
+        "*'order by id desc limit 1'*) printf '5|ok|0' ;; "
+        "*logs*) echo 5=3 ;; *) printf 1 ;; esac\n"
+    )
+    (bin_dir / "kubectl").chmod(0o755)
+    kc = tmp_path / "kubeconfig"
+    kc.write_text("")
+    return {"PATH": f"{bin_dir}:/usr/bin:/bin", "KC": str(kc)}
+
+
+@pytest.mark.parametrize(
+    "coverage",
+    ["echo 'psql: error' >&2; exit 1", "true", "printf '|'", "printf '96|x'"],
+    ids=["query-fails", "no-output", "empty-fields", "not-a-number"],
+)
+def test_smoke_fails_when_its_coverage_query_fails(
+    tmp_path: Path, coverage: str
+) -> None:
+    env = smoke_stub(tmp_path, coverage)
+    r = run([BASH, str(SCRIPTS / "smoke.sh"), env["KC"]], env)
+    assert r.returncode != 0, r.stdout + r.stderr
+    assert "PASS" not in r.stdout
+
+
+def test_smoke_passes_with_a_complete_window(tmp_path: Path) -> None:
+    env = smoke_stub(tmp_path, "printf '192|0'")
+    r = run([BASH, str(SCRIPTS / "smoke.sh"), env["KC"]], env)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "smoke: PASS" in r.stdout
 
 
 def backfill(tmp_path: Path, *args: str) -> subprocess.CompletedProcess[str]:

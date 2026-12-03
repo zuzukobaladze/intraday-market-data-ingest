@@ -25,6 +25,20 @@ need_kubeconfig() { # SCRIPT ARG
 	kc=$2
 }
 
+# need_num NAME VALUE...: fails the script unless every VALUE is a non-negative integer
+# (an empty value means a query printed nothing).
+need_num() {
+	local name=$1 v
+	shift
+	for v in "$@"; do
+		case $v in '' | *[!0-9]*)
+			log "FAIL: $name: expected a number, got '$v'"
+			exit 1
+			;;
+		esac
+	done
+}
+
 # json_list ARG...: the arguments as a JSON array of strings.
 json_list() {
 	local a
@@ -45,9 +59,13 @@ SET_COMMAND='.spec.template.spec.containers[0] |= (.command = $v | del(.args))'
 # wait_job NAME TIMEOUT_SECONDS: 0 when the Job completes; 1, with its last log lines,
 # when it fails or the time runs out.
 wait_job() {
-	local deadline=$(($(date +%s) + $2)) state
+	local deadline state
+	deadline=$(($(date +%s) + $2))
 	while :; do
-		state=$(k -n "$NS" get job "$1" -o jsonpath='{range .status.conditions[?(@.status=="True")]}{.type} {end}')
+		state=$(k -n "$NS" get job "$1" -o jsonpath='{range .status.conditions[?(@.status=="True")]}{.type} {end}') || {
+			log "job $1: cannot read its status"
+			return 1
+		}
 		case " $state " in
 		*" Complete "*) return 0 ;;
 		*" Failed "*) break ;;
@@ -101,7 +119,7 @@ raw_objects() {
 	local name prefix=$1
 	name=raw-check-$(date +%s)
 	shift
-	start_job "$PROBE" "$name" "$SET_COMMAND" "$(json_list python -c "$RAW_COUNT_PY" "$prefix" "$@")"
+	start_job "$PROBE" "$name" "$SET_COMMAND" "$(json_list python -c "$RAW_COUNT_PY" "$prefix" "$@")" || return 1
 	wait_job "$name" 300 >&2 || return 1
 	k -n "$NS" logs "job/$name" --tail=1 | grep -E '^[0-9]+=[1-9]'
 }
@@ -124,7 +142,7 @@ backfill() {
 	}
 	name=${cj:0:40}-backfill-$(date +%s) # a Job name has at most 63 characters
 	log "backfill: job $name from cronjob $cj: backfill $1 $2 --from $3 --to $4"
-	start_job "$cj" "$name" "$SET_ARGS" "$(json_list backfill "$1" "$2" --from "$3" --to "$4")"
+	start_job "$cj" "$name" "$SET_ARGS" "$(json_list backfill "$1" "$2" --from "$3" --to "$4")" || return 1
 	wait_job "$name" 660 || return 1
 	k -n "$NS" logs "job/$name" --tail=3
 	log "backfill: job $name succeeded"
@@ -143,22 +161,30 @@ window_coverage() { # RUN_ID -> "expected|missing"
 }
 
 smoke() {
-	local before name run outcome inserted expected missing raw
+	local before name line run outcome inserted expected missing raw
 	before=$(sql "select coalesce(max(id), 0) from ingest_run")
+	need_num "last ingest_run id" "$before"
 	name=smoke-probe-$(date +%s)
 	log "smoke: job $name from cronjob $PROBE"
-	start_job "$PROBE" "$name"
+	start_job "$PROBE" "$name" || {
+		log "smoke: FAIL, cannot create job $name"
+		exit 1
+	}
 	wait_job "$name" 300 || {
 		log "smoke: FAIL, the probe job did not succeed"
 		exit 1
 	}
-	IFS='|' read -r run outcome inserted <<<"$(sql "select id, outcome, rows_inserted from ingest_run
-		where id > $before and source = 'example' and dataset = 'prices' order by id desc limit 1")"
+	# Never `read <<<"$(sql ...)"`: the here-string hides a failed query.
+	line=$(sql "select id, outcome, rows_inserted from ingest_run
+		where id > $before and source = 'example' and dataset = 'prices' order by id desc limit 1")
+	IFS='|' read -r run outcome inserted <<<"$line"
 	if [ -z "$run" ] || [ "$outcome" != ok ]; then
 		log "smoke: FAIL, no run of example/prices with outcome ok after the job (got '${outcome:-none}')"
 		exit 1
 	fi
-	IFS='|' read -r expected missing <<<"$(window_coverage "$run")"
+	line=$(window_coverage "$run")
+	IFS='|' read -r expected missing <<<"$line"
+	need_num "window coverage of run $run" "$expected" "$missing"
 	log "smoke: run $run ok on $(job_nodes "$name"), $inserted rows inserted"
 	log "smoke: database: $((expected - missing)) of $expected quarter-hours of the run's window have rows"
 	if [ "$expected" -eq 0 ] || [ "$missing" -ne 0 ]; then

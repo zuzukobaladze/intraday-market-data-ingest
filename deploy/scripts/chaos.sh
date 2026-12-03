@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Chaos test: stops the kind worker that hosts the database primary, checks that a new
-# primary serves and that Jobs still write while it is down, starts it again and checks
-# that nothing was lost or duplicated. Exits non-zero on any failed assertion.
+# Chaos test: starts a load, stops the kind worker that hosts the database primary while
+# that load runs, checks that a new primary serves and that Jobs still write while the
+# worker is down, starts it again and checks that nothing was lost, half-loaded or
+# duplicated. Exits non-zero on any failed assertion.
 #   deploy/scripts/chaos.sh KUBECONFIG
 # The only containers it ever stops or starts are ingest-worker, ingest-worker2 and
 # ingest-worker3; any other node name is refused before docker is called.
@@ -13,6 +14,10 @@ case $BASH_SOURCE in */*) here=${BASH_SOURCE%/*} ;; *) here=. ;; esac
 
 FAILOVER_LIMIT=120
 RECOVERY_LIMIT=300
+# The load in flight at the stop: a backfill of this many example days. It stores two raw
+# objects per day before its one load transaction, about 0.4 s a day in the kind cluster,
+# so about 35 s: the stop comes about 3 s after its run starts.
+INFLIGHT_DAYS=90
 
 guard_node() {
 	case $1 in
@@ -30,17 +35,19 @@ fail() {
 }
 
 stopped=
-restore() { # never leave the worker stopped, whatever failed
+restore() { # never leave the worker stopped, whatever failed or interrupted the script
 	if [ -n "$stopped" ]; then
 		log "restoring: docker start $stopped"
 		docker start "$stopped" >/dev/null || true
 	fi
 }
 
-# The example day the probe backfills: one day older than any example row, so its rows
-# are new and the run must write them.
-FRESH_DAY_SQL="select to_char(coalesce(min(o.delivery_start), now())::date - 1, 'YYYY-MM-DD')
-	from observation o join series s on s.id = o.series_id where s.source = 'example'"
+# fresh_day [FLOOR]: an example day older than any example row (and than FLOOR), so a
+# backfill of it must write rows.
+fresh_day() {
+	sql "select to_char(least(coalesce(min(o.delivery_start)::date, current_date), '${1:-infinity}'::date) - 1, 'YYYY-MM-DD')
+		from observation o join series s on s.id = o.series_id where s.source = 'example'"
+}
 
 # The scheduled source Job the test runs: the first installed CronJob (by name) that is
 # not the probe, as "cronjob|source|dataset". Nothing here names a source.
@@ -55,12 +62,14 @@ run_jobs() {
 	local tag=$1 after day probe src_job rows0 rows1 line ok=1 probe_run outcome ins
 	after=$(sql "select coalesce(max(id), 0) from ingest_run")
 	rows0=$(sql "select count(*) from observation")
-	day=$(sql "$FRESH_DAY_SQL")
+	day=$(fresh_day "$inflight_first")
+	need_num "run_jobs counters" "$after" "$rows0"
 	probe=chaos-probe-$tag-$(date +%s)
 	src_job=chaos-source-$tag-$(date +%s)
 	log "jobs: $probe (backfill example prices $day), $src_job (from cronjob $src_cj)"
-	start_job "$PROBE" "$probe" "$SET_ARGS" "$(json_list backfill example prices --from "$day" --to "$day")"
-	start_job "$src_cj" "$src_job"
+	start_job "$PROBE" "$probe" "$SET_ARGS" "$(json_list backfill example prices --from "$day" --to "$day")" ||
+		fail "cannot create job $probe"
+	start_job "$src_cj" "$src_job" || fail "cannot create job $src_job"
 	wait_job "$probe" 660 || ok=
 	wait_job "$src_job" 660 || ok=
 	log "jobs: $probe ran on: $(job_nodes "$probe"); $src_job ran on: $(job_nodes "$src_job")"
@@ -70,8 +79,12 @@ run_jobs() {
 		order by id" | while IFS='|' read -r id ds kind outcome ins; do
 		log "jobs: run $id $ds $kind $outcome rows_inserted=$ins"
 	done
-	line=$(sql "select r.id, r.outcome, r.rows_inserted from ingest_run r where r.id > $after
-		and r.source = 'example' and r.kind = 'backfill' order by r.id desc limit 1")
+	# The probe's own run: its one-day window (the example source's days are Prague days).
+	line=$(sql "select id, outcome, rows_inserted from ingest_run where id > $after
+		and source = 'example' and kind = 'backfill'
+		and window_start = ('$day'::date)::timestamp at time zone 'Europe/Prague'
+		and window_end = ('$day'::date + 1)::timestamp at time zone 'Europe/Prague'
+		order by id desc limit 1")
 	IFS='|' read -r probe_run outcome ins <<<"$line"
 	[ "${outcome:-}" = ok ] && [ "${ins:-0}" -gt 0 ] ||
 		fail "the probe run wrote no rows ($tag: run=${probe_run:-none} outcome=${outcome:-none} rows_inserted=${ins:-none})"
@@ -79,6 +92,7 @@ run_jobs() {
 		and dataset = '$src_ds' order by id desc limit 1")
 	case $line in ok | empty) ;; *) fail "the $src/$src_ds run ended '${line:-none}' ($tag)" ;; esac
 	rows1=$(sql "select count(*) from observation")
+	need_num "observation count" "$rows1"
 	[ "$rows1" -gt "$rows0" ] || fail "observation rows did not grow ($tag: $rows0 -> $rows1)"
 	log "jobs: observation rows $rows0 -> $rows1"
 	line=$(raw_objects example/prices/ "$probe_run") ||
@@ -93,10 +107,21 @@ probe_periods() {
 		where s.source = 'example' and o.known_at <= '$1') p"
 }
 
+# The rows the given runs wrote (comma-separated ids), as a count and an md5.
+run_rows() {
+	sql "select count(*) || ' rows, md5 ' || md5(coalesce(string_agg(series_id || '@' || delivery_start || '@' || known_at || '=' || coalesce(value::text, 'null'), ','
+		order by series_id, delivery_start, known_at), '')) from observation where run_id = any('{${1}}'::bigint[])"
+}
+
 chaos() {
-	local primary node rows_before newest periods_before outage_start t_stop now p failover
-	local src_cj src src_ds t_start recovery outage_end runs rows_after failures=0 line periods_after
+	local primary node rows_before newest periods_before outage_start t_stop now p failover line
+	local src_cj src src_ds t_start recovery outage_end runs rows_after failures=0 periods_after
+	local after inflight_last inflight_job inflight_run inflight_node inflight_ip inflight_age inflight_phase deadline
+	local inflight_pod_case inflight_outcome inflight_state inflight_rows expected missing total distinct
+	local outage_ids outage_rows outage_rows_after rerun
+	inflight_first=
 	trap restore EXIT
+	trap 'exit 130' INT TERM # through the EXIT trap, so an interrupt restores the worker too
 
 	log "step 1: record the state (after waiting for every node, the database and the object store)"
 	# A previous round's worker may still be bringing its SeaweedFS pods back.
@@ -106,19 +131,58 @@ chaos() {
 	primary=$(primary_pod)
 	node=$(k -n "$NS" get pod "$primary" -o jsonpath='{.spec.nodeName}')
 	guard_node "$node"
-	IFS='|' read -r src_cj src src_ds <<<"$(source_cronjob)"
+	line=$(source_cronjob)
+	IFS='|' read -r src_cj src src_ds <<<"$line"
 	[ -n "$src_ds" ] || fail "no source CronJob besides $PROBE in namespace $NS"
-	IFS='|' read -r rows_before newest <<<"$(sql "select count(*), max(known_at) from observation")"
+	line=$(sql "select count(*), max(known_at) from observation")
+	IFS='|' read -r rows_before newest <<<"$line"
+	need_num "observation count" "$rows_before"
 	periods_before=$(probe_periods "$newest")
 	log "rows=$rows_before newest known_at=$newest primary=$primary on $node"
 	log "example source before the stop: $periods_before"
 	log "pods on $node: $(k -n "$NS" get pods --field-selector "spec.nodeName=$node" -o jsonpath='{.items[*].metadata.name}')"
 
-	log "step 2: docker stop $node"
-	outage_start=$(sql "select now()")
+	log "step 2: start a load, then docker stop $node while it runs"
+	after=$(sql "select coalesce(max(id), 0) from ingest_run")
+	need_num "last ingest_run id" "$after"
+	inflight_last=$(fresh_day)
+	inflight_first=$(sql "select to_char('$inflight_last'::date - $((INFLIGHT_DAYS - 1)), 'YYYY-MM-DD')")
+	inflight_job=chaos-inflight-$(date +%s)
+	log "load: $inflight_job (backfill example prices $inflight_first to $inflight_last, $INFLIGHT_DAYS days)"
+	start_job "$PROBE" "$inflight_job" "$SET_ARGS" \
+		"$(json_list backfill example prices --from "$inflight_first" --to "$inflight_last")" ||
+		fail "cannot create job $inflight_job"
+	# In flight: its pod runs and its run has started (an ingest_run row, no outcome yet).
+	deadline=$(($(date +%s) + 120))
+	until inflight_run=$(sql "select id from ingest_run where id > $after and source = 'example'
+		and kind = 'backfill' and outcome is null order by id limit 1") && [ -n "$inflight_run" ] &&
+		[ "$(k -n "$NS" get pods -l "job-name=$inflight_job" -o jsonpath='{.items[*].status.phase}')" = Running ]; do
+		[ "$(date +%s)" -lt "$deadline" ] || fail "the load did not start within 120 s"
+		sleep 1
+	done
+	line=$(k -n "$NS" get pods -l "job-name=$inflight_job" -o jsonpath='{.items[0].spec.nodeName}|{.items[0].status.podIP}')
+	IFS='|' read -r inflight_node inflight_ip <<<"$line"
+	# Its phase, from its own backend on the primary: the load transaction holds the
+	# dataset's advisory lock; before it, the run fetches and stores raw payloads.
+	line=$(sql "select extract(epoch from now() - started_at)::int, (select case
+		when bool_or(l.locktype = 'advisory' and l.granted) then 'loading, connected to the primary'
+		when count(a.pid) > 0 then 'fetching and storing raw payloads, connected to the primary'
+		else 'no connection on the primary' end
+		from pg_stat_activity a left join pg_locks l on l.pid = a.pid where a.client_addr = '${inflight_ip:-0.0.0.0}'::inet), now()
+		from ingest_run where id = $inflight_run and outcome is null")
+	IFS='|' read -r inflight_age inflight_phase outage_start <<<"$line"
+	[ -n "$outage_start" ] || fail "run $inflight_run finished before the stop; no load in flight"
+	case $inflight_phase in no*) fail "run $inflight_run has no connection on the primary; no load in flight" ;; esac
+	stopped=$node # before the stop: an interrupted or failed stop still restores it
 	t_stop=$(date +%s)
 	docker stop "$node" >/dev/null
-	stopped=$node
+	log "stopped $node; load in flight: run $inflight_run, started $inflight_age s before the stop," \
+		"phase $inflight_phase, pod on $inflight_node"
+	if [ "$inflight_node" = "$node" ]; then
+		inflight_pod_case="its pod died with the node"
+	else
+		inflight_pod_case="its pod survived on $inflight_node and lost its database connection"
+	fi
 
 	# Serving: promoted, and the only ready endpoint of ingest-db-rw, the Service the Jobs use.
 	log "step 3: wait for a new primary that serves (limit ${FAILOVER_LIMIT} s)"
@@ -146,6 +210,11 @@ chaos() {
 
 	log "step 4: jobs while $node is down"
 	run_jobs outage
+	# What the outage wrote, to compare after the old primary has rejoined.
+	outage_ids=$(sql "select coalesce(string_agg(id::text, ',' order by id), '') from ingest_run
+		where finished_at >= '$outage_start' and outcome in ('ok', 'empty')")
+	outage_rows=$(run_rows "$outage_ids")
+	log "rows written during the outage (runs ${outage_ids:-none}): $outage_rows"
 
 	log "step 5: docker start $node; wait for three healthy instances (limit ${RECOVERY_LIMIT} s)"
 	t_start=$(date +%s)
@@ -163,10 +232,62 @@ chaos() {
 	outage_end=$(sql "select now()")
 	log "three instances healthy after $recovery s (primary $(primary_pod))"
 
-	log "step 6: jobs again, then the checks"
+	log "step 6: jobs again, the in-flight load's window again, then the checks"
 	run_jobs after
+	# The in-flight Job: its retry may have reloaded the window; a pod left on the stopped
+	# node or a connection to the dead primary may also keep it running until its deadline.
+	if wait_job "$inflight_job" 120 >/dev/null; then inflight_state="Complete (a retry succeeded)"; else
+		inflight_state=$(k -n "$NS" get job "$inflight_job" -o jsonpath='{.status.conditions[?(@.status=="True")].type}' 2>/dev/null || true)
+		inflight_state="${inflight_state:-still active after 120 s; deleted}"
+		k -n "$NS" delete job "$inflight_job" --wait=false >/dev/null 2>&1 || true
+	fi
+	log "load job $inflight_job: $inflight_state; pods: $(k -n "$NS" get pods -l "job-name=$inflight_job" \
+		-o jsonpath='{range .items[*]}{.metadata.name}@{.spec.nodeName}={.status.phase} {end}' 2>/dev/null || true)"
+	rerun=chaos-rerun-$(date +%s)
+	log "jobs: $rerun (backfill example prices $inflight_first to $inflight_last, the in-flight window)"
+	start_job "$PROBE" "$rerun" "$SET_ARGS" \
+		"$(json_list backfill example prices --from "$inflight_first" --to "$inflight_last")" ||
+		fail "cannot create job $rerun"
+	wait_job "$rerun" 660 || fail "the later run over the in-flight window did not succeed"
+	log "jobs: $rerun ran on: $(job_nodes "$rerun")"
+	sql "select id, kind, coalesce(outcome, 'unfinished'), rows_inserted, replace(coalesce(error, ''), E'\n', ' ')
+		from ingest_run where id >= $inflight_run and source = 'example'
+		and window_start = (select window_start from ingest_run where id = $inflight_run)
+		and window_end = (select window_end from ingest_run where id = $inflight_run) order by id" |
+		while IFS='|' read -r id kind outcome ins err; do
+			log "load window: run $id $kind $outcome rows_inserted=${ins:-} ${err:+error=$err}"
+		done
+
+	line=$(sql "select coalesce(outcome, 'unfinished'), coalesce(finished_at > '$outage_start', true),
+		(select count(*) from observation where run_id = $inflight_run) from ingest_run where id = $inflight_run")
+	IFS='|' read -r inflight_outcome line inflight_rows <<<"$line"
+	need_num "rows of run $inflight_run" "$inflight_rows"
+	if [ "$line" = t ]; then log "check: run $inflight_run was in flight at the stop (outcome now: $inflight_outcome)"; else
+		log "FAIL: run $inflight_run finished before the stop; no load was in flight"
+		failures=$((failures + 1))
+	fi
+	if [ "$inflight_outcome" = ok ] || [ "$inflight_rows" -eq 0 ]; then
+		log "check: nothing half-loaded: run $inflight_run ($inflight_outcome) has $inflight_rows rows"
+	else
+		log "FAIL: run $inflight_run ended $inflight_outcome but $inflight_rows rows carry its run_id"
+		failures=$((failures + 1))
+	fi
+	line=$(window_coverage "$inflight_run")
+	IFS='|' read -r expected missing <<<"$line"
+	line=$(sql "select count(*), count(distinct (o.series_id, o.delivery_start)) from observation o
+		join series s on s.id = o.series_id, ingest_run r where r.id = $inflight_run and s.source = r.source
+		and s.dataset = r.dataset and o.delivery_start >= r.window_start and o.delivery_start < r.window_end")
+	IFS='|' read -r total distinct <<<"$line"
+	need_num "in-flight window counts" "$expected" "$missing" "$total" "$distinct"
+	if [ "$expected" -gt 0 ] && [ "$missing" -eq 0 ] && [ "$total" -eq "$distinct" ]; then
+		log "check: the in-flight window is complete: $distinct of $expected quarter-hours, each loaded once"
+	else
+		log "FAIL: in-flight window: $missing of $expected quarter-hours missing, $total rows for $distinct periods"
+		failures=$((failures + 1))
+	fi
 
 	line=$(sql "select count(*) from (select 1 from observation group by series_id, delivery_start, known_at having count(*) > 1) d")
+	need_num "duplicate count" "$line"
 	if [ "$line" -eq 0 ]; then log "check: no duplicate (series_id, delivery_start, known_at)"; else
 		log "FAIL: $line duplicate (series_id, delivery_start, known_at) keys"
 		failures=$((failures + 1))
@@ -176,6 +297,13 @@ chaos() {
 		log "check: every example period from before the stop is present ($periods_after)"
 	else
 		log "FAIL: example periods from before the stop changed: before $periods_before, now $periods_after"
+		failures=$((failures + 1))
+	fi
+	outage_rows_after=$(run_rows "$outage_ids")
+	if [ "$outage_rows_after" = "$outage_rows" ]; then
+		log "check: the rows written during the outage are all still there ($outage_rows_after)"
+	else
+		log "FAIL: rows written during the outage changed: then $outage_rows, now $outage_rows_after"
 		failures=$((failures + 1))
 	fi
 	line=$(sql "select string_agg(source || '/' || dataset || '=' || outcome, ' ' order by source, dataset)
@@ -188,9 +316,10 @@ chaos() {
 		;;
 	esac
 
-	log "ingest_run rows started during the outage ($outage_start to $outage_end):"
-	sql "select id, source || '/' || dataset, kind, coalesce(outcome, 'unfinished'), started_at, rows_inserted, replace(coalesce(error, ''), E'\n', ' ')
-		from ingest_run where started_at >= '$outage_start' and started_at < '$outage_end' order by id" |
+	log "ingest_run rows started during the outage ($outage_start to $outage_end), and the in-flight run:"
+	sql "select id, source || '/' || dataset, kind, coalesce(outcome, 'unfinished'), started_at, rows_inserted,
+		replace(coalesce(error, ''), E'\n', ' ') from ingest_run
+		where (started_at >= '$outage_start' and started_at < '$outage_end') or id = $inflight_run order by id" |
 		while IFS='|' read -r id ds kind outcome started ins err; do
 			log "  run $id $ds $kind $outcome started=$started rows_inserted=${ins:-} ${err:+error=$err}"
 		done
@@ -201,6 +330,7 @@ chaos() {
 
 	log "step 7: summary"
 	echo "node stopped:            $node (hosted primary $primary; started again, healthy after $recovery s)"
+	echo "load in flight at stop:  yes, run $inflight_run ($inflight_age s old, $inflight_phase; $inflight_pod_case); final outcome $inflight_outcome, $inflight_rows rows"
 	echo "failover:                $failover s to serving primary $p (limit $FAILOVER_LIMIT s)"
 	echo "runs during the outage:  $runs"
 	echo "rows before and after:   $rows_before -> $rows_after"
