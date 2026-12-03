@@ -39,7 +39,7 @@ resource "random_password" "s3_secret_key" {
   special = false
 }
 
-# What the application reads (envFrom).
+# What the application reads: each key, one by one (secretKeyRef).
 resource "kubernetes_secret_v1" "s3" {
   metadata {
     name      = "ingest-s3"

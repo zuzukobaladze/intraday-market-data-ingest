@@ -1,5 +1,6 @@
 """The declarative description of a source (`source.yaml`) and its loader."""
 
+import re
 from collections.abc import Hashable
 from datetime import timedelta
 from pathlib import Path
@@ -41,7 +42,7 @@ def _number(text: str) -> bool:
 def _cron_part(part: str, lo: int, hi: int) -> bool:
     """One list item: `*`, `n`, `a-b`, optionally with `/step` (not on a single n)."""
     base, slash, step = part.partition("/")
-    if slash and not (_number(step) and int(step) > 0):
+    if slash and not (_number(step) and 0 < int(step) <= hi):
         return False
     if base == "*":
         return True
@@ -53,7 +54,8 @@ def _cron_part(part: str, lo: int, hi: int) -> bool:
 
 
 def _cron(value: str) -> str:
-    fields = value.split()
+    # Spaces and tabs only: str.split() would also split on \x1c-\x1f, Go does not.
+    fields = re.split(r"[ \t]+", value.strip(" \t"))
     if len(fields) != 5:
         raise ValueError(f"not a 5-field cron expression: {value!r}")
     for text, (name, lo, hi) in zip(fields, _CRON_RANGES, strict=True):

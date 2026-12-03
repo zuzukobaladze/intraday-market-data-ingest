@@ -22,23 +22,28 @@ LOADING = "3|loading (its load transaction open), connected to the primary|2026-
 
 
 def stubs(
-    tmp_path: Path, node: str, docker_status: int = 1, inflight: str = LOADING
+    tmp_path: Path,
+    node: str,
+    docker_status: int = 1,
+    inflight: str | None = LOADING,
 ) -> dict[str, str]:
     """kubectl answers `node` to a nodeName query, one source CronJob to a list of all,
-    no CronJob to a label query, `inflight` to the in-flight phase poll, and 1 to
-    anything else; docker logs its arguments and exits with `docker_status`."""
+    no CronJob to a label query, `inflight` to the in-flight phase poll (a failed call
+    when None), and 1 to anything else; docker logs its arguments and exits with
+    `docker_status`."""
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     cronjobs = (
         '{"items": [{"metadata": {"name": "src-ds", '
         '"labels": {"ingest/source": "src", "ingest/dataset": "ds"}}}]}'
     )
+    poll = "exit 1" if inflight is None else f"printf '%s' '{inflight}'"
     (bin_dir / "kubectl").write_text(
         f"#!/bin/sh\ncase \"$*\" in *nodeName*) printf '%s' '{node}' ;; "
         f"*'get cronjobs -o json'*) printf '%s' '{cronjobs}' ;; "
         f"*dry-run*) printf '%s' '{JOB}' ;; *'create -f -'*) cat >/dev/null ;; "
         "*cronjobs*) ;; *status.phase*) printf Running ;; "
-        f"*pg_stat_activity*) printf '%s' '{inflight}' ;; *) printf 1 ;; esac\n"
+        f"*pg_stat_activity*) {poll} ;; *) printf 1 ;; esac\n"
     )
     (bin_dir / "docker").write_text(
         f'#!/bin/sh\necho "$*" >> {tmp_path}/docker.log\nexit {docker_status}\n'
@@ -106,6 +111,16 @@ def test_chaos_stops_nothing_when_the_load_finishes_before_its_transaction_is_se
     r = run([BASH, str(SCRIPTS / "chaos.sh"), env["KC"]], env)
     assert r.returncode == 1, r.stdout + r.stderr
     assert "before its load transaction was seen open" in r.stdout
+    assert not (tmp_path / "docker.log").exists()
+
+
+def test_chaos_ends_the_round_with_a_message_when_the_phase_poll_fails(
+    tmp_path: Path,
+) -> None:
+    env = stubs(tmp_path, "ingest-worker", inflight=None)
+    r = run([BASH, str(SCRIPTS / "chaos.sh"), env["KC"]], env)
+    assert r.returncode == 1, r.stdout + r.stderr
+    assert "FAIL: " in r.stdout and "phase" in r.stdout
     assert not (tmp_path / "docker.log").exists()
 
 
