@@ -4,32 +4,44 @@ id: __SOURCE_ID__
 owner: CHANGE-ME                     # team or person who answers when it breaks
 description: CHANGE-ME               # one sentence: whose data, what it contains
 # enabled: false                     # uncomment to keep it out of `ingest list` and deployment
-terms:                               # read the provider's terms before scraping
-  url: https://CHANGE-ME             # page where the terms are published
-  licence: CHANGE-ME                 # e.g. "CC BY 4.0" or "free to use, attribution"
+terms:                               # read the provider's terms before scraping; terms
+                                     # that ban bots or scraping forbid automated access,
+                                     # even when an open API answers: stop and ask
+  url: https://CHANGE-ME             # page where the terms are published (none: the page
+                                     # where you looked, after the owner decided)
+  licence: CHANGE-ME                 # e.g. "CC BY 4.0"; none found: say so and whose
+                                     # decision it was to use the source anyway
   redistribution: false              # may we republish the data? true only if the terms say so
 http:
   base_url: https://CHANGE-ME        # fetch() paths are relative to this
-  rate_limit_per_minute: 10          # be polite: the client enforces this
+  rate_limit_per_minute: 10          # be polite: the client enforces this. None stated:
+                                     # keep it low and say so in a comment
   # If a key is needed (<ID> is the id in capitals; the source's pods get only this one):
   # auth: {kind: header, name: X-Key, secret_env: INGEST_SECRET_<ID>_KEY}
 datasets:
   change_me:                         # rename (lowercase, underscores); must equal the key in DATASETS in scraper.py
     schedule: "*/15 * * * *"         # cron, when to run
     timezone: Europe/Prague          # IANA zone of the market's delivery days
-    lookback: PT2H                   # how far back each scheduled run re-fetches
+    lookback: PT2H                   # how far back each scheduled run re-fetches: as long
+                                     # as values get revised, and at least one missed run
+                                     # (revisions unknown: say so in a comment)
     freshness: PT1H                  # alert when a series has no new value for longer: the
                                      # longest normal gap between new values of any one
-                                     # series, plus a margin (once a day needs over P1D)
+                                     # series (publication interval + provider's delay +
+                                     # schedule interval), plus a margin (once a day needs
+                                     # over P1D)
     # lookahead: PT24H               # if the data covers future periods, how far ahead
     period_indexed: false            # true if the source numbers periods 1..N of a local
                                      # day; then a clock-change fixture is required
-    series:                          # one entry per (area, variable) the parser may emit
-      - area: CZ                     # quote codes YAML reads as true/false: area: "NO"
+    series:                          # one entry per (area, variable) the parser may emit;
+                                     # successive runs of a product are separate series
+      - area: CZ                     # bidding-zone code (a border: FROM>TO, e.g. CZ>DE-LU);
+                                     # quote codes YAML reads as true/false: area: "NO"
         variable: CHANGE-ME              # e.g. dayahead_price
         unit: CHANGE-ME                  # e.g. EUR/MWh
         resolution: PT15M
         min: -500                    # market or physical limits, not the observed range:
         max: 4000                    # one value outside min..max fails the whole run.
-                                     # No known limit: a loose sanity guard with a comment
-                                     # saying so, or stop and ask; never the observed range.
+                                     # No known limit (e.g. a price that is a cost divided
+                                     # by a volume): a loose sanity guard with a comment
+                                     # saying why, or stop and ask; never the observed range.

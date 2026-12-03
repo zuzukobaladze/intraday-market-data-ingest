@@ -1,5 +1,5 @@
-.PHONY: check check-deploy fmt test-integration db s3 image up down smoke chaos backfill grafana \
-	proof-run ai-review
+.PHONY: check check-deploy fmt test-integration run-dev db s3 image up down smoke chaos backfill \
+	grafana proof-run ai-review
 
 check:
 	uv run ruff format --check
@@ -115,16 +115,24 @@ ai-review:
 export DATABASE_URL ?= postgresql://ingest:ingest@localhost:54329/ingest
 
 # Throwaway values for the local SeaweedFS container only; not secrets. Plain `=` so a
-# developer's real AWS credentials are never inherited. Only these two targets get them.
-test-integration s3: export AWS_ENDPOINT_URL_S3 = http://localhost:58333
-test-integration s3: export AWS_ACCESS_KEY_ID = ingest-dev
-test-integration s3: export AWS_SECRET_ACCESS_KEY = ingest-dev-secret
-test-integration s3: export AWS_DEFAULT_REGION = us-east-1
-test-integration s3: export INGEST_RAW_S3_BUCKET = ingest-raw
+# developer's real AWS credentials are never inherited. Only these three targets get them.
+test-integration s3 run-dev: export AWS_ENDPOINT_URL_S3 = http://localhost:58333
+test-integration s3 run-dev: export AWS_ACCESS_KEY_ID = ingest-dev
+test-integration s3 run-dev: export AWS_SECRET_ACCESS_KEY = ingest-dev-secret
+test-integration s3 run-dev: export AWS_DEFAULT_REGION = us-east-1
+test-integration s3 run-dev: export INGEST_RAW_S3_BUCKET = ingest-raw
 test-integration: export INGEST_REQUIRE_S3 = 1
 
 test-integration:
 	uv run pytest -m integration
+
+# One scheduled run of a dataset against the dev containers (make db s3): live fetch,
+# payloads to the dev bucket, rows to the dev database.
+# make run-dev SOURCE=<source> DATASET=<dataset>
+run-dev:
+	$(if $(and $(SOURCE),$(DATASET)),,$(error usage: make run-dev SOURCE=<source> DATASET=<dataset>))
+	@uv run ingest migrate
+	uv run ingest run $(SOURCE) $(DATASET)
 
 db:
 	@if docker inspect ingest-dev-db >/dev/null 2>&1; then \

@@ -47,10 +47,13 @@ Write plain Markdown. Do not repeat this rubric.
    only against what the quantity can be by its definition, not against the fixtures:
    a quantity with no market limit (imbalance and settlement prices, costs, spreads, any
    value that is a cost divided by a volume) can be many times its usual size in one
-   period, and one value outside the bounds fails the whole run. For each such series,
-   does the change state what the quantity is and why the bound holds? If not, answer
-   No and name the series. Look at every series' `min`/`max` and the comments beside
-   them in `source.yaml`, and the values in the fixtures.
+   period, and one value outside the bounds fails the whole run. For such a quantity a
+   loose guard (orders of magnitude above any value seen) is the right answer, not a
+   fault: answer No only when a real value could reach the bound, or when the comment
+   does not say what the quantity is and why the bound holds; name the series. A
+   physical quantity gets a physical limit (a capacity, a peak load). Look at every
+   series' `min`/`max` and the comments beside them in `source.yaml`, and the values in
+   the fixtures.
 
 4. **Freshness.** Is each dataset's `freshness` at least the longest normal gap between
    new values of any one of its series, plus a margin, rather than the dataset's
@@ -77,11 +80,12 @@ Write plain Markdown. Do not repeat this rubric.
    abbreviation, or that needs the provider's documentation to decode. Look at the
    `series` in `source.yaml` and how `parse` maps provider fields to variables.
 
-8. **Not published vs error.** Does `parse` tell "not published yet" from an error by
-   the document's shape (a specific structure the provider uses for no data), and raise
-   `ParseError` for anything else unexpected, instead of returning nothing for any
-   empty, unknown or malformed document? Look at the first checks in `parse` and the
-   `not-published*` fixtures.
+8. **Not published vs error.** Does every dataset have a `not-published*` fixture, a
+   real recorded answer for a day or period without data yet? Does `parse` tell "not
+   published yet" from an error by the document's shape (a specific structure the
+   provider uses for no data), and raise `ParseError` for anything else unexpected,
+   instead of returning nothing for any empty, unknown or malformed document? Look at
+   the fixture names, the first checks in `parse` and the `not-published*` fixtures.
 
 9. **Rate limit.** If every dataset of the source fires in the same minute, does the
    total number of requests stay within `rate_limit_per_minute`? Count requests per run

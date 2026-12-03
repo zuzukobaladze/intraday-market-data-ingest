@@ -166,6 +166,9 @@ def example(
     return discover(tmp_path)["example"]
 
 
+NOT_PUBLISHED_DAY = date(2031, 1, 1)  # after the example's generated data ends
+
+
 def record_both(src: LoadedSource) -> None:
     record(src, "prices", date(2026, 6, 10), "normal", client(src))
     record(src, "prices", date(2026, 10, 25), "clock-change-autumn", client(src))
@@ -174,6 +177,7 @@ def record_both(src: LoadedSource) -> None:
 def test_unpatched_example_copy_passes_the_whole_contract(tmp_path: Path) -> None:
     src = example(tmp_path)
     record_both(src)
+    record(src, "prices", NOT_PUBLISHED_DAY, "not-published", client(src))
     golden(src, "prices", None)
     for name in dir(checks):
         fn = getattr(checks, name)
@@ -443,6 +447,125 @@ def test_scaffolded_source_rejects_non_payloads(tmp_path: Path) -> None:
     src = discover(tmp_path)["foo"]
     checks.parse_rejects_non_payloads(src, "change_me")
     checks.fetch_covers_the_scheduled_window(src, "change_me")
+
+
+def test_a_not_published_answer_must_be_recorded(tmp_path: Path) -> None:
+    src = example(tmp_path)
+    record_both(src)
+    hint = (
+        r"(?s)no 'not-published' fixture.*"
+        r"ingest record example prices --date .* --name not-published.*error"
+    )
+    with pytest.raises(AssertionError, match=hint):
+        checks.dataset_shows_a_not_published_answer(src, "prices")
+    record(src, "prices", NOT_PUBLISHED_DAY, "not-published", client(src))
+    checks.dataset_shows_a_not_published_answer(src, "prices")
+
+
+def test_a_not_published_fixture_must_parse_to_nothing(tmp_path: Path) -> None:
+    src = demo(tmp_path, [b"1.5"])
+    record(src, "prices", date(2026, 1, 2), "not-published", client(src))
+    with pytest.raises(AssertionError, match=r"1 observations for 'not-published'"):
+        checks.dataset_shows_a_not_published_answer(src, "prices")
+    src = example(
+        tmp_path / "ex",
+        old="        for line in lines[1:]:",
+        new="        if len(lines) == 1:\n            raise ParseError('no rows')\n"
+        "        for line in lines[1:]:",
+    )
+    record(src, "prices", NOT_PUBLISHED_DAY, "not-published", client(src))
+    with pytest.raises(AssertionError, match=r"(?s)raised ParseError.*return nothing"):
+        checks.dataset_shows_a_not_published_answer(src, "prices")
+
+
+# A dataset whose fetch splits each local day into two requests (local 00-12, 12-24),
+# with a null value on every full hour. {end} computes the end of a slot.
+SLOTS = """\
+from datetime import UTC, datetime, time, timedelta
+from zoneinfo import ZoneInfo
+
+from ingest.sdk import Observation, ParseError
+
+TZ = ZoneInfo("Europe/Prague")
+
+
+class Prices:
+    def fetch(self, window, client):
+        for day in window.local_days("Europe/Prague"):
+            nxt = day + timedelta(days=1)
+            edges = [(day, time(0)), (day, time(12)), (nxt, time(0))]
+            for first, last in zip(edges, edges[1:]):
+                start = datetime.combine(*first, TZ).astimezone(UTC)
+                end = {end}
+                lines, t = [], start
+                while t < end:
+                    lines.append(f"{{t.isoformat()}},{{'' if t.minute == 0 else 1}}")
+                    t += timedelta(minutes=15)
+                yield client.local_payload(
+                    "\\n".join(lines).encode(), media_type="text/csv",
+                    url=f"https://example.com/p?from={{start.isoformat()}}",
+                )
+
+    def parse(self, raw):
+        if not raw.content.strip() or raw.content.lstrip().startswith(b"<"):
+            raise ParseError("not the expected CSV")
+        for line in raw.content.decode().splitlines():
+            t, v = line.split(",")
+            yield Observation(
+                area="CZ", variable="price", delivery_start=datetime.fromisoformat(t),
+                value=float(v) if v else None,
+            )
+
+
+DATASETS = {{"prices": Prices()}}
+"""
+RIGHT_END = "datetime.combine(*last, TZ).astimezone(UTC)"
+
+
+def slots(
+    tmp_path: Path, end: str = RIGHT_END, clock_change: bool = True
+) -> LoadedSource:
+    d = tmp_path / "demo"
+    d.mkdir(parents=True)
+    (d / "source.yaml").write_text(SOURCE_YAML)
+    (d / "scraper.py").write_text(SLOTS.format(end=end))
+    src = discover(tmp_path)["demo"]
+    record(src, "prices", date(2026, 6, 10), "normal", client(src))
+    if clock_change:
+        record(src, "prices", date(2026, 10, 25), "clock-change", client(src))
+    return src
+
+
+def test_golden_summary_totals_a_split_day_and_counts_nulls(tmp_path: Path) -> None:
+    summary = golden(slots(tmp_path), "prices", None)
+    assert "  CZ/price: 48 of 96 periods, 12 null, min 1.0, max 1.0" in summary
+    assert "normal + normal-2 (2026-06-10), per day: 96 observations" in summary
+    assert "  CZ/price: 96 of 96 periods, 24 null, min 1.0, max 1.0" in summary
+    assert "clock-change + clock-change-2 (2026-10-25), per day" in summary
+    assert "  CZ/price: 100 of 100 periods, 25 null" in summary
+
+
+def test_multi_request_dataset_needs_a_clock_change_day(tmp_path: Path) -> None:
+    src = slots(tmp_path, clock_change=False)
+    hint = r"(?s)normal-2.*clock-change day.*ingest record demo prices --date"
+    with pytest.raises(AssertionError, match=hint):
+        checks.multi_request_dataset_has_clock_change_fixtures(src, "prices")
+    checks.multi_request_dataset_has_clock_change_fixtures(
+        slots(tmp_path / "ok"), "prices"
+    )
+
+
+def test_slots_that_assume_a_24_hour_day_are_caught(tmp_path: Path) -> None:
+    # Slot edges computed in UTC: on the 25-hour day an hour is missing ...
+    src = slots(tmp_path / "gap", end="start + timedelta(hours=12)")
+    with pytest.raises(
+        AssertionError, match=r"(?s)2026-10-25.*96 of 100.*fetch splits"
+    ):
+        checks.multi_request_dataset_has_clock_change_fixtures(src, "prices")
+    # ... or two requests return the same periods.
+    src = slots(tmp_path / "overlap", end="start + timedelta(hours=14)")
+    with pytest.raises(AssertionError, match=r"(?s)2026-10-25.*4 periods twice"):
+        checks.multi_request_dataset_has_clock_change_fixtures(src, "prices")
 
 
 def test_hand_edited_fixture_says_to_record_again(tmp_path: Path) -> None:
