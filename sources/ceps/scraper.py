@@ -219,7 +219,7 @@ DATASETS = {
         "AktualniSystemovaOdchylkaCR",
         {"Aktuální odchylka [MW]": "system_imbalance"},
     ),
-    "balancing_energy_activation": Minutes(
+    "activated_balancing_power": Minutes(
         "AktivaceSVRvCR",
         {
             "aFRR+ [MW]": "afrr_up_activation",

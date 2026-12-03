@@ -26,8 +26,7 @@ datasets:
       # (~2,200 MW) with margin, low enough to catch a x10 error of any reading
       # above 500 MW.
       - {area: CZ, variable: system_imbalance, unit: MW, resolution: PT1M, min: -5000, max: 5000}
-  balancing_energy_activation:
-    # Despite the name: average activated balancing POWER per minute, in MW.
+  activated_balancing_power:  # average activated balancing power per minute, in MW
     schedule: "*/15 * * * *"
     timezone: Europe/Prague
     lookback: PT2H
@@ -55,7 +54,10 @@ datasets:
     freshness: PT1H30M
     period_indexed: true  # local day plus quarter-hour labels, in order
     series:
-      # No published limit for the imbalance price. Sanity guard: about 2.7 times the
-      # harmonised balancing energy price limit (15,000 EUR/MWh, ~375,000 Kč/MWh),
-      # which the imbalance price is not formally bound by.
-      - {area: CZ, variable: imbalance_price_estimate, unit: Kč/MWh, resolution: PT15M, min: -1000000, max: 1000000}
+      # ČEPS's estimate of the imbalance settlement price: a balancing cost divided by
+      # the system imbalance volume, so it has no upper limit and spikes when the
+      # imbalance is near zero (276,210 on the ordinary recorded day). Only a loose
+      # sanity guard, the same ±1e9 as OTE's unbounded price series: a ±1e6 cap on
+      # the same market's imbalance price failed every live run (OTE price_ware
+      # 8,258,397.43 CZK/MWh; docs/friction-log.md, entry of 2026-12-02).
+      - {area: CZ, variable: imbalance_price_estimate, unit: Kč/MWh, resolution: PT15M, min: -1000000000, max: 1000000000}
