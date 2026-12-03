@@ -1,3 +1,16 @@
+# Advisory review of the OTE source commit, 2026-12-03
+
+Provenance (read before the result):
+
+- Change reviewed: the commit that added `sources/ote/`, `5547ece^..5547ece` (a single commit, so the two-dot and merge-base forms are the same range).
+- Command: `make ai-review BASE=5547ece^ HEAD=5547ece`. At the time the target ran `claude -p --safe-mode --tools "" --strict-mcp-config --no-session-persistence` with plain text output.
+- Rubric: `docs/review-rubric.md` as committed in 583e22b.
+- **This is the second run on this commit, not an out-of-sample result.** Question 3 (bounds) was rewritten after the first run on the same commit. That run judged the imbalance price guards (±1e6 CZK/MWh) "wide" against the fixture values and missed the bounds problem that failed on the first live outlier. The first run's output is not kept.
+- Model: not recorded. The target did not print the model then (it does now). It was the CLI default; the canary sessions run minutes earlier reported claude-opus-5-5 as that default.
+- The quoted provider values are a few from the fixtures already committed in `sources/ote/fixtures/`.
+
+Output, verbatim:
+
 ADVISORY REVIEW (not a gate)
 5547ece^..5547ece, 59 changed files, rubric docs/review-rubric.md
 

@@ -355,6 +355,8 @@ STREAM = [
 RENDERED = f"""
 Model: stub-model
 
+Auto-memory: none
+
 ## Assistant
 
 I will write the probe.
@@ -409,57 +411,66 @@ Done.
 """
 
 
+GIT_ENV = {
+    "HOME": "/nonexistent",
+    "GIT_CONFIG_GLOBAL": "/dev/null",
+    "GIT_CONFIG_NOSYSTEM": "1",
+    "GIT_AUTHOR_NAME": "t",
+    "GIT_AUTHOR_EMAIL": "t@example.invalid",
+    "GIT_COMMITTER_NAME": "t",
+    "GIT_COMMITTER_EMAIL": "t@example.invalid",
+}
+
+
+def git(env: dict[str, str], cwd: Path, *args: str) -> str:
+    r = subprocess.run(
+        ["git", *args], cwd=cwd, env=env, check=True, capture_output=True, text=True
+    )
+    return r.stdout
+
+
 def proof_repo(
-    tmp_path: Path, origin_files: dict[str, str] | None = None
+    tmp_path: Path,
+    origin_files: dict[str, str] | None = None,
+    stream: str | None = None,
+    then: str = "",
 ) -> dict[str, str]:
     """A clone (tmp_path/repo) of a bare origin whose main holds `origin_files`, and an
-    environment whose `claude` is a stub: it records its working directory, arguments
-    and environment, then prints STREAM."""
-    env = {
-        "PATH": f"{tmp_path / 'bin'}:/usr/bin:/bin",
-        "HOME": str(tmp_path),
-        "GIT_CONFIG_GLOBAL": "/dev/null",
-        "GIT_CONFIG_NOSYSTEM": "1",
-        "GIT_AUTHOR_NAME": "t",
-        "GIT_AUTHOR_EMAIL": "t@example.invalid",
-        "GIT_COMMITTER_NAME": "t",
-        "GIT_COMMITTER_EMAIL": "t@example.invalid",
-    }
-
-    def git(*args: str, cwd: Path = tmp_path) -> None:
-        subprocess.run(
-            ["git", *args], cwd=cwd, env=env, check=True, capture_output=True
-        )
-
-    git("init", "--bare", "-b", "main", "origin.git")
-    git("clone", "origin.git", "repo")
+    environment whose `claude` is a stub: it records its working directory, arguments,
+    environment and standard input, prints `stream` (STREAM by default), then runs
+    `then`."""
+    env = GIT_ENV | {"PATH": f"{tmp_path / 'bin'}:/usr/bin:/bin", "HOME": str(tmp_path)}
+    git(env, tmp_path, "init", "--bare", "-b", "main", "origin.git")
+    git(env, tmp_path, "clone", "origin.git", "repo")
     repo = tmp_path / "repo"
     for name, text in {"README": "x\n", **(origin_files or {})}.items():
         (repo / name).parent.mkdir(parents=True, exist_ok=True)
         (repo / name).write_text(text)
-        git("add", "-f", name, cwd=repo)
-    git("commit", "-m", "init", cwd=repo)
-    git("push", "origin", "main", cwd=repo)
-    (tmp_path / "stream.jsonl").write_text(
-        "".join(json.dumps(e) + "\n" for e in STREAM)
-    )
+        git(env, repo, "add", "-f", name)
+    git(env, repo, "commit", "-m", "init")
+    git(env, repo, "push", "origin", "main")
+    if stream is None:
+        stream = "".join(json.dumps(e) + "\n" for e in STREAM)
+    (tmp_path / "stream.jsonl").write_text(stream)
     (tmp_path / "bin").mkdir()
     stub = tmp_path / "bin" / "claude"
     stub.write_text(
         f"#!/bin/sh\n{{ pwd -P; printf '%s\\n' \"$@\"; }} > {tmp_path}/claude.args\n"
-        f"env > {tmp_path}/claude.env\ncat {tmp_path}/stream.jsonl\n"
+        f"env > {tmp_path}/claude.env\ncat > {tmp_path}/claude.stdin\n"
+        f"cat {tmp_path}/stream.jsonl\n{then}\n"
     )
     stub.chmod(0o755)
     return env
 
 
 def proof_run(
-    tmp_path: Path, env: dict[str, str], *args: str
+    tmp_path: Path, env: dict[str, str], *args: str, cwd: Path | None = None
 ) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [BASH, str(PROOF), *args],
         env=env,
-        cwd=tmp_path / "repo",
+        cwd=cwd or tmp_path / "repo",
+        input="a prompt on stdin must not reach the session\n",
         capture_output=True,
         text=True,
         check=False,
@@ -476,6 +487,15 @@ def test_proof_run_needs_a_name_and_a_prompt(
     assert r.stderr.splitlines() == [
         'proof-run: usage: make proof-run NAME=<slug> PROMPT="<one line>"'
     ]
+    assert not (tmp_path / "claude.args").exists()
+
+
+@pytest.mark.parametrize("slug", ["Bad_Name", "-x", "x-", "a/b", "x y"])
+def test_proof_run_refuses_a_malformed_slug(tmp_path: Path, slug: str) -> None:
+    env = proof_repo(tmp_path)
+    r = proof_run(tmp_path, env, slug, PROMPT)
+    assert r.returncode == 2
+    assert "use a-z, 0-9 and -" in r.stderr
     assert not (tmp_path / "claude.args").exists()
 
 
@@ -497,6 +517,37 @@ def test_make_proof_run_names_missing_variables(missing: str) -> None:
     assert "usage: make proof-run NAME=<slug>" in r.stderr
 
 
+def test_make_proof_run_passes_values_unexpanded(tmp_path: Path) -> None:
+    """Make neither expands `$` in the values nor runs a $(shell ...) in them. Run with
+    this Makefile from a scratch directory whose tools/proof-run.sh records what it
+    gets."""
+    (tmp_path / "tools").mkdir()
+    stub = tmp_path / "tools" / "proof-run.sh"
+    stub.write_text(
+        f"#!/bin/sh\nprintf '%s\\n' \"$@\" > {tmp_path}/args\nenv > {tmp_path}/env\n"
+    )
+    stub.chmod(0o755)
+    prompt = f"use $HOME and $(shell touch {tmp_path}/ran) $$x"
+    make = shutil.which("make") or "make"
+    r = subprocess.run(
+        [
+            *(make, "-s", "-f", str(ROOT / "Makefile"), "proof-run", "NAME=x"),
+            *(f"PROMPT={prompt}", "MODEL=m$(x)", "MINUTES=7"),
+        ],
+        env={"PATH": "/usr/bin:/bin"},
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=tmp_path,
+    )
+    assert r.returncode == 0, r.stderr
+    assert (tmp_path / "args").read_text().splitlines() == ["x", prompt]
+    env = (tmp_path / "env").read_text().splitlines()
+    assert "MODEL=m$(x)" in env and "MINUTES=7" in env
+    assert not [v for v in env if v.startswith(("NAME=", "PROMPT="))]
+    assert not (tmp_path / "ran").exists()
+
+
 @pytest.mark.parametrize("value", ["1", "0", ""])
 def test_proof_run_refuses_a_shared_change_session(tmp_path: Path, value: str) -> None:
     env = proof_repo(tmp_path) | {"INGEST_SHARED_CHANGE": value}
@@ -516,6 +567,16 @@ def test_proof_run_refuses_an_existing_worktree(tmp_path: Path) -> None:
     assert not (tmp_path / "claude.args").exists()
 
 
+def test_proof_run_refuses_an_existing_branch(tmp_path: Path) -> None:
+    env = proof_repo(tmp_path)
+    git(env, tmp_path / "repo", "branch", "proof/x")
+    r = proof_run(tmp_path, env, "x", PROMPT)
+    assert r.returncode == 2
+    assert "branch proof/x already exists" in r.stderr
+    assert not (tmp_path / "repo-proof-x").exists()
+    assert not (tmp_path / "claude.args").exists()
+
+
 def test_proof_run_refuses_settings_local_in_the_worktree(tmp_path: Path) -> None:
     # Force-added on main, so the fresh worktree gets it despite .gitignore.
     local = '{"env": {"INGEST_SHARED_CHANGE": "1"}}'
@@ -529,7 +590,8 @@ def test_proof_run_refuses_settings_local_in_the_worktree(tmp_path: Path) -> Non
 def test_proof_run_runs_one_session_in_a_fresh_worktree_and_renders_it(
     tmp_path: Path,
 ) -> None:
-    env = proof_repo(tmp_path) | {"CLAUDE_CODE_SIMPLE": "1", "CLAUDECODE": "1"}
+    host = {"CLAUDE_CODE_SIMPLE": "1", "CLAUDECODE": "1", "GH_TOKEN": "x"}
+    env = proof_repo(tmp_path) | host
     r = proof_run(tmp_path, env, "x", PROMPT)
     assert r.returncode == 0, r.stdout + r.stderr
     wt = (tmp_path / "repo-proof-x").resolve()
@@ -537,24 +599,50 @@ def test_proof_run_runs_one_session_in_a_fresh_worktree_and_renders_it(
     assert args[0] == str(wt)
     assert args[1:3] == ["-p", "--output-format"]
     assert args[-2:] == ["--", PROMPT]
+    assert args[args.index("--setting-sources") + 1] == "project"
+    settings = json.loads(args[args.index("--settings") + 1])
+    user = tmp_path / ".claude"  # HOME is tmp_path
+    assert settings == {"claudeMdExcludes": [f"{user}/CLAUDE.md", f"{user}/rules/**"]}
+    assert "--strict-mcp-config" in args and "--no-session-persistence" in args
     for rule in ["Bash(git push *)", "Bash(docker *)", "Bash(make up)"]:
         assert rule in args
     assert "--model" not in args
-    session_env = (tmp_path / "claude.env").read_text().splitlines()
-    assert "KUBECONFIG=/dev/null" in session_env
-    assert not [v for v in session_env if v.startswith("CLAUDE")]
-    git = ["git", "-C", str(wt)]
-    branch = subprocess.run(
-        [*git, "branch", "--show-current"], env=env, capture_output=True, text=True
+    assert (tmp_path / "claude.stdin").read_text() == ""
+    session = dict(
+        line.split("=", 1)
+        for line in (tmp_path / "claude.env").read_text().splitlines()
     )
-    assert branch.stdout.strip() == "proof/x"
-    remote = subprocess.run(
-        [*git, "ls-remote", "--heads", "origin"],
-        env=env,
+    # Host session variables and the gh token are gone; auto-memory is off.
+    assert [k for k in session if k.startswith("CLAUDE")] == [
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY"
+    ]
+    assert session["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] == "1"
+    assert "GH_TOKEN" not in session
+    assert session["KUBECONFIG"] == "/dev/null"
+    assert session["GH_CONFIG_DIR"] and session["GIT_TERMINAL_PROMPT"] == "0"
+    # In the session's environment git has no credential helper and no ssh, but local
+    # work still succeeds.
+    assert git(session, wt, "config", "--get-all", "credential.helper") == "\n"
+    ssh = subprocess.run(
+        ["git", "ls-remote", "ssh://example.invalid/x"],
+        cwd=wt,
+        env=session,
         capture_output=True,
         text=True,
     )
-    assert remote.stdout.count("refs/heads/") == 1  # main only: nothing pushed
+    assert ssh.returncode != 0 and "ssh is off in this session" in ssh.stderr
+    push = subprocess.run(
+        ["git", "push", "origin", "proof/x"],
+        cwd=wt,
+        env=session,
+        capture_output=True,
+        text=True,
+    )
+    assert push.returncode != 0
+    git(session, wt, "commit", "--allow-empty", "-m", "local work")
+    assert git(env, wt, "branch", "--show-current").strip() == "proof/x"
+    heads = git(env, wt, "ls-remote", "--heads", "origin")
+    assert heads.count("refs/heads/") == 1  # main only: nothing pushed
     runs = tmp_path / "repo-proof-runs"
     assert (runs / "x.jsonl").read_text() == (tmp_path / "stream.jsonl").read_text()
     out = r.stdout
@@ -567,6 +655,41 @@ def test_proof_run_runs_one_session_in_a_fresh_worktree_and_renders_it(
     assert (runs / "x.md").read_text() == header + RENDERED
 
 
+def test_proof_run_reports_a_session_stopped_by_the_time_limit(tmp_path: Path) -> None:
+    init = json.dumps(STREAM[0])
+    partial = '{"type": "assistant", "message": {"content": [{"type": "te'
+    env = proof_repo(tmp_path, stream=f"{init}\n{partial}", then="exec sleep 30")
+    r = proof_run(tmp_path, env | {"LIMIT_SECONDS": "1"}, "x", PROMPT)
+    assert r.returncode == 142, r.stdout + r.stderr
+    runs = tmp_path / "repo-proof-runs"
+    assert "stopped:    the 1 s limit was reached" in r.stdout
+    assert "model:      stub-model" in r.stdout
+    assert f"transcript: {runs / 'x.jsonl'}" in r.stdout
+    assert f"rendered:   {runs / 'x.md'}" in r.stdout
+    md = (runs / "x.md").read_text()
+    assert md.endswith(f"## Unparsed line\n\n```\n{partial}\n```\n")
+
+
+@pytest.mark.parametrize("line", ["[]", "null", "3", '"text"'])
+def test_proof_run_keeps_json_that_is_not_an_event(tmp_path: Path, line: str) -> None:
+    env = proof_repo(tmp_path, stream=line + "\n")
+    r = proof_run(tmp_path, env, "x", PROMPT)
+    assert r.returncode == 0, r.stdout + r.stderr
+    md = (tmp_path / "repo-proof-runs" / "x.md").read_text()
+    assert md.endswith(f"## Unparsed line\n\n```\n{line}\n```\n")
+
+
+def test_proof_run_from_a_linked_worktree_places_everything_beside_the_main_checkout(
+    tmp_path: Path,
+) -> None:
+    env = proof_repo(tmp_path)
+    git(env, tmp_path / "repo", "worktree", "add", "-q", "../repo/nested/linked")
+    r = proof_run(tmp_path, env, "x", PROMPT, cwd=tmp_path / "repo/nested/linked")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert (tmp_path / "repo-proof-x").is_dir()
+    assert (tmp_path / "repo-proof-runs" / "x.md").is_file()
+
+
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
 
@@ -574,15 +697,14 @@ EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
     ("args", "why"),
     [
         ([], "BASE is not set"),
-        (["BASE=HEAD"], "no changed files between HEAD and HEAD"),
-        (["BASE=no-such-ref"], "git diff"),
+        (["BASE=-x"], "claude not found on PATH"),
         # git's empty tree: a base every checkout has, even a shallow one
         ([f"BASE={EMPTY_TREE}"], "claude not found on PATH"),
     ],
 )
 def test_ai_review_is_never_a_gate(args: list[str], why: str) -> None:
     """It always exits 0; when it cannot run, its output says why (here no `claude`
-    on PATH, so no session is started)."""
+    on PATH, so no session is started and no diff is built)."""
     make = shutil.which("make") or "make"
     r = subprocess.run(
         [make, "-s", "ai-review", *args],
@@ -595,3 +717,71 @@ def test_ai_review_is_never_a_gate(args: list[str], why: str) -> None:
     assert r.returncode == 0, r.stderr
     assert r.stdout.startswith("ADVISORY REVIEW (not a gate)\n")
     assert "The review could not run: " in r.stdout and why in r.stdout
+
+
+def review_repo(tmp_path: Path, answer: str) -> dict[str, str]:
+    """A repository where branch `feature` adds sources/new/scraper.py and main then
+    moves on (adds other.txt), and a stub `claude` that saves its input and prints
+    `answer`."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "claude").write_text(
+        f"#!/bin/sh\ncat > {tmp_path}/input\nprintf '%s' '{answer}'\n"
+    )
+    (bin_dir / "claude").chmod(0o755)
+    env = GIT_ENV | {"PATH": f"{bin_dir}:/usr/bin:/bin"}
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git(env, repo, "init", "-q", "-b", "main")
+    (repo / "README").write_text("x\n")
+    git(env, repo, "add", ".")
+    git(env, repo, "commit", "-qm", "init")
+    git(env, repo, "checkout", "-qb", "feature")
+    (repo / "sources" / "new").mkdir(parents=True)
+    (repo / "sources" / "new" / "scraper.py").write_text("VALUE = 1\n")
+    git(env, repo, "add", ".")
+    git(env, repo, "commit", "-qm", "source")
+    git(env, repo, "checkout", "-q", "main")
+    (repo / "other.txt").write_text("only on main\n")
+    git(env, repo, "add", ".")
+    git(env, repo, "commit", "-qm", "main moves on")
+    (repo / "docs").mkdir()
+    shutil.copy(ROOT / "docs" / "review-rubric.md", repo / "docs")
+    return env
+
+
+def ai_review(
+    tmp_path: Path, env: dict[str, str], *args: str
+) -> subprocess.CompletedProcess[str]:
+    make = shutil.which("make") or "make"
+    return subprocess.run(
+        [make, "-s", "-f", str(ROOT / "Makefile"), "ai-review", *args],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=tmp_path / "repo",
+    )
+
+
+def test_ai_review_reviews_the_change_against_its_merge_base(tmp_path: Path) -> None:
+    answer = json.dumps({"result": "1. Terms: Yes", "modelUsage": {"stub-model": {}}})
+    env = review_repo(tmp_path, answer)
+    r = ai_review(tmp_path, env, "BASE=main", "HEAD=feature")
+    assert r.returncode == 0, r.stderr
+    lines = r.stdout.splitlines()
+    assert lines[0] == "ADVISORY REVIEW (not a gate)"
+    assert lines[1].startswith("change main...feature (1 files); rubric ")
+    assert "model: stub-model" in lines
+    assert lines[-1] == "1. Terms: Yes"
+    sent = (tmp_path / "input").read_text()
+    assert sent.startswith((ROOT / "docs" / "review-rubric.md").read_text())
+    assert "## sources/new/scraper.py at feature\n\n    1  VALUE = 1" in sent
+    assert "other.txt" not in sent  # changed only on main
+
+
+def test_ai_review_says_when_claude_fails(tmp_path: Path) -> None:
+    env = review_repo(tmp_path, json.dumps({"is_error": True, "result": "limit"}))
+    r = ai_review(tmp_path, env, "BASE=main", "HEAD=feature")
+    assert r.returncode == 0, r.stderr
+    assert "The review could not run: claude exited 0" in r.stdout
