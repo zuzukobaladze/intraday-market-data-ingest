@@ -16,7 +16,9 @@ datasets:
     schedule: "*/15 * * * *"         # cron, when to run
     timezone: Europe/Prague          # IANA zone of the market's delivery days
     lookback: PT2H                   # how far back each scheduled run re-fetches
-    freshness: PT1H                  # alert when data is older than this
+    freshness: PT1H                  # alert when a series has no new value for longer: the
+                                     # longest normal gap between new values of any one
+                                     # series, plus a margin (once a day needs over P1D)
     # lookahead: PT24H               # if the data covers future periods, how far ahead
     period_indexed: false            # true if the source numbers periods 1..N of a local
                                      # day; then a clock-change fixture is required

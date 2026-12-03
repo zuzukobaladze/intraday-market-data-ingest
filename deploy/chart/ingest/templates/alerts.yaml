@@ -30,27 +30,35 @@ spec:
           annotations:
             summary: {{ printf "CronJob %s has not succeeded for over %d seconds" .name (int $threshold) | quote }}
         {{- end }}
-        # Per series: no new value for longer than the manifest's freshness. A series with
-        # no rows exports no age sample, so it cannot fire; the CronJob alert covers a
-        # dataset that never loaded.
-        # The absent() arm: no freshness target at all means the exporter or its database
-        # target (the read-only service, replicas only) is down, so the same alert fires
-        # rather than going silent. On a fresh install it is pending until the first run
-        # writes a target (within one schedule, 5 minutes for OTE), short of the `for`.
-        # Known limits: a dataset removed from the manifests keeps its series' target, so
-        # this fires for it until someone runs `update series set freshness = null where
-        # source = ... and dataset = ...`. And series_staleness looks for the newest
-        # known_at in deliveries of the last 31 days first: when the newest learning was a
-        # revision to an older delivery the age is overstated (a false stale, never a
-        # missed one).
+        # Per series of each job's dataset: no new value for longer than the manifest's
+        # freshness. Only scheduled datasets have a rule, so the probe's example/prices
+        # (run by hand) and a dataset removed from the manifests never alert, whatever
+        # target their series keep. A series with no rows exports no age sample, so it
+        # cannot fire; the CronJob alert covers a dataset that never loaded.
+        # Known limit: series_staleness looks for the newest known_at in deliveries of the
+        # last 31 days first: when the newest learning was a revision to an older delivery
+        # the age is overstated (a false stale, never a missed one).
+        {{- range .Values.jobs }}
+        {{- $sel := printf "source=%q, dataset=%q" .source .dataset }}
         - alert: IngestSeriesStale
           expr: >-
-            (ingest_series_age_seconds > on (source, dataset, area, variable)
-            ingest_series_freshness_target_seconds)
-            or on () absent(ingest_series_freshness_target_seconds)
+            ingest_series_age_seconds{ {{- $sel -}} } > on (source, dataset, area, variable)
+            ingest_series_freshness_target_seconds{ {{- $sel -}} }
           for: 10m
           labels:
             severity: warning
           annotations:
-            summary: "{{`{{ if $labels.variable }}{{ $labels.source }}/{{ $labels.dataset }} {{ $labels.area }} {{ $labels.variable }}: no new value for longer than the manifest's freshness{{ else }}No series freshness metrics at all: the SQL exporter or its database target (ingest-db-ro) is down, so staleness is not being checked{{ end }}`}}"
+            summary: "{{`{{ $labels.source }}/{{ $labels.dataset }} {{ $labels.area }} {{ $labels.variable }}: no new value for longer than the manifest's freshness`}}"
+        {{- end }}
+        # No freshness target at all means the exporter or its database target (the
+        # read-only service, replicas only) is down, so the same alert fires rather than
+        # going silent. On a fresh install it is pending until the first run writes a
+        # target (within one schedule, 5 minutes for OTE), short of the `for`.
+        - alert: IngestSeriesStale
+          expr: absent(ingest_series_freshness_target_seconds)
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "No series freshness metrics at all: the SQL exporter or its database target (ingest-db-ro) is down, so staleness is not being checked"
 {{- end }}

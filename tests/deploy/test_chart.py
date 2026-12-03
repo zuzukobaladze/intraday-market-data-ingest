@@ -249,22 +249,32 @@ def test_one_cronjob_alert_per_job_with_its_threshold(tmp_path: Path) -> None:
     }
 
 
-def test_exactly_one_series_stale_rule(tmp_path: Path) -> None:
-    (rule,) = alert_rules(render(tmp_path), "IngestSeriesStale")
-    assert rule["for"] == "10m"
-    expr = " ".join(rule["expr"].split())
-    # Matched per series whatever other labels the scrape adds; and when the target
-    # metric is gone altogether (exporter or its database down) the same alert fires
-    # instead of going silent.
-    assert expr == (
-        "(ingest_series_age_seconds > on (source, dataset, area, variable) "
-        "ingest_series_freshness_target_seconds) "
-        "or on () absent(ingest_series_freshness_target_seconds)"
-    ), expr
-    # Whoever reads the alert can tell the two cases apart.
-    summary = rule["annotations"]["summary"]
-    assert "{{ if $labels.variable }}" in summary, summary
-    assert "exporter" in summary, summary
+def test_one_series_stale_rule_per_job_and_one_absent_rule(tmp_path: Path) -> None:
+    rules = alert_rules(render(tmp_path), "IngestSeriesStale")
+    assert all(r["for"] == "10m" for r in rules), rules
+    # When the target metric is gone altogether (exporter or its database down) the
+    # same alert fires instead of going silent.
+    (absent,) = [r for r in rules if "absent(" in r["expr"]]
+    assert absent["expr"].strip() == "absent(ingest_series_freshness_target_seconds)"
+    assert "exporter" in absent["annotations"]["summary"]
+    # One rule per job, matched per series whatever other labels the scrape adds. The
+    # suspended probe (example/prices) is not a job, so a series it wrote never alerts;
+    # neither does a dataset removed from the manifests.
+    selected = set()
+    for r in rules:
+        if r is absent:
+            continue
+        expr = " ".join(r["expr"].split())
+        (source,) = set(re.findall(r'source="([^"]+)"', expr))
+        (dataset,) = set(re.findall(r'dataset="([^"]+)"', expr))
+        sel = f'{{source="{source}", dataset="{dataset}"}}'
+        assert expr == (
+            f"ingest_series_age_seconds{sel} > on (source, dataset, area, variable) "
+            f"ingest_series_freshness_target_seconds{sel}"
+        ), expr
+        selected.add((source, dataset))
+    assert len(rules) == len(JOBS) + 1
+    assert selected == {("alpha", "prices"), ("beta", "imbalance_volumes")}
 
 
 def test_dashboard_is_a_grafana_sidecar_configmap(tmp_path: Path) -> None:
