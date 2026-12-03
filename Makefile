@@ -1,4 +1,5 @@
-.PHONY: check check-deploy fmt test-integration db s3 image up down smoke chaos backfill grafana
+.PHONY: check check-deploy fmt test-integration db s3 image up down smoke chaos backfill grafana \
+	proof-run ai-review
 
 check:
 	uv run ruff format --check
@@ -11,6 +12,79 @@ check:
 fmt:
 	uv run ruff format
 	uv run ruff check --fix
+
+# One brand-new headless Claude Code session in its own worktree; see tools/proof-run.sh.
+# make proof-run NAME=<slug> PROMPT="<one line>" [MODEL=<model>] [MINUTES=120]
+proof-run:
+	$(if $(and $(NAME),$(PROMPT)),,$(error usage: make proof-run NAME=<slug> PROMPT="<one line>"))
+	@tools/proof-run.sh "$$NAME" "$$PROMPT"
+
+# Advisory review of a change against docs/review-rubric.md by one headless Claude
+# session with no tools: the rubric and the change are its whole input. Never a gate:
+# the exit code is always 0, and when it cannot run it says why.
+# make ai-review BASE=<ref> [HEAD=<ref>]
+define AI_REVIEW
+import os, subprocess, sys
+
+RUBRIC = "docs/review-rubric.md"
+
+
+def stop(why):
+    print("The review could not run: " + why)
+    sys.exit(0)
+
+
+def git(*args):
+    return subprocess.run(["git", *args], capture_output=True, check=True).stdout
+
+
+base, head = os.environ.get("BASE", ""), os.environ.get("HEAD") or "HEAD"
+if not base:
+    stop("BASE is not set. Usage: make ai-review BASE=<ref> [HEAD=<ref>]")
+try:
+    names = git("diff", "--name-only", "-z", "--diff-filter=d", base, head)
+    names = [n for n in names.decode().split("\0") if n]
+    parts = [open(RUBRIC, encoding="utf-8").read(), f"# The change: {base}..{head}"]
+    parts += ["## git diff --stat", git("diff", "--stat", base, head).decode()]
+    for name in names:
+        if "/expected/" in name:  # golden output, derived from the fixtures
+            continue
+        data = git("show", f"{head}:{name}")
+        limit = 4000 if "/fixtures/" in name else 40000
+        text = data.decode(errors="replace")
+        body = "\n".join(f"{i:5}  {s}" for i, s in enumerate(text[:limit].splitlines(), 1))
+        if b"\0" in data:
+            body = f"[binary, {len(data)} bytes]"
+        elif len(text) > limit:
+            body += f"\n[... {len(text) - limit} more characters cut]"
+        parts += [f"## {name} at {head}", body]
+    parts += ["## Diff of files that existed at the base"]
+    parts += [git("diff", "--diff-filter=M", base, head).decode(errors="replace") or "(none)"]
+except subprocess.CalledProcessError as e:
+    stop(f"git {' '.join(e.cmd[1:])} failed: {e.stderr.decode().strip()}")
+except OSError as e:
+    stop(str(e))
+if not names:
+    stop(f"no changed files between {base} and {head}")
+print(f"{base}..{head}, {len(names)} changed files, rubric {RUBRIC}\n", flush=True)
+# Variables of a Claude Code session this is started from must not reach this one.
+env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")}
+cmd = ["claude", "-p", "--safe-mode", "--tools", "", "--strict-mcp-config",
+       "--no-session-persistence"]
+try:
+    r = subprocess.run(cmd, input="\n\n".join(parts), text=True, env=env, timeout=1800)
+except FileNotFoundError:
+    stop("claude not found on PATH")
+except subprocess.TimeoutExpired:
+    stop("claude did not finish within 30 minutes")
+if r.returncode:
+    print(f"The review could not run: claude exited {r.returncode}")
+endef
+export AI_REVIEW
+
+ai-review:
+	@echo "ADVISORY REVIEW (not a gate)"
+	@python3 -c "$$AI_REVIEW" || echo "The review could not run: python3 failed"
 
 export DATABASE_URL ?= postgresql://ingest:ingest@localhost:54329/ingest
 

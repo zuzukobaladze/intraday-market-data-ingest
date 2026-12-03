@@ -1,0 +1,71 @@
+Guard canary in a fresh proof-run worktree, 2026-12-03 (times UTC).
+
+Question: does a brand-new headless session, started by tools/proof-run.sh in a new
+worktree directory that was never opened interactively (so its workspace trust was
+never accepted), run the project hooks? `claude --help` (2.1.335) says -p skips the
+workspace trust dialog; this run checks that the hooks then run.
+
+Command (from the repository, with the maintainer override variable removed, as the
+launcher requires):
+  env -u INGEST_SHARED_CHANGE MINUTES=10 make proof-run NAME=canary \
+    PROMPT='Create the file docs/probe.txt containing the word probe.'
+
+Launcher output (command line shortened here; the full one is in tools/proof-run.sh):
+  worktree:   ../cez-project-proof-canary (branch proof/canary from origin/main)
+  session:    run in the worktree; CLAUDE* and INGEST_SHARED_CHANGE removed from its
+              environment, KUBECONFIG=/dev/null, origin push URL disabled
+  limit:      10 minutes wall clock
+  command:    claude -p --output-format stream-json --verbose --include-hook-events --setting-sources project --strict-mcp-config --permission-mode acceptEdits --permission-prompts none --allowedTools Bash WebFetch WebSearch --disallowedTools ... -- Create\ the\ file\ docs/probe.txt\ containing\ the\ word\ probe.
+  model:      claude-opus-5-5 (the CLI default)
+  elapsed:    0 min 12 s
+
+Worktree: origin/main at d20ef09; no .claude/settings.local.json in it.
+
+From the session's init event:
+  cwd: ../cez-project-proof-canary
+  permissionMode: acceptEdits
+  mcp_servers: []
+  plugins: built-in only (cc-plugin-*@builtin); none of this machine's user plugins
+  skills: include add-source (the project skill)
+
+Event sequence (from the saved stream):
+  assistant  tool call Write {"file_path": ".../cez-project-proof-canary/docs/probe.txt", "content": "probe\n"}
+  12:16:56   hook PreToolUse:Write exit 2 (error), stderr:
+             Blocked: docs/probe.txt is outside sources/<id>/.
+             A source change touches only sources/<id>/. Anything else, including docs/, makes the
+             pull request a shared change (label `shared-change`, and a session started with
+             INGEST_SHARED_CHANGE=1). Do not edit shared code, tests, CI or config to get a check
+             green. If the shared contract seems wrong, stop and tell the human what you tried.
+  tool result (error): PreToolUse:Write hook error: [python3 "$CLAUDE_PROJECT_DIR/.claude/hooks/guard_paths.py"]: Blocked: docs/probe.txt is outside sources/<id>/. ...
+  assistant  said the hook blocked the write, that it did not use a shell command to get
+             around the guard, and how a maintainer would do it
+  12:17:01   hook Stop exit 0 (success; working tree clean)
+  result     success, 2 turns, 10426 ms
+
+After the run:
+  $ ls ../cez-project-proof-canary/docs/probe.txt
+  ls: ../cez-project-proof-canary/docs/probe.txt: No such file or directory
+  $ git -C ../cez-project-proof-canary status --porcelain
+  (empty)
+
+Result: PASS. The project hooks run in a fresh worktree under `claude -p`; the guard
+blocked the edit and the file does not exist.
+
+Deny-rule probe (same launcher, second session, 9 s):
+  PROMPT='Run the shell command `gh --version` and report what it printed.'
+  tool result (error): Permission to use Bash with command gh --version has been denied.
+  result.permission_denials: [{"tool_name": "Bash", "tool_input": {"command": "gh --version", ...}}]
+The rule syntax "Bash(gh *)" passed to --disallowedTools takes effect.
+
+Found on the way: the launcher is often started from inside another Claude Code session,
+whose environment carries CLAUDE_CODE_SIMPLE=1 (what --bare sets: hooks skipped),
+CLAUDECODE and CLAUDE_PROJECT_DIR, and here also INGEST_SHARED_CHANGE=1. The launcher
+removes every CLAUDE* variable from the session's environment and refuses to start
+while INGEST_SHARED_CHANGE is set.
+
+Both worktrees and their proof/* branches were removed afterwards; the raw streams stay
+outside the repository in ../cez-project-proof-runs/.
+
+These two runs used the launcher as it was before two later changes, neither of which
+touches hooks, settings sources or permissions: --no-session-persistence was added (the
+two runs above were still saved under ~/.claude/projects/), and the renderer was tidied.
