@@ -12,6 +12,7 @@ never require touching shared code.
 - `tests/contract/` - tests generated for every source and dataset. You write no tests.
 - `tests/core/`, `tests/sdk/` - tests of the platform itself.
 - `db/migrations/` - database schema. `docs/` - design and plans.
+- `deploy/` - the local Kubernetes deployment: image, Helm chart, Terraform (kind cluster, platform), smoke and chaos scripts.
 - `.github/` - CI and the pull request template. `.claude/` - agent hooks and the `add-source` skill.
 
 ## Adding a source
@@ -29,6 +30,8 @@ Use the `add-source` skill (`.claude/skills/add-source/SKILL.md`) or run these y
 8. `make check`. Read each failure message; it names the next step.
 9. `uv run ingest run <id> <dataset>` twice (needs `make db` and `uv run ingest migrate`); the second run must log `rows_inserted=0`, unless the provider published new values in between. Paste both log lines into the pull request.
 10. `uv run ingest check-scope --base origin/main` must say `source change` (`--base` takes any ref or commit; without `--head` it also counts uncommitted and untracked files); then open a pull request with `.github/pull_request_template.md` filled in.
+
+Once merged, a source is scheduled automatically from its manifest; no deployment change is needed.
 
 ## Rules
 
@@ -64,4 +67,7 @@ The gate is `.github/workflows/scope.yml`, run from the base branch so a pull re
 - `make fmt` - fix formatting. `make db` then `make test-integration` - database tests.
 - `uv run ingest list` - sources and schedules. `uv run ingest lint-sources` - static source lint.
 - `uv run ingest check-scope --base origin/main` - what the scope workflow will say (any ref or commit as base).
+- `make up` - the whole system on a local kind cluster, then a smoke test (needs Docker with 7 GiB; `make down` removes it).
+- `make chaos` - stops the worker hosting the database primary during a load and checks nothing is lost (several minutes; after `make up`).
+- `make check-deploy` - chart lint and schema check, Terraform validate, deployment tests; no cluster needed. CI runs it.
 - Commands quoted in tool messages omit the `uv run` prefix; add it.

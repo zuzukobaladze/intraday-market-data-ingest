@@ -1,0 +1,112 @@
+# Deployment checks. `check-deploy` lints the chart and the Terraform without a cluster.
+# `e2e` builds the whole kind cluster (`make up`), then runs the smoke and chaos tests.
+#
+# Runs code from the pull request, so it is `pull_request` (never pull_request_target):
+# read-only token, no secrets. `labeled` is listed so that adding `shared-change` starts
+# the e2e job without a new push.
+name: deploy
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# The tools both jobs install: the versions on the developer machine. Each SHA-256 is
+# from the vendor's checksum file for that release (linux amd64).
+env:
+  HELM_VERSION: 4.3.2
+  HELM_SHA256: d1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983
+  TERRAFORM_VERSION: 1.17.2
+  TERRAFORM_SHA256: e6f16b2f0b137ee5729caa8c4e79a3bae4ee261acd198a1fcfa8584a6296605b
+  KUBECONFORM_VERSION: 0.8.0
+  KUBECONFORM_SHA256: 9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883
+  KIND_VERSION: 0.33.0
+  KIND_SHA256: aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d
+
+jobs:
+  check-deploy:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - run: uv sync --locked
+      - &install-tools
+        name: Install pinned helm, terraform, kubeconform, kind, kubectl
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/bin" && mkdir -p "$bin" && cd "$RUNNER_TEMP"
+          curl -fsSLo helm.tgz "https://get.helm.sh/helm-v$HELM_VERSION-linux-amd64.tar.gz"
+          echo "$HELM_SHA256  helm.tgz" | sha256sum -c
+          tar -xzf helm.tgz -C "$bin" --strip-components=1 linux-amd64/helm
+          curl -fsSLo terraform.zip "https://releases.hashicorp.com/terraform/$TERRAFORM_VERSION/terraform_${TERRAFORM_VERSION}_linux_amd64.zip"
+          echo "$TERRAFORM_SHA256  terraform.zip" | sha256sum -c
+          unzip -q terraform.zip terraform -d "$bin"
+          curl -fsSLo kubeconform.tgz "https://github.com/yannh/kubeconform/releases/download/v$KUBECONFORM_VERSION/kubeconform-linux-amd64.tar.gz"
+          echo "$KUBECONFORM_SHA256  kubeconform.tgz" | sha256sum -c
+          tar -xzf kubeconform.tgz -C "$bin" kubeconform
+          curl -fsSLo "$bin/kind" "https://github.com/kubernetes-sigs/kind/releases/download/v$KIND_VERSION/kind-linux-amd64"
+          echo "$KIND_SHA256  $bin/kind" | sha256sum -c
+          # kubectl matches the cluster: the version is pinned once, in the kind node image
+          # tag (the Makefile reads it the same way); the checksum is Kubernetes' own.
+          k8s=$(sed -n 's|.*kindest/node:v\([0-9.]*\)@.*|\1|p' "$GITHUB_WORKSPACE/deploy/terraform/cluster/versions.tf")
+          curl -fsSLo "$bin/kubectl" "https://dl.k8s.io/release/v$k8s/bin/linux/amd64/kubectl"
+          echo "$(curl -fsSL "https://dl.k8s.io/release/v$k8s/bin/linux/amd64/kubectl.sha256")  $bin/kubectl" | sha256sum -c
+          chmod +x "$bin"/*
+          echo "$bin" >> "$GITHUB_PATH"
+      - run: make check-deploy
+
+  e2e:
+    if: >-
+      github.event_name != 'pull_request' ||
+      contains(github.event.pull_request.labels.*.name, 'shared-change')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - run: uv sync --locked
+      - *install-tools
+      # Four kind nodes exhaust the runner's default inotify limits ("too many open
+      # files"); these are the values kind's known-issues page recommends.
+      - run: |
+          sudo sysctl fs.inotify.max_user_watches=524288
+          sudo sysctl fs.inotify.max_user_instances=512
+      - run: make up
+      - run: make smoke
+      - run: make chaos
+      # Pods, events and logs only: never Secret objects.
+      - name: Collect diagnostics
+        if: failure()
+        run: |
+          set +e # collect what can be collected
+          mkdir -p diagnostics
+          kc=$(terraform -chdir=deploy/terraform/cluster output -raw kubeconfig_path 2>/dev/null) || exit 0
+          for ns in ingest cnpg-system monitoring; do
+            kubectl --kubeconfig "$kc" -n "$ns" get pods -o wide > "diagnostics/$ns-pods.txt" 2>&1
+            kubectl --kubeconfig "$kc" -n "$ns" get events --sort-by=.lastTimestamp > "diagnostics/$ns-events.txt" 2>&1
+            for pod in $(kubectl --kubeconfig "$kc" -n "$ns" get pods -o name); do
+              kubectl --kubeconfig "$kc" -n "$ns" logs "$pod" --all-containers --prefix > "diagnostics/$ns-${pod#pod/}.log" 2>&1
+            done
+          done
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-diagnostics
+          path: diagnostics/
+          if-no-files-found: ignore
+          retention-days: 7

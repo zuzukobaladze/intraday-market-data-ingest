@@ -24,6 +24,21 @@ from ingest.devtools.scope import classify
         (["sources/1a/a.py"], "shared"),
         (["sources/conftest.py"], "shared"),
         (["sources/demo_x/a.py"], "source"),
+        # A new source is scheduled from its manifest: no deployment change needed.
+        (
+            [
+                "sources/new/source.yaml",
+                "sources/new/scraper.py",
+                "sources/new/fixtures/prices/normal.raw",
+                "sources/new/expected/prices/normal.json",
+            ],
+            "source",
+        ),
+        (["deploy/Dockerfile"], "shared"),
+        (["deploy/chart/ingest/values.yaml"], "shared"),
+        (["deploy/terraform/cluster/main.tf"], "shared"),
+        (["deploy/scripts/chaos.sh"], "shared"),
+        (["sources/new/source.yaml", "deploy/chart/ingest/values.yaml"], "shared"),
     ],
 )
 def test_classify(changed: list[str], expected: str) -> None:
