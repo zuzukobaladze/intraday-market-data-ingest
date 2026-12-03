@@ -2,7 +2,7 @@
 
 import hashlib
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import psycopg
@@ -122,9 +122,28 @@ def sync_series(
     return ids
 
 
+# shortcut: time-based — 15 min exceeds the Job's activeDeadlineSeconds (600 s), so a
+# cluster run older than this is dead; a longer run outside the cluster (a long local
+# backfill) is closed early and corrected when it finishes; move to a lease/heartbeat
+# column when runs can legitimately exceed it
+ABANDONED_AFTER = timedelta(minutes=15)
+ABANDONED = "abandoned: its process died before recording an outcome"
+
+
 def start_run(
     conn: psycopg.Connection, source: str, dataset: str, kind: str, window: Window
 ) -> int:
+    """Record a new run; first close the dataset's runs that died without an outcome.
+
+    finish_run overwrites the stamp, so a run closed early still ends with its real
+    outcome.
+    """
+    conn.execute(
+        "update ingest_run set outcome = 'failed', error = %s, "
+        "finished_at = clock_timestamp() where source = %s and dataset = %s "
+        "and outcome is null and started_at < clock_timestamp() - %s",
+        (ABANDONED, source, dataset, ABANDONED_AFTER),
+    )
     row = conn.execute(
         "insert into ingest_run (source, dataset, kind, window_start, window_end) "
         "values (%s, %s, %s, %s, %s) returning id",

@@ -492,3 +492,61 @@ def test_reparse_reads_the_run_kind_from_the_raw_store(
     conn.commit()
     assert reparse_day(fake, conn, raw).outcome == "ok"
     assert values(conn) == [(1.5, True)]
+
+
+def dead_row(
+    conn: psycopg.Connection, age: str, dataset: str = "ds", kind: str = "scheduled"
+) -> int:
+    """An ingest_run row with no outcome, started `age` ago: its process died."""
+    row = conn.execute(
+        "insert into ingest_run (source, dataset, kind, window_start, window_end, "
+        "started_at) values ('src', %s, %s, %s, %s, clock_timestamp() - %s::interval) "
+        "returning id",
+        (dataset, kind, WINDOW.start, WINDOW.end, age),
+    ).fetchone()
+    assert row is not None
+    conn.commit()
+    return int(row[0])
+
+
+def run_row(conn: psycopg.Connection, run_id: int) -> tuple[Any, ...]:
+    row = conn.execute(
+        "select outcome, error, finished_at is not null from ingest_run where id = %s",
+        (run_id,),
+    ).fetchone()
+    assert row is not None
+    return row
+
+
+@pytest.mark.parametrize("dead_kind", ["scheduled", "backfill"])
+@pytest.mark.parametrize("kind", ["scheduled", "backfill"])
+def test_a_run_closes_its_datasets_abandoned_runs(
+    conn: psycopg.Connection,
+    raw: FsRawStore,
+    client: SourceClient,
+    kind: Literal["scheduled", "backfill"],
+    dead_kind: str,
+) -> None:
+    dead = dead_row(conn, "20 minutes", kind=dead_kind)
+    result = run(Fake([payload()]), conn, raw, client, kind=kind)
+    outcome, error, finished = run_row(conn, dead)
+    assert (outcome, finished) == ("failed", True)
+    assert "abandoned" in error
+    assert run_row(conn, result.run_id)[:2] == ("ok", None)
+
+
+def test_a_young_run_without_outcome_may_be_alive_and_is_left_open(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    # A run of the same dataset still fetching while this one runs (seen in chaos).
+    live = dead_row(conn, "5 minutes")
+    run(Fake([payload()]), conn, raw, client)
+    assert run_row(conn, live) == (None, None, False)
+
+
+def test_another_datasets_abandoned_run_is_left_to_that_dataset(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    other = dead_row(conn, "1 hour", dataset="other")
+    run(Fake([payload()]), conn, raw, client)
+    assert run_row(conn, other) == (None, None, False)

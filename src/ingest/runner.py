@@ -114,9 +114,9 @@ def _run(
     conn: psycopg.Connection,
 ) -> RunResult:
     # Committed alone, so a crashed run still leaves a record and a run id for raw keys.
-    # An interrupted run (KeyboardInterrupt/SystemExit, or a database too broken to
-    # record the failure) keeps its ingest_run row with no outcome; such rows are how
-    # a crashed run is detected.
+    # An interrupted run (KeyboardInterrupt/SystemExit, a killed pod, or a database too
+    # broken to record the failure) keeps its ingest_run row with no outcome until the
+    # next run of the dataset closes it as failed (abandoned; db.start_run).
     run_id = db.start_run(conn, source.manifest.id, dataset_id, kind, window)
     conn.commit()
     skipped: list[str] = []  # filled by _parse_all, so a failed run reports it too

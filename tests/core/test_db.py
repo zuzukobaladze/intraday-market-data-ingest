@@ -465,3 +465,28 @@ def test_series_staleness_target_follows_the_manifest(
 def test_series_staleness_age_is_null_without_rows(conn: psycopg.Connection) -> None:
     db.sync_series(conn, _manifest(), "ds")
     assert _staleness(conn) == [("CZ", "price", None, 3600)]
+
+
+def test_a_run_closed_as_abandoned_that_finishes_after_all_keeps_its_real_outcome(
+    conn: psycopg.Connection, run_id: int
+) -> None:
+    # A long run outside the cluster outlives the threshold: the next run closes it...
+    conn.execute(
+        "update ingest_run set started_at = clock_timestamp() - interval '1 hour' "
+        "where id = %s",
+        (run_id,),
+    )
+    later = db.start_run(conn, "src", "ds", "scheduled", Window(start=T0, end=_at(1)))
+    row = conn.execute(
+        "select outcome, error from ingest_run where id = %s", (run_id,)
+    ).fetchone()
+    assert row is not None and row[0] == "failed" and "abandoned" in row[1]
+    # ...and when it finishes after all, its real outcome replaces the stamp.
+    db.finish_run(conn, run_id, "ok", 3, 2)
+    row = conn.execute(
+        "select outcome, rows_parsed, rows_inserted, error from ingest_run "
+        "where id = %s",
+        (run_id,),
+    ).fetchone()
+    assert row == ("ok", 3, 2, None)
+    assert later != run_id
