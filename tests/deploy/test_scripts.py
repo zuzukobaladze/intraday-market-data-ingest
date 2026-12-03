@@ -18,18 +18,20 @@ BASH = shutil.which("bash") or "bash"
 JOB = '{"spec": {"template": {"spec": {"containers": [{}]}}}}'
 
 
-def stubs(tmp_path: Path, node: str, docker_status: int = 1) -> dict[str, str]:
+LOADING = "3|loading (its load transaction open), connected to the primary|2026-12-03"
+
+
+def stubs(
+    tmp_path: Path, node: str, docker_status: int = 1, inflight: str = LOADING
+) -> dict[str, str]:
     """kubectl answers `node` to a nodeName query, one source CronJob to a list of all,
-    no CronJob to a label query, a running load to the in-flight checks, and 1 to
+    no CronJob to a label query, `inflight` to the in-flight phase poll, and 1 to
     anything else; docker logs its arguments and exits with `docker_status`."""
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     cronjobs = (
         '{"items": [{"metadata": {"name": "src-ds", '
         '"labels": {"ingest/source": "src", "ingest/dataset": "ds"}}}]}'
-    )
-    inflight = (
-        "3|fetching and storing raw payloads, connected to the primary|2026-12-03"
     )
     (bin_dir / "kubectl").write_text(
         f"#!/bin/sh\ncase \"$*\" in *nodeName*) printf '%s' '{node}' ;; "
@@ -94,6 +96,17 @@ def test_chaos_stops_a_project_worker(tmp_path: Path, node: str) -> None:
     # starts the worker again: a failed stop may have stopped it.
     assert r.returncode != 0
     assert (tmp_path / "docker.log").read_text() == f"stop {node}\nstart {node}\n"
+
+
+def test_chaos_stops_nothing_when_the_load_finishes_before_its_transaction_is_seen(
+    tmp_path: Path,
+) -> None:
+    """The node is stopped only while the in-flight run holds its load lock."""
+    env = stubs(tmp_path, "ingest-worker", inflight="")
+    r = run([BASH, str(SCRIPTS / "chaos.sh"), env["KC"]], env)
+    assert r.returncode == 1, r.stdout + r.stderr
+    assert "before its load transaction was seen open" in r.stdout
+    assert not (tmp_path / "docker.log").exists()
 
 
 def test_chaos_restores_the_worker_when_a_later_step_is_interrupted(
