@@ -1,4 +1,5 @@
-.PHONY: check check-deploy fmt test-integration db s3 image up down smoke chaos backfill grafana
+.PHONY: check check-deploy fmt test-integration db s3 image up down smoke chaos backfill grafana \
+	proof-run ai-review
 
 check:
 	uv run ruff format --check
@@ -11,6 +12,105 @@ check:
 fmt:
 	uv run ruff format
 	uv run ruff check --fix
+
+# Command-line values reach the scripts unexpanded, through PROOF_* and AI_* below: make
+# would expand `$` in them, and run any $(shell ...), when exporting them itself.
+unexport NAME PROMPT MODEL MINUTES BASE HEAD
+
+# One brand-new headless Claude Code session in its own worktree; see tools/proof-run.sh.
+# make proof-run NAME=<slug> PROMPT="<one line>" [MODEL=<model>] [MINUTES=120]
+proof-run: export PROOF_NAME = $(value NAME)
+proof-run: export PROOF_PROMPT = $(value PROMPT)
+proof-run: export PROOF_MODEL = $(value MODEL)
+proof-run: export PROOF_MINUTES = $(value MINUTES)
+proof-run:
+	$(if $(and $(value NAME),$(value PROMPT)),,$(error usage: make proof-run NAME=<slug> PROMPT="<one line>"))
+	@MODEL="$$PROOF_MODEL" MINUTES="$$PROOF_MINUTES" tools/proof-run.sh "$$PROOF_NAME" "$$PROOF_PROMPT"
+
+# Advisory review of a change against docs/review-rubric.md by one headless Claude
+# session with no tools: the rubric and the change are its whole input. The change is
+# HEAD against its merge base with BASE (BASE...HEAD), as in a pull request. Never a
+# gate: the exit code is always 0, and when it cannot run it says why.
+# make ai-review BASE=<ref> [HEAD=<ref>]
+define AI_REVIEW
+import json, os, shutil, subprocess, sys
+
+RUBRIC = "docs/review-rubric.md"
+
+
+def stop(why):
+    print("The review could not run: " + why)
+    sys.exit(0)
+
+
+def git(*args):
+    return subprocess.run(["git", *args], capture_output=True, check=True).stdout
+
+
+base, head = os.environ.get("AI_BASE", ""), os.environ.get("AI_HEAD") or "HEAD"
+if not base:
+    stop("BASE is not set. Usage: make ai-review BASE=<ref> [HEAD=<ref>]")
+if not shutil.which("claude"):
+    stop("claude not found on PATH")
+change = f"{base}...{head}"
+try:
+    names = git("diff", "--name-only", "-z", "--diff-filter=d", "--end-of-options", change)
+    names = [n for n in names.decode().split("\0") if n]
+    rubric_at = git("log", "-1", "--format=%h", "--", RUBRIC).decode().strip() or "uncommitted"
+    if git("status", "--porcelain", "--", RUBRIC):
+        rubric_at += ", with uncommitted changes"
+    parts = [open(RUBRIC, encoding="utf-8").read(), f"# The change: {change}"]
+    parts += ["## git diff --stat", git("diff", "--stat", "--end-of-options", change).decode()]
+    for name in names:
+        if "/expected/" in name:  # golden output, derived from the fixtures
+            continue
+        data = git("show", "--end-of-options", f"{head}:{name}")
+        limit = 4000 if "/fixtures/" in name else 40000
+        text = data.decode(errors="replace")
+        body = "\n".join(f"{i:5}  {s}" for i, s in enumerate(text[:limit].splitlines(), 1))
+        if b"\0" in data:
+            body = f"[binary, {len(data)} bytes]"
+        elif len(text) > limit:
+            body += f"\n[... {len(text) - limit} more characters cut]"
+        parts += [f"## {name} at {head}", body]
+    modified = git("diff", "--diff-filter=M", "--end-of-options", change)
+    parts += ["## Diff of files that existed at the base"]
+    parts += [modified.decode(errors="replace") or "(none)"]
+except subprocess.CalledProcessError as e:
+    stop(f"git {' '.join(e.cmd[1:])} failed: {e.stderr.decode().strip()}")
+except OSError as e:
+    stop(str(e))
+if not names:
+    stop(f"no changed files in {change}")
+print(f"change {change} ({len(names)} files); rubric {RUBRIC} at {rubric_at}", flush=True)
+# Variables of a Claude Code session this is started from must not reach this one, and
+# the auto-memory directory holds the maintainer's private notes.
+env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")}
+env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
+cmd = ["claude", "-p", "--safe-mode", "--tools", "", "--strict-mcp-config",
+       "--no-session-persistence", "--output-format", "json"]
+print("command: " + " ".join(c or '""' for c in cmd), flush=True)
+try:
+    r = subprocess.run(cmd, input="\n\n".join(parts), text=True, env=env, timeout=1800,
+                       stdout=subprocess.PIPE)
+except subprocess.TimeoutExpired:
+    stop("claude did not finish within 30 minutes")
+try:
+    out = json.loads(r.stdout)
+except ValueError:
+    out = {}
+if r.returncode or out.get("is_error") or not out.get("result"):
+    stop(f"claude exited {r.returncode}: {r.stdout.strip()[:500]}")
+print("model: " + ", ".join(out.get("modelUsage") or ["unknown"]) + "\n")
+print(out["result"])
+endef
+export AI_REVIEW
+
+ai-review: export AI_BASE = $(value BASE)
+ai-review: export AI_HEAD = $(value HEAD)
+ai-review:
+	@echo "ADVISORY REVIEW (not a gate)"
+	@python3 -c "$$AI_REVIEW" || echo "The review could not run: python3 failed"
 
 export DATABASE_URL ?= postgresql://ingest:ingest@localhost:54329/ingest
 

@@ -5,6 +5,7 @@ folder gets its CronJobs without any change under deploy/.
 """
 
 import re
+from collections.abc import Iterable
 from pathlib import Path
 
 import yaml
@@ -17,14 +18,32 @@ MAX_NAME = 52
 _DNS_LABEL = re.compile(r"^[a-z0-9]([-a-z0-9]*[a-z0-9])?$")
 
 
+def _prefix(sid: str) -> str:
+    return f"INGEST_SECRET_{sid.upper().replace('-', '_')}_"
+
+
+def _check_secret_owner(sid: str, name: str, sources: Iterable[str]) -> None:
+    """The manifest checks the source's own prefix; only here are all sources known."""
+    for other in sources:
+        if other != sid and name.startswith(_prefix(other)) and len(other) > len(sid):
+            raise ManifestError(
+                f"{sid} names secret variable {name!r}, which belongs to source "
+                f"{other} (prefix {_prefix(other)}); use a name that does not "
+                f"start with another source's prefix, e.g. {_prefix(sid)}TOKEN"
+            )
+
+
 def render_jobs(root: Path, include_disabled: bool = False) -> str:
     jobs: list[dict[str, object]] = []
     owner: dict[str, str] = {}
-    for src in discover(root).values():
+    sources = discover(root)
+    for src in sources.values():
         if not (src.manifest.enabled or include_disabled):
             continue
         sid = src.manifest.id
         auth = src.manifest.http.auth
+        if auth:
+            _check_secret_owner(sid, auth.secret_env, sources)
         for dataset, spec in src.manifest.datasets.items():
             name = f"{sid}-{dataset}".replace("_", "-")
             where = f"{sid} {dataset}"

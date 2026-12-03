@@ -137,6 +137,34 @@ def test_colliding_names_are_a_usage_error(
     assert "a-b-c" in err and "a_b c" in err and "a b_c" in err
 
 
+def test_secret_variable_of_another_source_is_a_usage_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """INGEST_SECRET_DEMO_X_KEY starts with demo's prefix too, but belongs to demo_x."""
+    add_source(
+        tmp_path, "demo", {"a": "0 * * * *"}, secret_env="INGEST_SECRET_DEMO_X_KEY"
+    )
+    add_source(tmp_path, "demo_x", {"b": "0 * * * *"})
+    code, _, err = render(tmp_path, capsys)
+    assert code == 2
+    assert len(err.strip().splitlines()) == 1
+    assert "demo" in err and "demo_x" in err and "INGEST_SECRET_DEMO_X_KEY" in err
+
+
+def test_secret_variable_under_its_own_longer_prefix_passes(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    add_source(tmp_path, "demo", {"a": "0 * * * *"})
+    add_source(
+        tmp_path, "demo_x", {"b": "0 * * * *"}, secret_env="INGEST_SECRET_DEMO_X_KEY"
+    )
+    code, jobs, _ = render(tmp_path, capsys)
+    assert code == 0
+    assert {j["name"]: j["secretEnv"] for j in jobs}["demo-x-b"] == (
+        "INGEST_SECRET_DEMO_X_KEY"
+    )
+
+
 @pytest.mark.parametrize(
     ("schedule", "seconds"),
     [("*/10 * * * *", 600), ("0 * * * *", 3600), ("0 13 * * *", None)],

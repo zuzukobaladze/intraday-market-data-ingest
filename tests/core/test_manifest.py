@@ -1,8 +1,9 @@
 from pathlib import Path
 
 import pytest
+from pydantic import TypeAdapter
 
-from ingest.manifest import ManifestError, load_manifest
+from ingest.manifest import Cron, ManifestError, load_manifest
 
 VALID = """\
 id: demo
@@ -96,10 +97,19 @@ def test_bad_cron(tmp_path: Path) -> None:
         ("*/0 * * * *", "minute"),
         ("5/10 * * * *", "minute"),
         ("1,,2 * * * *", "minute"),
+        # A step beyond the field's maximum, however large (Go's integer parse fails).
+        ("*/99999999999999999999 * * * *", "minute"),
+        ("*/60 * * * *", "minute"),
     ],
 )
 def test_bad_cron_fields(tmp_path: Path, cron: str, field: str) -> None:
     bad(tmp_path, VALID.replace('"*/15 * * * *"', f'"{cron}"'), field)
+
+
+def test_good_cron_with_tabs(tmp_path: Path) -> None:
+    load_manifest(
+        write(tmp_path, VALID.replace('"*/15 * * * *"', '"*/15\t*  *\t*\t*"'))
+    )
 
 
 @pytest.mark.parametrize(
@@ -245,3 +255,10 @@ def test_resolution_above_an_hour_is_not_supported_yet(
 )
 def test_urls_must_be_http_or_https(tmp_path: Path, old: str, new: str) -> None:
     bad(tmp_path, VALID.replace(old, new), r"http:// or https://")
+
+
+@pytest.mark.parametrize("sep", ["\x1c", "\x1d", "\x1e", "\x1f"])
+def test_cron_fields_are_split_on_spaces_and_tabs_only(sep: str) -> None:
+    """Go does not split on these; YAML rejects them, so test the validator itself."""
+    with pytest.raises(ValueError, match="5-field"):
+        TypeAdapter(Cron).validate_python(sep.join(["0", "*", "*", "*", "*"]))

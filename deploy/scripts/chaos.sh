@@ -192,7 +192,8 @@ chaos() {
 			when count(a.pid) > 0 then 'fetching and storing raw payloads, connected to the primary'
 			else 'no connection on the primary' end
 			from pg_stat_activity a left join pg_locks l on l.pid = a.pid where a.client_addr = '${inflight_ip:-0.0.0.0}'::inet), now()
-			from ingest_run where id = $inflight_run and outcome is null")
+			from ingest_run where id = $inflight_run and outcome is null") ||
+			fail "could not read the phase of run $inflight_run on $primary; nothing stopped"
 		IFS='|' read -r inflight_age inflight_phase outage_start <<<"$line"
 		[ -n "$outage_start" ] || fail "run $inflight_run finished before its load transaction was seen open; nothing stopped"
 		case $inflight_phase in loading*) break ;; esac
