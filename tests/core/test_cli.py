@@ -322,7 +322,8 @@ def test_unreachable_database_is_a_one_line_error_without_the_password(
     root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setenv("DATABASE_URL", "postgresql://u:s3cret@127.0.0.1:1/mydb")
-    assert cli(root, "run", "demo", "prices") == 2
+    # Retryable (1): a database that is down or failing over may be back for the retry.
+    assert cli(root, "run", "demo", "prices") == 1
     err = capsys.readouterr().err.strip()
     assert len(err.splitlines()) == 1
     assert "s3cret" not in err
@@ -371,7 +372,7 @@ def test_commands_load_only_the_requested_source(
     (broken / "source.yaml").write_text(SOURCE_YAML.replace("id: demo", "id: zzz"))
     (broken / "scraper.py").write_text("raise RuntimeError('broken source')\n")
     monkeypatch.setenv("DATABASE_URL", "postgresql://u:s3cret@127.0.0.1:1/mydb")
-    assert cli(root, "run", "demo", "prices") == 2
+    assert cli(root, "run", "demo", "prices") == 1
     assert "cannot reach the database" in capsys.readouterr().err
     assert cli(root, "golden", "demo", "prices") == 2
     assert "has no fixture" in capsys.readouterr().err

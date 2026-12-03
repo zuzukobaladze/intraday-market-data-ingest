@@ -106,7 +106,9 @@ def main(
             f"dbname={d.get('dbname')})",
             file=sys.stderr,
         )
-        return 2
+        # A malformed URL is a usage error; an unreachable database may come back
+        # (failover, restart), so a retry can help.
+        return 1 if d else 2
 
 
 def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
