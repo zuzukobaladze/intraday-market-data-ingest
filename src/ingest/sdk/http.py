@@ -68,6 +68,10 @@ class FetchError(Exception):
     """A request failed for good; the message never contains a secret."""
 
 
+class MissingSecret(FetchError):
+    """The source's credential variable is not set: a retry cannot fix it."""
+
+
 def _utc_now() -> datetime:
     return datetime.now(UTC)
 
@@ -173,7 +177,9 @@ class SourceClient:
         secret_names = {n.lower() for n in self._spec.secret_params}
         if auth is not None:
             if auth.secret_env not in self._environ:
-                raise FetchError(f"environment variable {auth.secret_env} is not set")
+                raise MissingSecret(
+                    f"environment variable {auth.secret_env} is not set"
+                )
             secret = self._environ[auth.secret_env]
             if auth.kind == "query":
                 query[auth.name] = secret

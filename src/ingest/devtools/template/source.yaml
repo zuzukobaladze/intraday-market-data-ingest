@@ -11,12 +11,16 @@ terms:                               # read the provider's terms before scraping
 http:
   base_url: https://CHANGE-ME        # fetch() paths are relative to this
   rate_limit_per_minute: 10          # be polite: the client enforces this
+  # If a key is needed (<ID> is the id in capitals; the source's pods get only this one):
+  # auth: {kind: header, name: X-Key, secret_env: INGEST_SECRET_<ID>_KEY}
 datasets:
   change_me:                         # rename (lowercase, underscores); must equal the key in DATASETS in scraper.py
     schedule: "*/15 * * * *"         # cron, when to run
     timezone: Europe/Prague          # IANA zone of the market's delivery days
     lookback: PT2H                   # how far back each scheduled run re-fetches
-    freshness: PT1H                  # alert when data is older than this
+    freshness: PT1H                  # alert when a series has no new value for longer: the
+                                     # longest normal gap between new values of any one
+                                     # series, plus a margin (once a day needs over P1D)
     # lookahead: PT24H               # if the data covers future periods, how far ahead
     period_indexed: false            # true if the source numbers periods 1..N of a local
                                      # day; then a clock-change fixture is required
@@ -26,4 +30,6 @@ datasets:
         unit: CHANGE-ME                  # e.g. EUR/MWh
         resolution: PT15M
         min: -500                    # market or physical limits, not the observed range:
-        max: 4000                    # one value outside min..max fails the whole run
+        max: 4000                    # one value outside min..max fails the whole run.
+                                     # No known limit: a loose sanity guard with a comment
+                                     # saying so, or stop and ask; never the observed range.

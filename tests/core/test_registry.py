@@ -23,7 +23,11 @@ DATASETS = {"%s": Prices()}
 def make(root: Path, name: str, dataset: str = "prices", manifest: str = VALID) -> None:
     d = root / name
     d.mkdir()
-    (d / "source.yaml").write_text(manifest.replace("id: demo", f"id: {name}"))
+    (d / "source.yaml").write_text(
+        manifest.replace("id: demo", f"id: {name}").replace(
+            "INGEST_SECRET_DEMO_", f"INGEST_SECRET_{name.upper()}_"
+        )
+    )
     (d / "scraper.py").write_text(SCRAPER % dataset)
 
 

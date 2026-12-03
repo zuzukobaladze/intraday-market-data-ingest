@@ -2,7 +2,7 @@
 
 import hashlib
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import psycopg
@@ -24,6 +24,10 @@ def _default_migrations() -> Path:
         if packaged.is_dir()
         else Path(__file__).parents[2] / "db" / "migrations"
     )
+
+
+class SeriesChanged(ValueError):
+    """A manifest changed a stored series' unit or resolution: deterministic."""
 
 
 class ConnectError(Exception):
@@ -84,19 +88,24 @@ def lock_dataset(conn: psycopg.Connection, source: str, dataset: str) -> None:
 def sync_series(
     conn: psycopg.Connection, manifest: Manifest, dataset: str
 ) -> dict[tuple[str, str, str], int]:
-    """Ids of `dataset`'s series, creating new ones; a stored series never changes.
+    """Ids of `dataset`'s series, creating new ones and keeping `freshness` current.
 
     Raises ValueError when the manifest changes the unit or resolution of a stored
-    series: rewriting it would relabel every value already loaded.
+    series: rewriting it would relabel every value already loaded. Freshness is only
+    an alert target, so it follows the manifest.
     """
     ids: dict[tuple[str, str, str], int] = {}
-    for s in manifest.datasets[dataset].series:
+    spec = manifest.datasets[dataset]
+    for s in spec.series:
         key = (manifest.id, dataset, s.area, s.variable)
         conn.execute(
-            "insert into series (source, dataset, area, variable, unit, resolution) "
-            "values (%s, %s, %s, %s, %s, %s) "
-            "on conflict (source, dataset, area, variable) do nothing",
-            (*key, s.unit, s.resolution),
+            "insert into series "
+            "(source, dataset, area, variable, unit, resolution, freshness) "
+            "values (%s, %s, %s, %s, %s, %s, %s) "
+            "on conflict (source, dataset, area, variable) do update "
+            "set freshness = excluded.freshness "
+            "where series.freshness is distinct from excluded.freshness",
+            (*key, s.unit, s.resolution, spec.freshness),
         )
         row = conn.execute(
             "select id, unit, resolution from series "
@@ -109,7 +118,7 @@ def sync_series(
             ("resolution", row[2], s.resolution),
         ):
             if stored != declared:
-                raise ValueError(
+                raise SeriesChanged(
                     f"{s.area}/{s.variable}: {field} changed: add a new variable "
                     f"instead (stored {stored}, manifest {declared})"
                 )
@@ -117,9 +126,28 @@ def sync_series(
     return ids
 
 
+# shortcut: time-based — 15 min exceeds the Job's activeDeadlineSeconds (600 s), so a
+# cluster run older than this is dead; a longer run outside the cluster (a long local
+# backfill) is closed early and corrected when it finishes; move to a lease/heartbeat
+# column when runs can legitimately exceed it
+ABANDONED_AFTER = timedelta(minutes=15)
+ABANDONED = "abandoned: its process died before recording an outcome"
+
+
 def start_run(
     conn: psycopg.Connection, source: str, dataset: str, kind: str, window: Window
 ) -> int:
+    """Record a new run; first close the dataset's runs that died without an outcome.
+
+    finish_run overwrites the stamp, so a run closed early still ends with its real
+    outcome.
+    """
+    conn.execute(
+        "update ingest_run set outcome = 'failed', error = %s, "
+        "finished_at = clock_timestamp() where source = %s and dataset = %s "
+        "and outcome is null and started_at < clock_timestamp() - %s",
+        (ABANDONED, source, dataset, ABANDONED_AFTER),
+    )
     row = conn.execute(
         "insert into ingest_run (source, dataset, kind, window_start, window_end) "
         "values (%s, %s, %s, %s, %s) returning id",

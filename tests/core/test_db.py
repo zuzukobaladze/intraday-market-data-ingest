@@ -20,7 +20,9 @@ def _at(hours: float) -> datetime:
     return T0 + timedelta(hours=hours)
 
 
-def _manifest(unit: str = "MW", resolution: str = "PT15M") -> Manifest:
+def _manifest(
+    unit: str = "MW", resolution: str = "PT15M", freshness: str = "PT1H"
+) -> Manifest:
     return Manifest.model_validate(
         {
             "id": "src",
@@ -33,7 +35,7 @@ def _manifest(unit: str = "MW", resolution: str = "PT15M") -> Manifest:
                     "schedule": "*/5 * * * *",
                     "timezone": "UTC",
                     "lookback": "PT1H",
-                    "freshness": "PT1H",
+                    "freshness": freshness,
                     "period_indexed": False,
                     "series": [
                         {
@@ -425,3 +427,66 @@ def test_as_of_gap_fill_closes_an_outage_seam_with_the_earliest_row(
     assert [r[0] for r in conn.execute(q, (_at(5), True)).fetchall()] == [1.0, 3.0]
     assert [r[0] for r in conn.execute(q, (_at(5), False)).fetchall()] == [1.0]
     assert [r[0] for r in conn.execute(q, (_at(12), True)).fetchall()] == [1.0, 4.0]
+
+
+def _staleness(conn: psycopg.Connection) -> list[tuple[object, ...]]:
+    return _rows(
+        conn,
+        "select area, variable, age_seconds, target_seconds from series_staleness "
+        "order by area",
+    )
+
+
+def test_series_staleness_one_row_per_series_with_age_and_target(
+    conn: psycopg.Connection, run_id: int
+) -> None:
+    a, b = _two_by_two(conn, run_id)  # CZ from the manifest, DE without a freshness
+    now = conn.execute("select now()").fetchone()
+    assert now is not None
+    known = now[0] - timedelta(hours=2)
+    _load(conn, run_id, [(a, known, known, 1.0, None, "r")])
+    _load(conn, run_id, [(b, D0, _at(0), 1.0, None, "r")])  # only rows months old
+    (cz_area, _, cz_age, cz_target), (de_area, _, de_age, de_target) = _staleness(conn)
+    assert (cz_area, cz_target) == ("CZ", 3600)
+    assert abs(float(cz_age) - 7200) < 60  # type: ignore[arg-type]
+    expected_de = (now[0] - _at(0)).total_seconds()
+    assert (de_area, de_target) == ("DE", None)
+    assert abs(float(de_age) - expected_de) < 60  # type: ignore[arg-type]
+
+
+def test_series_staleness_target_follows_the_manifest(
+    conn: psycopg.Connection,
+) -> None:
+    db.sync_series(conn, _manifest(freshness="PT1H"), "ds")
+    db.sync_series(conn, _manifest(freshness="PT3H"), "ds")
+    assert _staleness(conn) == [("CZ", "price", None, 10800)]
+
+
+def test_series_staleness_age_is_null_without_rows(conn: psycopg.Connection) -> None:
+    db.sync_series(conn, _manifest(), "ds")
+    assert _staleness(conn) == [("CZ", "price", None, 3600)]
+
+
+def test_a_run_closed_as_abandoned_that_finishes_after_all_keeps_its_real_outcome(
+    conn: psycopg.Connection, run_id: int
+) -> None:
+    # A long run outside the cluster outlives the threshold: the next run closes it...
+    conn.execute(
+        "update ingest_run set started_at = clock_timestamp() - interval '1 hour' "
+        "where id = %s",
+        (run_id,),
+    )
+    later = db.start_run(conn, "src", "ds", "scheduled", Window(start=T0, end=_at(1)))
+    row = conn.execute(
+        "select outcome, error from ingest_run where id = %s", (run_id,)
+    ).fetchone()
+    assert row is not None and row[0] == "failed" and "abandoned" in row[1]
+    # ...and when it finishes after all, its real outcome replaces the stamp.
+    db.finish_run(conn, run_id, "ok", 3, 2)
+    row = conn.execute(
+        "select outcome, rows_parsed, rows_inserted, error from ingest_run "
+        "where id = %s",
+        (run_id,),
+    ).fetchone()
+    assert row == ("ok", 3, 2, None)
+    assert later != run_id

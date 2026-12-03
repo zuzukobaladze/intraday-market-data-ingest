@@ -1,0 +1,6 @@
+# False positives of the secret scan, one fingerprint per line (commit:file:rule:line).
+# Add a line only after reading the flagged line; never to silence a real secret.
+
+# `passwordKey = "admin-password"` names the KEY inside the Grafana admin Secret, not a
+# password. The password itself is a Terraform random_password and is never in git.
+734daa6bf7df62672af9e54f6f715aa1fd05c1c2:deploy/terraform/platform/monitoring.tf:hashicorp-tf-password:109

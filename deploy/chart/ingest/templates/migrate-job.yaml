@@ -1,0 +1,21 @@
+{{- $labels := dict "ingest/job" "migrate" }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ printf "%s-migrate" .Release.Name | quote }}
+  labels:
+    app.kubernetes.io/name: ingest
+    {{- toYaml $labels | nindent 4 }}
+  annotations:
+    # Runs before the CronJobs exist and again on every upgrade (ingest migrate is
+    # idempotent and takes an advisory lock).
+    helm.sh/hook: pre-install,pre-upgrade
+    # Jobs are immutable: the previous run's Job is deleted just before the next one is
+    # created, so the finished Job and its log stay until then.
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  # Stage 2 waits for the database to be Ready first; retries (backing off for about ten
+  # minutes in all) ride out a failover.
+  backoffLimit: 6
+  template:
+    {{- include "ingest.pod" (dict "root" $ "args" (list "migrate") "labels" $labels) | nindent 4 }}

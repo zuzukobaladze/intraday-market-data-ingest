@@ -73,6 +73,9 @@ def cli(root: Path, *args: str) -> int:
 @pytest.fixture(autouse=True)
 def env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv(
+        "INGEST_RAW_S3_BUCKET", raising=False
+    )  # these tests use a folder
     monkeypatch.setenv("INGEST_RAW_DIR", str(tmp_path / "raw"))
 
 
@@ -199,9 +202,32 @@ def test_run_exit_codes_window_and_log(
     ):
         assert part in line
     bad = make_root(tmp_path / "bad", "raise ParseError('fault\\nsecond line')")
-    assert cli(bad, "run", "demo", "prices") == 1
+    assert cli(bad, "run", "demo", "prices") == 3
     line = caplog.messages[-1]
     assert "run_id=2 " in line and line.endswith("error=ParseError: fault")
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    ("body", "code"),
+    [
+        ("raise ParseError('error document')", 3),
+        (GOOD.replace("value=1.5", "value=99.0"), 3),  # outside the series' max 10
+        ("raise RuntimeError('unexpected')", 1),
+    ],
+)
+def test_run_exit_code_says_whether_a_retry_can_help(
+    tmp_path: Path,
+    scratch_url: str,
+    conn: psycopg.Connection,
+    monkeypatch: pytest.MonkeyPatch,
+    body: str,
+    code: int,
+) -> None:
+    """3: deterministic (validation or parse), a retry would fail the same way.
+    1: anything else (fetch, database, unexpected), worth retrying."""
+    monkeypatch.setenv("DATABASE_URL", scratch_url)
+    assert cli(make_root(tmp_path, body), "run", "demo", "prices") == code
 
 
 @pytest.mark.integration
@@ -296,7 +322,8 @@ def test_unreachable_database_is_a_one_line_error_without_the_password(
     root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setenv("DATABASE_URL", "postgresql://u:s3cret@127.0.0.1:1/mydb")
-    assert cli(root, "run", "demo", "prices") == 2
+    # Retryable (1): a database that is down or failing over may be back for the retry.
+    assert cli(root, "run", "demo", "prices") == 1
     err = capsys.readouterr().err.strip()
     assert len(err.splitlines()) == 1
     assert "s3cret" not in err
@@ -345,7 +372,7 @@ def test_commands_load_only_the_requested_source(
     (broken / "source.yaml").write_text(SOURCE_YAML.replace("id: demo", "id: zzz"))
     (broken / "scraper.py").write_text("raise RuntimeError('broken source')\n")
     monkeypatch.setenv("DATABASE_URL", "postgresql://u:s3cret@127.0.0.1:1/mydb")
-    assert cli(root, "run", "demo", "prices") == 2
+    assert cli(root, "run", "demo", "prices") == 1
     assert "cannot reach the database" in capsys.readouterr().err
     assert cli(root, "golden", "demo", "prices") == 2
     assert "has no fixture" in capsys.readouterr().err
@@ -369,3 +396,16 @@ def test_missing_sources_directory_is_a_one_line_error(
     assert cli(tmp_path / "nope", "list") == 2
     err = capsys.readouterr().err.strip()
     assert len(err.splitlines()) == 1 and "not found" in err
+
+
+def test_malformed_s3_endpoint_is_a_one_line_usage_error(
+    root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql://unused")
+    monkeypatch.setenv("INGEST_RAW_S3_BUCKET", "b")
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
+    monkeypatch.setenv("AWS_ENDPOINT_URL_S3", "user:hunter2@localhost:58333")
+    assert cli(root, "run", "demo", "prices") == 2
+    err = capsys.readouterr().err
+    assert err.startswith("ingest: error:") and "AWS_ENDPOINT_URL_S3" in err
+    assert err.count("\n") == 1 and "hunter2" not in err

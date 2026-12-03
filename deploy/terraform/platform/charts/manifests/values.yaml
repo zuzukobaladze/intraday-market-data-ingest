@@ -1,0 +1,2 @@
+# Manifests to apply, set by Terraform (deploy/terraform/platform).
+manifests: []

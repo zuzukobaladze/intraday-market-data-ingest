@@ -163,19 +163,27 @@ def test_suppression_words_inside_strings_are_fine(tmp_path: Path) -> None:
     "code",
     [
         "from xml.sax.saxutils import escape",
-        "import xml.sax.saxutils",
-        "from xml.sax import saxutils",
+        "from xml.sax.saxutils import escape, quoteattr",
     ],
 )
-def test_saxutils_is_allowed(tmp_path: Path, code: str) -> None:
+def test_saxutils_escape_and_quoteattr_are_allowed(tmp_path: Path, code: str) -> None:
     assert make(tmp_path, {"scraper.py": code + "\n"}) == []
 
 
 @pytest.mark.parametrize(
     "code",
-    ["import xml.sax", "from xml.sax import make_parser", "import xml.etree"],
+    [
+        "import xml.sax.saxutils",
+        "from xml.sax import saxutils",
+        "from xml.sax.saxutils import XMLGenerator",
+        "from xml.sax.saxutils import escape, XMLGenerator",
+        "from xml.sax.saxutils import *",
+        "import xml.sax",
+        "from xml.sax import make_parser",
+        "import xml.etree",
+    ],
 )
-def test_other_xml_modules_are_not(tmp_path: Path, code: str) -> None:
+def test_other_xml_forms_are_not(tmp_path: Path, code: str) -> None:
     (v,) = make(tmp_path, {"scraper.py": code + "\n"})
     assert "allowlist" in v
 

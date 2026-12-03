@@ -11,3 +11,11 @@ __pycache__/
 .DS_Store
 var/
 .claude/settings.local.json
+# Terraform: local state, provider cache, variables and the kind kubeconfig.
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+*.tfvars
+crash.log
+deploy/terraform/cluster/kubeconfig

@@ -13,6 +13,7 @@ from ingest.registry import LoadedSource
 from ingest.runner import RunResult, reparse_dataset, run_dataset
 from ingest.sdk import (
     FetchError,
+    HttpSpec,
     Observation,
     ParseError,
     RawPayload,
@@ -222,6 +223,53 @@ def test_fetch_error_is_recorded_as_failed(
     assert (result.outcome, result.error) == ("failed", "FetchError: boom")
     assert last_run(conn)[4] == "FetchError: boom"
     assert values(conn) == []
+
+
+def test_fetch_error_is_worth_a_retry(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    fake = Fake([])
+    fake.error = FetchError("timeout")
+    assert run(fake, conn, raw, client).deterministic is False
+
+
+def test_changed_series_unit_is_a_deterministic_failure(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    """A retry would meet the same stored unit: exit 3, not three fetches."""
+    data = MANIFEST.model_dump()
+    data["datasets"]["ds"]["series"][0]["unit"] = "MW"
+    db.sync_series(conn, Manifest.model_validate(data), "ds")
+    conn.commit()
+    result = run(Fake([payload()]), conn, raw, client)
+    assert (result.outcome, result.deterministic) == ("failed", True)
+    assert result.error is not None and "unit changed" in result.error
+
+
+class Fetching(Fake):
+    def fetch(self, window: Window, client: SourceClient) -> Iterator[RawPayload]:
+        yield client.get("/p")
+
+
+def test_missing_source_secret_is_a_deterministic_failure(
+    conn: psycopg.Connection, raw: FsRawStore
+) -> None:
+    """The variable is set at deployment, not between retries."""
+    http = HttpSpec.model_validate(
+        {
+            "base_url": "https://example.com",
+            "rate_limit_per_minute": 10,
+            "auth": {
+                "kind": "header",
+                "name": "X-Key",
+                "secret_env": "INGEST_SECRET_SRC_KEY",
+            },
+        }
+    )
+    with SourceClient(http, environ={}) as keyless:
+        result = run(Fetching([]), conn, raw, keyless)
+    assert (result.outcome, result.deterministic) == ("failed", True)
+    assert result.error is not None and "INGEST_SECRET_SRC_KEY" in result.error
 
 
 def test_error_is_truncated(
@@ -462,6 +510,7 @@ def test_reparse_fails_when_every_payload_is_skipped(
     result = reparse_day(fake, conn, raw)
     assert result.outcome == "failed"
     assert result.error is not None and "ParseError" in result.error
+    assert result.skipped == 1
 
 
 def test_reparse_removes_rows_the_fixed_parser_no_longer_emits(
@@ -491,3 +540,61 @@ def test_reparse_reads_the_run_kind_from_the_raw_store(
     conn.commit()
     assert reparse_day(fake, conn, raw).outcome == "ok"
     assert values(conn) == [(1.5, True)]
+
+
+def dead_row(
+    conn: psycopg.Connection, age: str, dataset: str = "ds", kind: str = "scheduled"
+) -> int:
+    """An ingest_run row with no outcome, started `age` ago: its process died."""
+    row = conn.execute(
+        "insert into ingest_run (source, dataset, kind, window_start, window_end, "
+        "started_at) values ('src', %s, %s, %s, %s, clock_timestamp() - %s::interval) "
+        "returning id",
+        (dataset, kind, WINDOW.start, WINDOW.end, age),
+    ).fetchone()
+    assert row is not None
+    conn.commit()
+    return int(row[0])
+
+
+def run_row(conn: psycopg.Connection, run_id: int) -> tuple[Any, ...]:
+    row = conn.execute(
+        "select outcome, error, finished_at is not null from ingest_run where id = %s",
+        (run_id,),
+    ).fetchone()
+    assert row is not None
+    return row
+
+
+@pytest.mark.parametrize("dead_kind", ["scheduled", "backfill"])
+@pytest.mark.parametrize("kind", ["scheduled", "backfill"])
+def test_a_run_closes_its_datasets_abandoned_runs(
+    conn: psycopg.Connection,
+    raw: FsRawStore,
+    client: SourceClient,
+    kind: Literal["scheduled", "backfill"],
+    dead_kind: str,
+) -> None:
+    dead = dead_row(conn, "20 minutes", kind=dead_kind)
+    result = run(Fake([payload()]), conn, raw, client, kind=kind)
+    outcome, error, finished = run_row(conn, dead)
+    assert (outcome, finished) == ("failed", True)
+    assert "abandoned" in error
+    assert run_row(conn, result.run_id)[:2] == ("ok", None)
+
+
+def test_a_young_run_without_outcome_may_be_alive_and_is_left_open(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    # A run of the same dataset still fetching while this one runs (seen in chaos).
+    live = dead_row(conn, "5 minutes")
+    run(Fake([payload()]), conn, raw, client)
+    assert run_row(conn, live) == (None, None, False)
+
+
+def test_another_datasets_abandoned_run_is_left_to_that_dataset(
+    conn: psycopg.Connection, raw: FsRawStore, client: SourceClient
+) -> None:
+    other = dead_row(conn, "1 hour", dataset="other")
+    run(Fake([payload()]), conn, raw, client)
+    assert run_row(conn, other) == (None, None, False)

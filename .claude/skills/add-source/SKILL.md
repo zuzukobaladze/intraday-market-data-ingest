@@ -18,7 +18,7 @@ Edit only `sources/<id>/`. Read `AGENTS.md` first; `sources/example/` is the ref
 
 1. `uv run ingest new-source <id>`. It prints the next steps.
 2. Fill `source.yaml`; replace every `CHANGE-ME` and rename the dataset (in `scraper.py` `DATASETS` too). Set `period_indexed` to true or false (required). Declare provisional `series` if units or fields are clear only from a response; you finish them after step 4. `min`/`max` are market or physical limits (e.g. the harmonised clearing price limits), not the observed range `golden` prints: one value outside them fails the whole run.
-3. Write `fetch` using only the supplied `client`. One response under 64 KB: request one day or one area at a time, at least one request per local day for a period-indexed dataset, and few enough to finish within `rate_limit_per_minute` before the next scheduled run (a contract check runs `fetch` over one scheduled window).
+3. Write `fetch` using only the supplied `client`. One response under 64 KB: request one day or one area at a time, at least one request per local day for a period-indexed dataset (per request kind, if `fetch` makes several: `normal`, `normal-2`, ...), and, when the schedule is `*/N` or one minute per hour, few enough to finish within `rate_limit_per_minute` before the next scheduled run (a contract check runs `fetch` over one scheduled window).
 4. Record: `uv run ingest record <id> <dataset> --date YYYY-MM-DD --name normal`. A fetch that makes several requests per day writes `normal`, `normal-2`, `normal-3`. If period-indexed, also a clock-change day (last Sunday of March or October), `--name clock-change`. If the source answers "not published yet" for a future day, record that too, with its own name. Now finish `series` from what was recorded.
 5. Write `parse`: pure, bytes in, observations out, values as `float`, delivery times aware. First check the response is the document you expect (root element, header line). A "not published yet" response makes `parse` return nothing (an empty run is normal); an error document, an empty body or an HTML error page makes it raise `ParseError`, so a failure is never mistaken for an empty run.
 6. `uv run ingest golden <id> <dataset>`.
@@ -29,7 +29,7 @@ Open the provider's website for the recorded day. Compare two or three values an
 
 ## 4. Finish
 
-`make check` must pass. Run `uv run ingest run <id> <dataset>` twice (needs `make db` and `uv run ingest migrate`): the second run must log `rows_inserted=0`; paste both log lines into the pull request. `uv run ingest check-scope --base origin/main` must say `source change` (`--base` takes any ref or commit, e.g. the commit you started from; without `--head` it also counts uncommitted and untracked files). Then open a pull request using `.github/pull_request_template.md`: terms link, schedule reasoning, which values you compared and for which day.
+`make check` must pass. Run `uv run ingest run <id> <dataset>` twice (needs `make db` and `uv run ingest migrate`): the second run must log `rows_inserted=0`, unless the provider published new values in between; paste both log lines into the pull request. `uv run ingest check-scope --base origin/main` must say `source change` (`--base` takes any ref or commit, e.g. the commit you started from; without `--head` it also counts uncommitted and untracked files). Then open a pull request using `.github/pull_request_template.md`: terms link, schedule reasoning, which values you compared and for which day.
 
 ## Stop and ask the human when
 

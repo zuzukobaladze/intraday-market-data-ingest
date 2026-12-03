@@ -1,0 +1,82 @@
+{
+  "uid": "ingest",
+  "title": "Ingest",
+  "schemaVersion": 39,
+  "editable": false,
+  "refresh": "1m",
+  "time": { "from": "now-6h", "to": "now" },
+  "tags": ["ingest"],
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Runs by outcome (per hour)",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "bars", "stacking": { "mode": "normal" } } }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (source, dataset, outcome) (increase(ingest_runs_total[1h]))",
+          "legendFormat": "{{source}}/{{dataset}} {{outcome}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Rows inserted (per hour)",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (source, dataset) (increase(ingest_rows_inserted_total[1h]))",
+          "legendFormat": "{{source}}/{{dataset}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Series age against target (1 = at the freshness target)",
+      "description": "ingest_series_age_seconds / ingest_series_freshness_target_seconds; above 1 for 10 minutes fires IngestSeriesStale.",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "thresholdsStyle": { "mode": "line" } },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ingest_series_age_seconds / on (source, dataset, area, variable) ingest_series_freshness_target_seconds",
+          "legendFormat": "{{source}}/{{dataset}} {{area}} {{variable}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Database replication",
+      "description": "Per instance: replay lag in seconds, and on the primary the number of streaming replicas (2 of 2 expected).",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "cnpg_pg_replication_lag{namespace=\"ingest\"}",
+          "legendFormat": "lag (s) {{pod}}"
+        },
+        {
+          "refId": "B",
+          "expr": "cnpg_pg_replication_streaming_replicas{namespace=\"ingest\"}",
+          "legendFormat": "streaming replicas {{pod}}"
+        }
+      ]
+    }
+  ]
+}

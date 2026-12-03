@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 from ingest.sdk import FetchError, HttpSpec, SourceClient
-from ingest.sdk.http import HttpAuth
+from ingest.sdk.http import HttpAuth, MissingSecret
 
 TOKEN = "s3cr3t-token"
 
@@ -182,7 +182,8 @@ def test_missing_secret_env_raises_without_request() -> None:
     clock = Clock()
     auth = HttpAuth(kind="query", name="token", secret_env="INGEST_SECRET_API_TOKEN")
     client = make(sequence(), clock, auth=auth)
-    with pytest.raises(FetchError, match="INGEST_SECRET_API_TOKEN"):
+    # MissingSecret: a FetchError the runner treats as deterministic (exit 3).
+    with pytest.raises(MissingSecret, match="INGEST_SECRET_API_TOKEN"):
         client.get("/x")
 
 

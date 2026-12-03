@@ -1,6 +1,5 @@
 """The declarative description of a source (`source.yaml`) and its loader."""
 
-import re
 from collections.abc import Hashable
 from datetime import timedelta
 from pathlib import Path
@@ -20,18 +19,62 @@ from pydantic import (
 
 from ingest.sdk.http import HttpSpec, HttpUrl
 
-_CRON_FIELD = re.compile(r"^[0-9*/,\-]+$")
-
 
 class ManifestError(Exception):
     """A `source.yaml` is unreadable or breaks the manifest rules."""
 
 
+_CRON_RANGES = (
+    ("minute", 0, 59),
+    ("hour", 0, 23),
+    ("day", 1, 31),
+    ("month", 1, 12),
+    ("weekday", 0, 6),  # Kubernetes rejects 7 for Sunday
+)
+
+
+def _number(text: str) -> bool:
+    # ASCII only: str.isdigit() and int() also accept digits Kubernetes rejects.
+    return text.isascii() and text.isdigit()
+
+
+def _cron_part(part: str, lo: int, hi: int) -> bool:
+    """One list item: `*`, `n`, `a-b`, optionally with `/step` (not on a single n)."""
+    base, slash, step = part.partition("/")
+    if slash and not (_number(step) and int(step) > 0):
+        return False
+    if base == "*":
+        return True
+    start, dash, end = base.partition("-")
+    if not (_number(start) and (not dash or _number(end))):
+        return False
+    first, last = int(start), int(end) if dash else int(start)
+    return lo <= first <= last <= hi and (bool(dash) or not slash)
+
+
 def _cron(value: str) -> str:
     fields = value.split()
-    if len(fields) != 5 or not all(_CRON_FIELD.match(f) for f in fields):
+    if len(fields) != 5:
         raise ValueError(f"not a 5-field cron expression: {value!r}")
+    for text, (name, lo, hi) in zip(fields, _CRON_RANGES, strict=True):
+        if not all(_cron_part(p, lo, hi) for p in text.split(",")):
+            sunday = "; write 0 for Sunday" if name == "weekday" else ""
+            raise ValueError(
+                f"cron {name} field {text!r} is not valid (allowed: *, numbers "
+                f"{lo}-{hi}, lists, ranges, /step{sunday}): {value!r}"
+            )
     return value
+
+
+def cron_interval(cron: str) -> timedelta | None:
+    """Time between scheduled runs, when the minute field makes it obvious:
+    `*/N` minutes or one fixed minute, every hour. Otherwise None."""
+    minute, hour = cron.split()[:2]
+    if hour != "*":
+        return None
+    if minute.startswith("*/") and minute[2:].isdigit():
+        return timedelta(minutes=int(minute[2:]))
+    return timedelta(hours=1) if minute.isdigit() else None
 
 
 def _timezone(value: str) -> str:
@@ -150,6 +193,20 @@ class Manifest(_Model):
     terms: Terms
     http: HttpSpec
     datasets: dict[Identifier, DatasetSpec]
+
+    @model_validator(mode="after")
+    def _own_secret(self) -> Self:
+        # Only this variable is mounted into the source's pods: never another's.
+        if self.http.auth is None:
+            return self
+        prefix = f"INGEST_SECRET_{self.id.upper().replace('-', '_')}_"
+        name = self.http.auth.secret_env
+        if not name.startswith(prefix) or name == prefix:
+            raise ValueError(
+                f"http.auth.secret_env {name!r} must start with {prefix} followed by "
+                f"a name, e.g. {prefix}TOKEN"
+            )
+        return self
 
 
 def load_manifest(path: Path) -> Manifest:

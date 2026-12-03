@@ -1,0 +1,47 @@
+# Values for the ingest chart. `make up` sets every one of them through stage 2
+# (deploy/terraform/platform/ingest.tf); the defaults only make `helm lint` work.
+
+image:
+  # The image built by `make image` and loaded into kind by `make up`.
+  repository: ingest
+  # Required: the git short sha, with `-dirty` when the tree had uncommitted changes.
+  tag: ""
+  # Required: the image ID (`docker image inspect -f '{{.Id}}'`), a pod annotation.
+  # Two dirty builds share a tag; a new ID still makes an upgrade, so migrate runs.
+  id: ""
+
+# One CronJob per entry. Never written by hand: `ingest render-jobs` renders this list
+# from the manifests (`{name, source, dataset, schedule, timezone, intervalSeconds,
+# secretEnv}`).
+jobs: []
+
+database:
+  # Secret with the application connection string under key `uri` (CloudNativePG's
+  # `<cluster>-app` Secret). Becomes DATABASE_URL.
+  secretName: ingest-db-app
+
+s3:
+  # Raw-store bucket (INGEST_RAW_S3_BUCKET) and in-cluster endpoint (AWS_ENDPOINT_URL_S3).
+  bucket: ""
+  endpoint: ""
+  # Secret holding AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, read key by key.
+  secretName: ingest-s3
+
+# Secret of INGEST_SECRET_<SOURCE>_* keys for sources that need a credential. Each
+# source's CronJobs get only the one key its manifest names (`secretEnv`), as an
+# optional reference: the Secret need not exist.
+sourceSecretsName: ingest-source-secrets
+
+# Set by stage 2: a hash of every chart file. Unused by the templates; it changes the
+# release values when a template changes, which the provider would otherwise miss.
+chartHash: ""
+
+probe:
+  # Adds the suspended CronJob probe-example-prices: it runs the offline `example`
+  # source (no network) when a smoke or chaos test triggers it by hand.
+  enabled: true
+
+monitoring:
+  # Adds the PrometheusRule (alerts) and the Grafana dashboard ConfigMap. Needs the
+  # Prometheus Operator CRDs installed first; set false where they are absent.
+  enabled: true

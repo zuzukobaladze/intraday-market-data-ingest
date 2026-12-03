@@ -1,5 +1,10 @@
-"""Command line: `ingest migrate | list | run | backfill | reparse | lint-sources |
-check-scope | new-source | record | golden`."""
+"""Command line: `ingest migrate | list | render-jobs | run | backfill | reparse |
+lint-sources | check-scope | new-source | record | golden`.
+
+Exit codes: 0 ok; 1 the run failed and a retry may help (fetch, database, anything
+unexpected); 2 usage or configuration error; 3 the run failed on its input or setup
+(validation, ParseError, a changed series unit or resolution, a missing source secret),
+so a retry would fail the same way and the CronJob does not retry."""
 
 import argparse
 import logging
@@ -19,9 +24,10 @@ from ingest.devtools import golden as golden_cmd
 from ingest.devtools import record as record_cmd
 from ingest.devtools import scaffold, scope
 from ingest.devtools.fixtures import AuthoringError, FetchFailed
+from ingest.devtools.jobs import render_jobs
 from ingest.devtools.source_lint import lint_sources
 from ingest.manifest import ManifestError
-from ingest.rawstore import FsRawStore
+from ingest.rawstore import from_env
 from ingest.registry import (
     DEFAULT_ROOT,
     LoadedSource,
@@ -47,6 +53,7 @@ def _parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("migrate")
     sub.add_parser("list").add_argument("--all", action="store_true")
+    sub.add_parser("render-jobs").add_argument("--all", action="store_true")
     for name in ("run", "backfill", "reparse"):
         c = sub.add_parser(name)
         c.add_argument("source")
@@ -100,7 +107,9 @@ def main(
             f"dbname={d.get('dbname')})",
             file=sys.stderr,
         )
-        return 2
+        # A malformed URL is a usage error; an unreachable database may come back
+        # (failover, restart), so a retry can help.
+        return 1 if d else 2
 
 
 def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
@@ -113,6 +122,9 @@ def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
             if src.manifest.enabled or args.all:
                 for name, spec in src.manifest.datasets.items():
                     print(f"{src.manifest.id} {name} {spec.schedule}")
+        return 0
+    if args.command == "render-jobs":
+        print(render_jobs(args.sources, args.all), end="")
         return 0
     if args.command == "lint-sources":
         violations = lint_sources(args.sources)
@@ -132,7 +144,13 @@ def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
         return 0
     source = _find(args.sources, args.source, args.dataset)
     spec = source.manifest.datasets[args.dataset]
-    raw = FsRawStore(Path(os.environ.get("INGEST_RAW_DIR", "var/raw")))
+    try:
+        raw = from_env(os.environ)
+    except ValueError:  # botocore echoes the endpoint, which may hold credentials
+        raise UsageError(
+            "invalid S3 configuration; check AWS_ENDPOINT_URL_S3 (needs http:// or "
+            "https://) and AWS_DEFAULT_REGION"
+        ) from None
     if args.command != "run" and args.start > args.end:
         raise UsageError("--from must not be after --to")
     started = time.monotonic()
@@ -168,7 +186,9 @@ def _dispatch(args: argparse.Namespace, now: Callable[[], datetime]) -> int:
                     now=now,
                 )
     _log(source, args, window, result, time.monotonic() - started)
-    return 1 if result.outcome == "failed" else 0
+    if result.outcome != "failed":
+        return 0
+    return 3 if result.deterministic else 1
 
 
 def _check_scope(base: str, head: str | None, allow_shared: bool) -> int:

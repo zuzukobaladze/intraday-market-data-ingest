@@ -3,6 +3,7 @@ message tells the contributor the next command to run. test_sources.py runs them
 every source; test_devtools.py runs them against scaffolded sources."""
 
 import json
+import re
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -21,7 +22,7 @@ from ingest.devtools.fixtures import (
     recorded_date,
     unrecorded_message,
 )
-from ingest.manifest import load_manifest
+from ingest.manifest import cron_interval, load_manifest
 from ingest.registry import LoadedSource, discover
 from ingest.runner import scheduled_window
 from ingest.sdk import (
@@ -311,14 +312,7 @@ def parse_rejects_non_payloads(src: LoadedSource, ds: str) -> None:
         )
 
 
-def _interval(cron: str) -> timedelta | None:
-    """Time between scheduled runs, when the minute field makes it obvious."""
-    minute, hour = cron.split()[:2]
-    if hour != "*":
-        return None
-    if minute.startswith("*/") and minute[2:].isdigit():
-        return timedelta(minutes=int(minute[2:]))
-    return timedelta(hours=1) if minute.isdigit() else None
+_NORMAL = re.compile(r"normal(-\d+)?")
 
 
 def fetch_covers_the_scheduled_window(src: LoadedSource, ds: str) -> None:
@@ -364,13 +358,17 @@ def fetch_covers_the_scheduled_window(src: LoadedSource, ds: str) -> None:
         "loop over window.local_days(TZ)."
     )
     if spec.period_indexed:
-        assert n >= len(days), (
-            f"{where}, fetch made {n} request(s) for a window that touches "
-            f"{len(days)} local days ({days[0]} to {days[-1]}). A period_indexed "
-            "dataset needs at least one request per local day: loop over "
-            "window.local_days(TZ)."
+        # Several requests per day: the dataset records normal, normal-2, ...
+        names = fixture_names(src.path, ds)
+        per_day = max(1, sum(1 for f in names if _NORMAL.fullmatch(f)))
+        need = len(days) * per_day
+        assert n >= need, (
+            f"{where}, fetch made {n} request(s); a period_indexed dataset needs at "
+            f"least {need}: {len(days)} local days ({days[0]} to {days[-1]}) x "
+            f"{per_day} per day (the 'normal' fixtures). Loop over "
+            "window.local_days(TZ) and make every request for each day."
         )
-    interval = _interval(spec.schedule)
+    interval = cron_interval(spec.schedule)
     seconds = n * 60 / http.rate_limit_per_minute
     assert interval is None or seconds <= interval.total_seconds(), (
         f"{where}, fetch made {n} requests: at rate_limit_per_minute "

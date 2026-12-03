@@ -1,0 +1,12 @@
+{{- if .Values.monitoring.enabled }}
+# Loaded by the Grafana sidecar, which watches ConfigMaps labelled grafana_dashboard.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ingest-dashboard
+  labels:
+    app.kubernetes.io/name: ingest
+    grafana_dashboard: "1"
+data:
+  ingest.json: {{ .Files.Get "dashboards/ingest.json" | quote }}
+{{- end }}

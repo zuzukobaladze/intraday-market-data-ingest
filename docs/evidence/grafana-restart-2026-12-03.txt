@@ -1,0 +1,44 @@
+Grafana restart with its CPU limit, 2026-12-03 (times UTC).
+
+Before (2026-12-03 07:38-08:20): Grafana (limit 384Mi, no CPU limit) was OOM-killed on
+restarts and crash-looped (9 restarts); its node container ingest-worker3 used
+800-1700 % CPU in `docker stats`, the API server answered "TLS handshake timeout", the
+database pods' probes timed out and Docker Desktop finally stopped responding.
+
+After `make up` with deploy/terraform/platform/monitoring.tf giving Grafana 500m CPU /
+512Mi and its dashboard sidecar 100m CPU / 128Mi, the Grafana pod was deleted once:
+  kubectl --kubeconfig "$KC" -n monitoring delete pod monitoring-grafana-55b49f5b6c-pdcng --wait=false
+then every ~5 s: `kubectl --kubeconfig "$KC" --request-timeout=5s get --raw /readyz`,
+`docker stats --no-stream --format '{{.Name}}={{.CPUPerc}}' <the four node containers>`
+and the Grafana pods. The replacement was Ready (2/2) 11 s later, with no restart and no
+OOMKill; the node's CPU peaked at 86 % (under one core) and the API server answered
+every time.
+
+08:32:37 delete pod monitoring-grafana-55b49f5b6c-pdcng
+pod "monitoring-grafana-55b49f5b6c-pdcng" deleted from monitoring namespace
+08:32:37 api=ok ingest-control-plane=18.43% ingest-worker=15.46% ingest-worker2=6.19% ingest-worker3=85.72%  grafana: monitoring-grafana-55b49f5b6c-g25tk 1/2 Running 0;monitoring-grafana-55b49f5b6c-pdcng 0/2 Completed 0;
+08:32:42 api=ok ingest-control-plane=9.76% ingest-worker=14.67% ingest-worker2=7.38% ingest-worker3=24.83%  grafana: monitoring-grafana-55b49f5b6c-g25tk 1/2 Running 0;
+08:32:48 api=ok ingest-control-plane=19.60% ingest-worker=16.96% ingest-worker2=7.97% ingest-worker3=33.15%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+08:32:52 api=ok ingest-control-plane=9.71% ingest-worker=16.96% ingest-worker2=6.87% ingest-worker3=23.15%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+08:32:57 api=ok ingest-control-plane=9.28% ingest-worker=20.04% ingest-worker2=3.89% ingest-worker3=20.64%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+08:33:02 api=ok ingest-control-plane=9.66% ingest-worker=13.51% ingest-worker2=7.87% ingest-worker3=23.46%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+08:33:07 api=ok ingest-control-plane=13.77% ingest-worker=23.53% ingest-worker2=9.13% ingest-worker3=13.20%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+08:33:12 api=ok ingest-control-plane=15.27% ingest-worker=25.31% ingest-worker2=9.48% ingest-worker3=24.84%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+08:33:17 api=ok ingest-control-plane=14.38% ingest-worker=22.69% ingest-worker2=5.16% ingest-worker3=14.09%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+08:33:22 api=ok ingest-control-plane=11.29% ingest-worker=24.80% ingest-worker2=7.10% ingest-worker3=15.76%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+08:33:26 api=ok ingest-control-plane=9.84% ingest-worker=21.47% ingest-worker2=6.55% ingest-worker3=17.96%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+08:33:32 api=ok ingest-control-plane=14.04% ingest-worker=21.32% ingest-worker2=9.14% ingest-worker3=11.81%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+08:33:37 api=ok ingest-control-plane=14.18% ingest-worker=10.84% ingest-worker2=6.74% ingest-worker3=14.53%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+08:33:42 api=ok ingest-control-plane=12.35% ingest-worker=16.12% ingest-worker2=8.67% ingest-worker3=22.72%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+08:33:47 api=ok ingest-control-plane=10.00% ingest-worker=9.74% ingest-worker2=5.64% ingest-worker3=11.97%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+08:33:52 api=ok ingest-control-plane=12.29% ingest-worker=21.47% ingest-worker2=7.81% ingest-worker3=18.72%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+08:33:57 api=ok ingest-control-plane=12.72% ingest-worker=19.84% ingest-worker2=7.48% ingest-worker3=16.50%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+08:34:02 api=ok ingest-control-plane=16.72% ingest-worker=11.93% ingest-worker2=11.52% ingest-worker3=13.02%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+08:34:07 api=ok ingest-control-plane=14.20% ingest-worker=13.12% ingest-worker2=6.86% ingest-worker3=13.23%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+08:34:12 api=ok ingest-control-plane=14.82% ingest-worker=17.28% ingest-worker2=10.86% ingest-worker3=16.10%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+08:34:17 api=ok ingest-control-plane=18.60% ingest-worker=11.95% ingest-worker2=5.27% ingest-worker3=17.79%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+08:34:22 api=ok ingest-control-plane=15.68% ingest-worker=24.33% ingest-worker2=9.18% ingest-worker3=14.84%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+08:34:27 api=ok ingest-control-plane=15.09% ingest-worker=21.89% ingest-worker2=5.67% ingest-worker3=14.40%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+08:34:32 api=ok ingest-control-plane=13.23% ingest-worker=17.26% ingest-worker2=13.27% ingest-worker3=16.18%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+08:34:38 api=ok ingest-control-plane=14.52% ingest-worker=15.89% ingest-worker2=7.68% ingest-worker3=14.72%  grafana: monitoring-grafana-55b49f5b6c-g25tk 2/2 Running 0;
+monitoring-grafana-55b49f5b6c-g25tk grafana ready=true restarts=0 last=; grafana-sc-dashboard ready=true restarts=0 last=; 

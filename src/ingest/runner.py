@@ -13,6 +13,7 @@ from ingest.manifest import DatasetSpec
 from ingest.rawstore import RawStore
 from ingest.registry import LoadedSource
 from ingest.sdk import ParseError, RawPayload, SourceClient, Window
+from ingest.sdk.http import MissingSecret
 from ingest.validate import ValidationFailed, validate
 
 _MAX_ERROR = 2000
@@ -31,6 +32,9 @@ class RunResult:
     rows_inserted: int
     error: str | None
     skipped: int = 0  # reparse: stored payloads whose parse raised ParseError
+    # Failed on its input or setup (validation, ParseError, a changed series unit or
+    # resolution, a missing source secret): a retry would fail the same way.
+    deterministic: bool = False
 
 
 def _utc_now() -> datetime:
@@ -112,14 +116,17 @@ def _run(
     conn: psycopg.Connection,
 ) -> RunResult:
     # Committed alone, so a crashed run still leaves a record and a run id for raw keys.
-    # An interrupted run (KeyboardInterrupt/SystemExit, or a database too broken to
-    # record the failure) keeps its ingest_run row with no outcome; such rows are how
-    # a crashed run is detected.
+    # An interrupted run (KeyboardInterrupt/SystemExit, a killed pod, or a database too
+    # broken to record the failure) keeps its ingest_run row with no outcome until the
+    # next run of the dataset closes it as failed (abandoned; db.start_run).
     run_id = db.start_run(conn, source.manifest.id, dataset_id, kind, window)
     conn.commit()
+    skipped: list[str] = []  # filled by _parse_all, so a failed run reports it too
     try:
         items = collect(run_id)
-        rows, refs = _parse_all(source, dataset_id, items, skip_errors=reparse)
+        rows, refs = _parse_all(
+            source, dataset_id, items, skip_errors=reparse, skipped=skipped
+        )
         parsed = sum(len(r) for r in rows.values())
         inserted = 0
         # One transaction: nothing is visible unless the run is recorded with it.
@@ -139,23 +146,31 @@ def _run(
         outcome: Literal["ok", "empty"] = "ok" if parsed else "empty"
         db.finish_run(conn, run_id, outcome, parsed, inserted)
         conn.commit()
-        skipped = len(items) - len(refs)
-        return RunResult(run_id, outcome, parsed, inserted, None, skipped)
+        return RunResult(run_id, outcome, parsed, inserted, None, len(skipped))
     except Exception as e:
         conn.rollback()
         # Postgres rejects NUL in text, which would make the failure unrecordable.
         error = f"{type(e).__name__}: {e}".replace("\x00", "")[:_MAX_ERROR]
         db.finish_run(conn, run_id, "failed", 0, 0, error)
         conn.commit()
-        return RunResult(run_id, "failed", 0, 0, error)
+        deterministic = isinstance(
+            e, ParseError | ValidationFailed | db.SeriesChanged | MissingSecret
+        )
+        return RunResult(run_id, "failed", 0, 0, error, len(skipped), deterministic)
 
 
 def _parse_all(
-    source: LoadedSource, dataset_id: str, items: list[_Item], *, skip_errors: bool
+    source: LoadedSource,
+    dataset_id: str,
+    items: list[_Item],
+    *,
+    skip_errors: bool,
+    skipped: list[str],
 ) -> tuple[dict[bool, list[_Parsed]], list[str]]:
     """Validated rows of every payload, grouped by their `backfilled` flag, and the
     references of the payloads parsed. With `skip_errors` (reparse), a payload whose
-    parse raises ParseError (a stored error document) is skipped, unless all are."""
+    parse raises ParseError (a stored error document) is skipped (its reference is
+    added to `skipped`), unless all are."""
     spec = source.manifest.datasets[dataset_id]
     rows: dict[bool, list[_Parsed]] = defaultdict(list)
     refs: list[str] = []
@@ -169,6 +184,7 @@ def _parse_all(
             if not skip_errors:
                 raise
             last_error = e
+            skipped.append(ref)
             continue
         try:
             valid = validate(observations, spec, payload.fetched_at)
