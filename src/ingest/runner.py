@@ -13,6 +13,7 @@ from ingest.manifest import DatasetSpec
 from ingest.rawstore import RawStore
 from ingest.registry import LoadedSource
 from ingest.sdk import ParseError, RawPayload, SourceClient, Window
+from ingest.sdk.http import MissingSecret
 from ingest.validate import ValidationFailed, validate
 
 _MAX_ERROR = 2000
@@ -31,7 +32,8 @@ class RunResult:
     rows_inserted: int
     error: str | None
     skipped: int = 0  # reparse: stored payloads whose parse raised ParseError
-    # Failed on its input (validation or ParseError): a retry would fail the same way.
+    # Failed on its input or setup (validation, ParseError, a changed series unit or
+    # resolution, a missing source secret): a retry would fail the same way.
     deterministic: bool = False
 
 
@@ -151,7 +153,9 @@ def _run(
         error = f"{type(e).__name__}: {e}".replace("\x00", "")[:_MAX_ERROR]
         db.finish_run(conn, run_id, "failed", 0, 0, error)
         conn.commit()
-        deterministic = isinstance(e, ParseError | ValidationFailed)
+        deterministic = isinstance(
+            e, ParseError | ValidationFailed | db.SeriesChanged | MissingSecret
+        )
         return RunResult(run_id, "failed", 0, 0, error, len(skipped), deterministic)
 
 

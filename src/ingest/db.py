@@ -26,6 +26,10 @@ def _default_migrations() -> Path:
     )
 
 
+class SeriesChanged(ValueError):
+    """A manifest changed a stored series' unit or resolution: deterministic."""
+
+
 class ConnectError(Exception):
     """The database could not be reached; the message never quotes the URL."""
 
@@ -114,7 +118,7 @@ def sync_series(
             ("resolution", row[2], s.resolution),
         ):
             if stored != declared:
-                raise ValueError(
+                raise SeriesChanged(
                     f"{s.area}/{s.variable}: {field} changed: add a new variable "
                     f"instead (stored {stored}, manifest {declared})"
                 )

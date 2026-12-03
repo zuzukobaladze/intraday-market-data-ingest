@@ -29,8 +29,8 @@ spec:
         app.kubernetes.io/name: ingest
         {{- toYaml $labels | nindent 8 }}
     spec:
-      # Retries only failures a retry can fix; exit 3 (validation or parse error)
-      # fails the Job at once instead of fetching the same data three times.
+      # Retries only failures a retry can fix; exit 3 (validation, parse, series change,
+      # missing secret) fails the Job at once instead of fetching the same data again.
       backoffLimit: 2
       podFailurePolicy:
         rules:

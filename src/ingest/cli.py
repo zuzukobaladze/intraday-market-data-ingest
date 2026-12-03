@@ -2,8 +2,9 @@
 lint-sources | check-scope | new-source | record | golden`.
 
 Exit codes: 0 ok; 1 the run failed and a retry may help (fetch, database, anything
-unexpected); 2 usage or configuration error; 3 the run failed on its input (validation
-or ParseError), so a retry would fail the same way and the CronJob does not retry."""
+unexpected); 2 usage or configuration error; 3 the run failed on its input or setup
+(validation, ParseError, a changed series unit or resolution, a missing source secret),
+so a retry would fail the same way and the CronJob does not retry."""
 
 import argparse
 import logging
