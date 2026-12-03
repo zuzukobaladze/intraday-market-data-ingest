@@ -30,12 +30,13 @@ class MyDataset:
           `period_start_utc(day, index, tz)` from ingest.sdk, which handles 92/100
           period clock-change days.
         - value must be a float, int or None (never a string or Decimal). None means
-          the source reported no usable value: a placeholder such as 0 or -999 that
-          the provider does not define becomes None, with a comment saying why.
+          a published period has no usable value: a placeholder such as 0 or -999
+          that the provider does not define becomes None, with a comment saying why.
+          A period not published yet is emitted as nothing.
         - use, check or name as unused every field of the response; drop nothing
           silently.
         - a "not published yet" answer returns nothing: recognise its exact shape and
-          record it with `ingest record ... --name not-published`.
+          record it for a future day with `ingest record ... --name not-published`.
         - raise ParseError if the response is an error document: first check that it
           is the document you expect (root element, header line); adapt the check
           below, which turns away an empty body and an HTML error page.

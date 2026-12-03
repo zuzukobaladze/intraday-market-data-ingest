@@ -63,8 +63,8 @@ No `sources/jao/` folder, no fixtures, no commits: the branch stayed at its base
 
 ## The owner's decision
 
-On 2026-12-03 the repository owner dropped JAO because its terms prohibit bots. No
-JAO source will be added unless JAO grants written permission.
+On 2026-12-03 the repository owner dropped JAO because its terms prohibit bots, and
+asked that this be documented for the people reviewing this assignment.
 
 ## What it shows about the paved road
 

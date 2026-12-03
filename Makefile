@@ -112,7 +112,8 @@ ai-review:
 	@echo "ADVISORY REVIEW (not a gate)"
 	@python3 -c "$$AI_REVIEW" || echo "The review could not run: python3 failed"
 
-export DATABASE_URL ?= postgresql://ingest:ingest@localhost:54329/ingest
+DEV_DATABASE_URL := postgresql://ingest:ingest@localhost:54329/ingest
+export DATABASE_URL ?= $(DEV_DATABASE_URL)
 
 # Throwaway values for the local SeaweedFS container only; not secrets. Plain `=` so a
 # developer's real AWS credentials are never inherited. Only these three targets get them.
@@ -122,6 +123,8 @@ test-integration s3 run-dev: export AWS_SECRET_ACCESS_KEY = ingest-dev-secret
 test-integration s3 run-dev: export AWS_DEFAULT_REGION = us-east-1
 test-integration s3 run-dev: export INGEST_RAW_S3_BUCKET = ingest-raw
 test-integration: export INGEST_REQUIRE_S3 = 1
+# run-dev writes rows: never to a database a developer's own DATABASE_URL names.
+run-dev: export DATABASE_URL = $(DEV_DATABASE_URL)
 
 test-integration:
 	uv run pytest -m integration

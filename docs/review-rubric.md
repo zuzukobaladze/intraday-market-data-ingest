@@ -40,20 +40,20 @@ Write plain Markdown. Do not repeat this rubric.
    `parse` builds each value in `scraper.py`, and any unit or currency named in the
    fixtures (field names, headers, attributes).
 
-3. **Bounds.** Is every `min`/`max` a market or physical limit (a harmonised clearing
-   price limit, a capacity), or a sanity guard whose comment says so and why no real
-   value can reach it, and never derived from the values seen in the recorded days
-   (their range, or a round number a little or a few orders above it)? A bound is wide
-   only against what the quantity can be by its definition, not against the fixtures:
-   a quantity with no market limit (imbalance and settlement prices, costs, spreads, any
+3. **Bounds.** Is every `min`/`max` either a market or physical limit (a harmonised
+   clearing price limit, a capacity, a peak load), or, for a quantity with no such
+   limit, a loose sanity guard chosen from the quantity's definition, with a comment
+   saying what the quantity is and why it has no limit? A bound is never derived from
+   the values seen in the recorded days (their range, or a round number picked a little
+   or a few orders above it): one value outside the bounds fails the whole run. A
+   quantity with no market limit (imbalance and settlement prices, costs, spreads, any
    value that is a cost divided by a volume) can be many times its usual size in one
-   period, and one value outside the bounds fails the whole run. For such a quantity a
-   loose guard (orders of magnitude above any value seen) is the right answer, not a
-   fault: answer No only when a real value could reach the bound, or when the comment
-   does not say what the quantity is and why the bound holds; name the series. A
-   physical quantity gets a physical limit (a capacity, a peak load). Look at every
-   series' `min`/`max` and the comments beside them in `source.yaml`, and the values in
-   the fixtures.
+   period, so its guard sits far beyond anything its definition makes plausible; that
+   is right, not a fault, however far it is from the fixtures. Answer No, naming the
+   series, when a bound came from the fixtures, when a real value could reach it, or
+   when a guard's comment does not say what the quantity is and why it has no limit.
+   Look at every series' `min`/`max` and the comments beside them in `source.yaml`, and
+   the values in the fixtures.
 
 4. **Freshness.** Is each dataset's `freshness` at least the longest normal gap between
    new values of any one of its series, plus a margin, rather than the dataset's
@@ -73,8 +73,10 @@ Write plain Markdown. Do not repeat this rubric.
    Look at `lookahead` in `source.yaml` and the delivery days in the fixtures relative
    to the day they were recorded (`*.meta.json`).
 
-7. **Names.** Does every series follow the naming convention (`area` the market's zone
-   code; `variable` snake_case, specific enough to stand alone, without area or unit),
+7. **Names.** Does every series follow the naming convention (`area` the bidding-zone
+   code, not the provider's label, and `FROM>TO` such as `CZ>DE-LU` for a cross-border
+   quantity; runs of a product that replace each other as separate series; `variable`
+   snake_case, specific enough to stand alone, without area or unit),
    and can a reader who has never seen the provider tell what each variable measures
    from its name alone? Name every variable that is a copied provider field name or
    abbreviation, or that needs the provider's documentation to decode. Look at the

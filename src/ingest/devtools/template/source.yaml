@@ -43,5 +43,6 @@ datasets:
         min: -500                    # market or physical limits, not the observed range:
         max: 4000                    # one value outside min..max fails the whole run.
                                      # No known limit (e.g. a price that is a cost divided
-                                     # by a volume): a loose sanity guard with a comment
-                                     # saying why, or stop and ask; never the observed range.
+                                     # by a volume): a loose sanity guard chosen from what
+                                     # the quantity is, with a comment saying why, or stop
+                                     # and ask; never the observed range.

@@ -478,6 +478,15 @@ def test_a_not_published_fixture_must_parse_to_nothing(tmp_path: Path) -> None:
         checks.dataset_shows_a_not_published_answer(src, "prices")
 
 
+def test_a_not_published_fixture_must_be_a_future_day(tmp_path: Path) -> None:
+    # An empty answer for a day already past may come from a wrong request.
+    src = example(tmp_path, old="date(2030, 12, 31)", new="date(2020, 12, 31)")
+    record(src, "prices", date(2021, 1, 1), "not-published", client(src))
+    hint = r"(?s)recorded for 2021-01-01, before the day it was fetched.*future day"
+    with pytest.raises(AssertionError, match=hint):
+        checks.dataset_shows_a_not_published_answer(src, "prices")
+
+
 # A dataset whose fetch splits each local day into two requests (local 00-12, 12-24),
 # with a null value on every full hour. {end} computes the end of a slot.
 SLOTS = """\

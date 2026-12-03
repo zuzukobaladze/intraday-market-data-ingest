@@ -23,7 +23,7 @@ Which day, which two or three values, compared with what page of the source:
 - [ ] `parse` is pure and returns nothing for "not published yet" and raises `ParseError` on error documents
 - [ ] Golden output checked by eye against the source (above)
 - [ ] `make check` passes
-- [ ] Ran `uv run ingest run <id> <dataset>` twice locally (needs `make db` and `uv run ingest migrate`); the second run inserted 0 rows (unless the provider published new values in between). Both log lines:
+- [ ] Ran `make run-dev SOURCE=<id> DATASET=<dataset>` twice locally (needs `make db s3`); the second run inserted 0 rows (unless the provider published new values in between). Both log lines:
 
 ```
 ```
