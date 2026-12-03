@@ -250,6 +250,9 @@ chaos() {
 	run_jobs after
 	# The in-flight Job: its retry may have reloaded the window; a pod left on the stopped
 	# node or a connection to the dead primary may also keep it running until its deadline.
+	# It may also end Failed: its two retries can run out before failover ends (a known
+	# limit; scheduled runs heal through their lookback, a manual backfill is re-run, as
+	# the later run below does). Not asserted either way; the window must be complete.
 	if wait_job "$inflight_job" 120 >/dev/null; then inflight_state="Complete"; else
 		inflight_state=$(k -n "$NS" get job "$inflight_job" \
 			-o jsonpath='{.status.conditions[?(@.status=="True")].type}|{.status.active}' 2>/dev/null || echo unknown)
