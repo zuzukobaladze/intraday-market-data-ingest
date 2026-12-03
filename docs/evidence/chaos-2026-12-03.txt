@@ -1,0 +1,128 @@
+Chaos test in the local kind cluster, 2026-12-03 (times UTC). `make chaos` three times in a
+row, 08:40:17 to 08:49:09, script at commit 3e72ac7 (image ingest:3e72ac7); all three
+passed, each with a load in flight at the stop. The full output of the third round is
+below. This file replaces chaos-2026-12-02.txt (the earlier script had no load in flight).
+
+What a round does (deploy/scripts/chaos.sh):
+  1. waits for every node, the database, SeaweedFS and every long-running pod to be Ready;
+     records the row count, the newest known_at, and the primary's worker;
+  2. starts a probe Job backfilling 730 example days no row covers (about 25 s), waits
+     until its pod runs and its ingest_run row exists with no outcome and a connection on
+     the primary, then `docker stop`s the worker (only ingest-worker, -2 or -3);
+  3. waits for a new primary that is promoted and the only ready endpoint of ingest-db-rw
+     (limit 120 s), then for the node to be NotReady;
+  4. runs a probe Job (one fresh example day) and one Job of the first source CronJob
+     (ote-dayahead-prices); asserts both succeed and that the probe wrote rows and raw
+     objects; records the rows the outage's runs wrote (count and md5);
+  5. `docker start`s the worker; three healthy instances within 300 s;
+  6. runs both Jobs again and a later backfill of the in-flight window, then checks:
+     the in-flight run, if not ok, has no rows (nothing half-loaded); its window has
+     every quarter-hour, each loaded once; no duplicate (series_id, delivery_start,
+     known_at); every example period known before the stop is present; the outage's
+     rows are unchanged after the old primary rejoined; the latest finished run of each
+     dataset is ok or empty. The in-flight Job itself may end Complete or Failed (its two
+     retries can run out before failover ends; a known limit).
+
+Summaries
+  round 1 (08:40:17-08:43:04)
+    node stopped:            ingest-worker2 (hosted primary ingest-db-2; started again, healthy after 30 s)
+    load in flight at stop:  yes, run 524 (1 s old, fetching and storing raw payloads, connected to the primary; its pod survived on ingest-worker and lost its database connection); final outcome unfinished, 0 rows
+    failover:                53 s to serving primary ingest-db-1 (limit 120 s)
+    runs during the outage:  3 (3 ok or empty, 0 failed, 0 unfinished)
+    rows before and after:   326382 -> 396654
+    verdict:                 PASS
+  round 2 (08:43:04-08:46:18)
+    node stopped:            ingest-worker (hosted primary ingest-db-1; started again, healthy after 28 s)
+    load in flight at stop:  yes, run 559 (1 s old, fetching and storing raw payloads, connected to the primary; its pod died with the node); final outcome unfinished, 0 rows
+    failover:                66 s to serving primary ingest-db-2 (limit 120 s)
+    runs during the outage:  5 (5 ok or empty, 0 failed, 0 unfinished)
+    rows before and after:   396654 -> 466926
+    verdict:                 PASS
+  round 3 (08:46:18-08:49:09)
+    node stopped:            ingest-worker2 (hosted primary ingest-db-2; started again, healthy after 34 s)
+    load in flight at stop:  yes, run 594 (1 s old, fetching and storing raw payloads, connected to the primary; its pod survived on ingest-worker and lost its database connection); final outcome unfinished, 0 rows
+    failover:                53 s to serving primary ingest-db-1 (limit 120 s)
+    runs during the outage:  3 (3 ok or empty, 0 failed, 0 unfinished)
+    rows before and after:   466926 -> 537202
+    verdict:                 PASS
+
+In-flight Job, per round: in rounds 1 and 3 the pod survived on another worker; its first
+attempt(s) exited 1 ("cannot reach the database") and a later attempt reloaded the whole
+window during the outage (runs 555 and 621: 70080 rows each). In round 2 the pod died with
+the node (exit 255) and a later attempt reloaded the window (run 590). The interrupted
+runs 524, 559 and 594 have no outcome and no rows.
+
+Node CPU (docker stats every ~10 s during the rounds): at most about 380 % on a worker
+while Jobs ran during the outage, otherwise under 40 %; the API server answered
+throughout. (Before Grafana's CPU limit, 2026-12-03 07:38-08:20, a worker reached
+800-1700 % and rounds failed; see grafana-restart-2026-12-03.txt.)
+
+Object store after the rounds: every volume of the bucket has two copies on two volume
+servers with equal file counts (replication 001), `volume.list` at 08:49:25:
+  vol 5:  seaweedfs-volume-1 (5333 files)  seaweedfs-volume-2 (5333 files) 
+  vol 6:  seaweedfs-volume-0 (2439 files)  seaweedfs-volume-1 (2439 files) 
+  vol 7:  seaweedfs-volume-0 (2506 files)  seaweedfs-volume-2 (2506 files) 
+  vol 8:  seaweedfs-volume-1 (5070 files)  seaweedfs-volume-2 (5070 files) 
+  vol 9:  seaweedfs-volume-0 (2461 files)  seaweedfs-volume-1 (2461 files) 
+  vol 10:  seaweedfs-volume-0 (2562 files)  seaweedfs-volume-2 (2562 files) 
+
+Round 3, full output of `make chaos`
+08:46:18 step 1: record the state (after waiting for every node, the database and the object store)
+08:46:24 rows=466926 newest known_at=2026-12-03 08:45:30.983843+00 primary=ingest-db-2 on ingest-worker2
+08:46:24 example source before the stop: 456672 periods, md5 18e90ef7d69cb3999627b4af9320891c
+08:46:24 pods on ingest-worker2: chaos-source-outage-1796284609-drr9v chaos-source-outage-1796287472-pnk7f ingest-db-2 ote-dayahead-prices-29938110-dn7bk ote-imbalance-settlement-29938080-d2w2n seaweedfs-master-2 seaweedfs-volume-0
+08:46:24 step 2: start a load, then docker stop ingest-worker2 while it runs
+08:46:24 load: chaos-inflight-1796287584 (backfill example prices 2011-11-02 to 2013-10-31, 730 days)
+08:46:25 docker stop ingest-worker2
+08:46:29 stopped ingest-worker2; load in flight: run 594, started 1 s before the stop, phase fetching and storing raw payloads, connected to the primary, pod on ingest-worker
+08:46:29 step 3: wait for a new primary that serves (limit 120 s)
+08:47:18 new primary ingest-db-1 serving after 53 s
+08:47:18 node ingest-worker2 is NotReady
+08:47:19   pod chaos-inflight-1796287584-bb548 ingest-worker Failed exit=1: ingest: error: cannot reach the database (host=ingest-db-rw.ingest dbname=ingest)
+08:47:19   pod chaos-inflight-1796287584-phb2c ingest-worker Failed exit=1: ingest: error: cannot reach the database (host=ingest-db-rw.ingest dbname=ingest)
+08:47:19 step 4: jobs while ingest-worker2 is down
+08:47:19 jobs: chaos-probe-outage-1796287639 (backfill example prices 2011-11-01), chaos-source-outage-1796287639 (from cronjob ote-dayahead-prices)
+08:47:32 jobs: chaos-probe-outage-1796287639 ran on: ingest-worker3; chaos-source-outage-1796287639 ran on: ingest-worker
+08:47:32 jobs: run 619 example/prices backfill ok rows_inserted=96
+08:47:32 jobs: run 620 ote/dayahead_prices scheduled ok rows_inserted=0
+08:47:32 jobs: run 621 example/prices backfill unfinished rows_inserted=
+08:47:32 jobs: observation rows 466926 -> 467022
+08:47:35 jobs: bucket holds the probe run's raw objects: 619=1
+08:47:36 rows written during the outage (runs 619,620): 96 rows, md5 89225b71e05e1053ac24f1363af75090
+08:47:36 step 5: docker start ingest-worker2; wait for three healthy instances (limit 300 s)
+08:48:10 three instances healthy after 34 s (primary ingest-db-1)
+08:48:10 step 6: jobs again, the in-flight load's window again, then the checks
+08:48:10 jobs: chaos-probe-after-1796287690 (backfill example prices 2011-10-30), chaos-source-after-1796287690 (from cronjob ote-dayahead-prices)
+08:48:23 jobs: chaos-probe-after-1796287690 ran on: ingest-worker; chaos-source-after-1796287690 ran on: ingest-worker3
+08:48:23 jobs: run 622 example/prices backfill ok rows_inserted=100
+08:48:23 jobs: run 623 ote/dayahead_prices scheduled ok rows_inserted=0
+08:48:23 jobs: observation rows 537102 -> 537202
+08:48:30 jobs: bucket holds the probe run's raw objects: 622=1
+08:48:30 load job chaos-inflight-1796287584: Complete
+08:48:30   pod chaos-inflight-1796287584-8w74t ingest-worker Succeeded exit=0: run_id=621 source=example dataset=prices kind=backfill window=2011-11-01T23:00:00+00:00/2013-10-31T23:00:00+00:00 outcome=ok rows_parsed=70080 rows_inserted=70080 duration=29.15s
+08:48:30   pod chaos-inflight-1796287584-bb548 ingest-worker Failed exit=1: ingest: error: cannot reach the database (host=ingest-db-rw.ingest dbname=ingest)
+08:48:30   pod chaos-inflight-1796287584-phb2c ingest-worker Failed exit=1: ingest: error: cannot reach the database (host=ingest-db-rw.ingest dbname=ingest)
+08:48:30 jobs: chaos-rerun-1796287710 (backfill example prices 2011-11-02 to 2013-10-31, the in-flight window)
+08:49:00 jobs: chaos-rerun-1796287710 ran on: ingest-worker3
+08:49:01 load window: run 594 backfill unfinished rows_inserted= 
+08:49:01 load window: run 621 backfill ok rows_inserted=70080 
+08:49:01 load window: run 624 backfill ok rows_inserted=0 
+08:49:01 check: run 594 was in flight at the stop (outcome now: unfinished)
+08:49:01 check: nothing half-loaded: run 594 (unfinished) has 0 rows
+08:49:08 check: the in-flight window is complete: 70080 of 70080 quarter-hours, each loaded once
+08:49:08 check: no duplicate (series_id, delivery_start, known_at)
+08:49:08 check: every example period from before the stop is present (456672 periods, md5 18e90ef7d69cb3999627b4af9320891c)
+08:49:08 check: the rows written during the outage are all still there (96 rows, md5 89225b71e05e1053ac24f1363af75090)
+08:49:08 check: latest finished run per dataset: example/prices=ok ote/dayahead_prices=ok ote/ida_prices=ok ote/imbalance_settlement=ok ote/intraday_continuous=ok
+08:49:08 ingest_run rows started during the outage (2026-12-03 08:46:25.963997+00 to 2026-12-03 08:48:10.216062+00), and the in-flight run:
+08:49:09   run 594 example/prices backfill unfinished started=2026-12-03 08:46:25.155155+00 rows_inserted= 
+08:49:09   run 619 example/prices backfill ok started=2026-12-03 08:47:20.493202+00 rows_inserted=96 
+08:49:09   run 620 ote/dayahead_prices scheduled ok started=2026-12-03 08:47:20.504606+00 rows_inserted=0 
+08:49:09   run 621 example/prices backfill ok started=2026-12-03 08:47:29.611746+00 rows_inserted=70080 
+08:49:09 step 7: summary
+node stopped:            ingest-worker2 (hosted primary ingest-db-2; started again, healthy after 34 s)
+load in flight at stop:  yes, run 594 (1 s old, fetching and storing raw payloads, connected to the primary; its pod survived on ingest-worker and lost its database connection); final outcome unfinished, 0 rows
+failover:                53 s to serving primary ingest-db-1 (limit 120 s)
+runs during the outage:  3 (3 ok or empty, 0 failed, 0 unfinished)
+rows before and after:   466926 -> 537202
+verdict:                 PASS
