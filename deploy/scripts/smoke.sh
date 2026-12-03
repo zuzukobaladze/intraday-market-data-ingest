@@ -46,10 +46,12 @@ json_list() {
 }
 
 # start_job CRONJOB NAME [FILTER [VALUE]]: creates Job NAME from the CronJob's template;
-# FILTER is a jq program that edits the Job and sees VALUE (JSON) as $v.
+# FILTER is a jq program that edits the Job and sees VALUE (JSON) as $v. The Job is not
+# owned by the CronJob, so the CronJob's history limit never deletes it (or pushes out
+# its scheduled Jobs); ttlSecondsAfterFinished does.
 start_job() {
 	k -n "$NS" create job "$2" --from="cronjob/$1" --dry-run=client -o json |
-		jq --argjson v "${4:-null}" "${3:-.}" | k -n "$NS" create -f - >/dev/null
+		jq --argjson v "${4:-null}" "del(.metadata.ownerReferences) | ${3:-.}" | k -n "$NS" create -f - >/dev/null
 }
 
 # Container args replaced by VALUE; command replaced by VALUE (and args dropped).
@@ -62,10 +64,14 @@ wait_job() {
 	local deadline state
 	deadline=$(($(date +%s) + $2))
 	while :; do
-		state=$(k -n "$NS" get job "$1" -o jsonpath='{range .status.conditions[?(@.status=="True")]}{.type} {end}') || {
-			log "job $1: cannot read its status"
-			return 1
-		}
+		if ! state=$(k -n "$NS" get job "$1" -o jsonpath='{range .status.conditions[?(@.status=="True")]}{.type} {end}' 2>/dev/null); then
+			case $(k -n "$NS" get job "$1" -o name 2>&1 || true) in *NotFound*)
+				log "job $1 not found"
+				return 1
+				;;
+			esac
+			state= # the API server did not answer; ask again until the deadline
+		fi
 		case " $state " in
 		*" Complete "*) return 0 ;;
 		*" Failed "*) break ;;

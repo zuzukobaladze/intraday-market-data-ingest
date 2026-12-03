@@ -189,3 +189,53 @@ def test_make_backfill_names_missing_variables() -> None:
     )
     assert r.returncode == 2
     assert "usage: make backfill SOURCE=" in r.stderr
+
+
+def helper(
+    tmp_path: Path, kubectl: str, script: str
+) -> subprocess.CompletedProcess[str]:
+    """Runs `script` with smoke.sh's helpers sourced, `kubectl` as the stub's body."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "kubectl").write_text(f"#!/bin/sh\n{kubectl}\n")
+    (bin_dir / "kubectl").chmod(0o755)
+    env = {"PATH": f"{bin_dir}:/usr/bin:/bin"}
+    return run([BASH, "-c", f". {SCRIPTS}/smoke.sh && kc=x && {script}"], env)
+
+
+def test_start_job_drops_the_cronjob_owner(tmp_path: Path) -> None:
+    job = (
+        '{"metadata": {"name": "j", "ownerReferences": [{"kind": "CronJob"}]}, '
+        '"spec": {}}'
+    )
+    r = helper(
+        tmp_path,
+        f"case \"$*\" in *dry-run*) printf '%s' '{job}' ;; "
+        f"*'create -f -'*) cat > {tmp_path}/created.json ;; esac",
+        "start_job cj j",
+    )
+    assert r.returncode == 0, r.stderr
+    created = (tmp_path / "created.json").read_text()
+    assert '"name": "j"' in created and "ownerReferences" not in created
+
+
+def test_wait_job_stops_when_the_job_is_gone(tmp_path: Path) -> None:
+    r = helper(
+        tmp_path,
+        "echo 'Error from server (NotFound): jobs.batch \"j\" not found' >&2; exit 1",
+        "wait_job j 60",
+    )
+    assert r.returncode == 1
+    assert "job j not found" in r.stdout
+
+
+def test_wait_job_rides_out_an_api_server_that_does_not_answer(tmp_path: Path) -> None:
+    # The first two status reads fail (TLS handshake timeout), the third says Complete.
+    n = tmp_path / "n"
+    r = helper(
+        tmp_path,
+        f"echo x >> {n}; [ $(wc -l < {n}) -gt 3 ] && printf 'Complete ' && exit 0; "
+        "echo 'Unable to connect to the server: TLS handshake timeout' >&2; exit 1",
+        "wait_job j 60",
+    )
+    assert r.returncode == 0, r.stdout + r.stderr

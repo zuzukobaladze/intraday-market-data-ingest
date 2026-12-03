@@ -113,6 +113,15 @@ run_rows() {
 		order by series_id, delivery_start, known_at), '')) from observation where run_id = any('{${1}}'::bigint[])"
 }
 
+# job_pods NAME: each pod of the Job with its node, phase, exit code and last log line.
+job_pods() {
+	local pod rest
+	k -n "$NS" get pods -l "job-name=$1" -o jsonpath='{range .items[*]}{.metadata.name} {.spec.nodeName} {.status.phase} exit={.status.containerStatuses[0].state.terminated.exitCode}{"\n"}{end}' 2>/dev/null |
+		while read -r pod rest; do
+			log "  pod $pod $rest: $(k -n "$NS" logs "$pod" --tail=1 2>/dev/null || echo '(no log)')"
+		done || true
+}
+
 chaos() {
 	local primary node rows_before newest periods_before outage_start t_stop now p failover line
 	local src_cj src src_ds t_start recovery outage_end runs rows_after failures=0 periods_after
@@ -124,10 +133,13 @@ chaos() {
 	trap 'exit 130' INT TERM # through the EXIT trap, so an interrupt restores the worker too
 
 	log "step 1: record the state (after waiting for every node, the database and the object store)"
-	# A previous round's worker may still be bringing its SeaweedFS pods back.
+	# A previous round's worker may still be bringing its pods back (SeaweedFS, Grafana);
+	# while they start, the whole kind cluster can be short of CPU.
 	k wait --for=condition=Ready nodes --all --timeout=300s >/dev/null
 	k -n "$NS" wait --for=condition=Ready cluster/ingest-db --timeout=300s >/dev/null
 	k -n "$NS" wait --for=condition=Ready pod -l app.kubernetes.io/name=seaweedfs --timeout=300s >/dev/null
+	# Every long-running pod; Job pods are left out (one that finishes is never Ready again).
+	k wait --for=condition=Ready pod -A -l '!job-name' --field-selector=status.phase=Running --timeout=300s >/dev/null
 	primary=$(primary_pod)
 	node=$(k -n "$NS" get pod "$primary" -o jsonpath='{.spec.nodeName}')
 	guard_node "$node"
@@ -174,6 +186,7 @@ chaos() {
 	[ -n "$outage_start" ] || fail "run $inflight_run finished before the stop; no load in flight"
 	case $inflight_phase in no*) fail "run $inflight_run has no connection on the primary; no load in flight" ;; esac
 	stopped=$node # before the stop: an interrupted or failed stop still restores it
+	log "docker stop $node"
 	t_stop=$(date +%s)
 	docker stop "$node" >/dev/null
 	log "stopped $node; load in flight: run $inflight_run, started $inflight_age s before the stop," \
@@ -207,6 +220,7 @@ chaos() {
 		sleep 2
 	done
 	log "node $node is NotReady"
+	job_pods "$inflight_job"
 
 	log "step 4: jobs while $node is down"
 	run_jobs outage
@@ -236,13 +250,19 @@ chaos() {
 	run_jobs after
 	# The in-flight Job: its retry may have reloaded the window; a pod left on the stopped
 	# node or a connection to the dead primary may also keep it running until its deadline.
-	if wait_job "$inflight_job" 120 >/dev/null; then inflight_state="Complete (a retry succeeded)"; else
-		inflight_state=$(k -n "$NS" get job "$inflight_job" -o jsonpath='{.status.conditions[?(@.status=="True")].type}' 2>/dev/null || true)
-		inflight_state="${inflight_state:-still active after 120 s; deleted}"
-		k -n "$NS" delete job "$inflight_job" --wait=false >/dev/null 2>&1 || true
+	if wait_job "$inflight_job" 120 >/dev/null; then inflight_state="Complete"; else
+		inflight_state=$(k -n "$NS" get job "$inflight_job" \
+			-o jsonpath='{.status.conditions[?(@.status=="True")].type}|{.status.active}' 2>/dev/null || echo unknown)
+		case $inflight_state in
+		*Failed*) inflight_state="Failed ($inflight_state)" ;;
+		*"|"[1-9]*) inflight_state="still active after 120 s ($inflight_state)" ;;
+		*) inflight_state="state unknown ($inflight_state)" ;;
+		esac
 	fi
-	log "load job $inflight_job: $inflight_state; pods: $(k -n "$NS" get pods -l "job-name=$inflight_job" \
-		-o jsonpath='{range .items[*]}{.metadata.name}@{.spec.nodeName}={.status.phase} {end}' 2>/dev/null || true)"
+	log "load job $inflight_job: $inflight_state"
+	job_pods "$inflight_job"
+	# The later run below covers its window; a still-running attempt must not race it.
+	k -n "$NS" delete job "$inflight_job" --wait=false >/dev/null 2>&1 || true
 	rerun=chaos-rerun-$(date +%s)
 	log "jobs: $rerun (backfill example prices $inflight_first to $inflight_last, the in-flight window)"
 	start_job "$PROBE" "$rerun" "$SET_ARGS" \
