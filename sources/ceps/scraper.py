@@ -62,9 +62,12 @@ def _local_utc(day: date, hour: int) -> datetime:
     return (when + timedelta(days=hour // 24, hours=hour % 24)).astimezone(UTC)
 
 
-def _read(raw: RawPayload) -> tuple[dict[str, str], str, list[dict[str, str]]]:
+def _read(
+    raw: RawPayload, aggregation: str, function: str
+) -> tuple[dict[str, str], str, list[dict[str, str]]]:
     """(series name -> id, information/date_from, item attributes) of the service's
-    StructuredData answer, or ParseError for any other document."""
+    StructuredData answer, or ParseError for any other document or for an answer in
+    another aggregation or function than requested."""
     try:
         doc = ElementTree.fromstring(raw.content)
     except ElementTree.ParseError as e:
@@ -76,17 +79,28 @@ def _read(raw: RawPayload) -> tuple[dict[str, str], str, list[dict[str, str]]]:
     root = doc.find(f".//{{{DATA_NS}}}root")
     if root is None or root.find(f"{{{DATA_NS}}}data") is None:
         raise ParseError("no ČEPS StructuredData root with a data element")
+    info = {
+        el.tag.rpartition("}")[2]: (el.text or "").strip()
+        for el in root.findall(f"{{{DATA_NS}}}information/*")
+    }
+    # `version` is empty in every answer seen (RT, real data, is the only version the
+    # website offers for these), so it signals no revision and is not checked.
+    got = (info.get("aggregation"), info.get("function"))
+    if got != (aggregation, function):
+        raise ParseError(f"asked for {(aggregation, function)}, answer is {got}")
     series = {
         s.get("name", ""): s.get("id", "") for s in root.iter(f"{{{DATA_NS}}}serie")
     }
-    date_from = root.findtext(f"{{{DATA_NS}}}information/{{{DATA_NS}}}date_from")
     items = [dict(i.attrib) for i in root.iter(f"{{{DATA_NS}}}item")]
-    return series, date_from or "", items
+    if not series and items:
+        raise ParseError(f"{len(items)} items but no series declared")
+    return series, info.get("date_from", ""), items
 
 
 class Minutes:
     """A per-minute operation; `columns` maps a series name in the answer to a
-    variable. A series name not listed fails the run rather than being dropped."""
+    variable. A series name not listed, or an item whose values do not match the
+    declared series one to one, fails the run rather than being dropped."""
 
     def __init__(
         self,
@@ -117,17 +131,24 @@ class Minutes:
                     )
 
     def parse(self, raw: RawPayload) -> Iterable[Observation]:
-        series, _, items = _read(raw)
+        series, _, items = _read(raw, "MI", "AVG")
+        if not series:
+            # "Nothing yet": a slot with no finished minute comes back as <series />
+            # <data /> (fixtures not-published*). Minutes not yet over are left out of
+            # a partly elapsed slot, never sent as zeros.
+            return
         unknown = sorted(set(series) - set(self.columns))
-        if not series or unknown:
-            raise ParseError(f"{self.operation}: unexpected series {unknown or series}")
+        if unknown:
+            raise ParseError(f"{self.operation}: unexpected series {unknown}")
         ids = {id_: self.columns[name] for name, id_ in series.items()}
         for item in items:
             try:
-                start = datetime.fromisoformat(item["date"])
+                start = datetime.fromisoformat(item.pop("date"))
                 if start.tzinfo is None:
                     raise ValueError("timestamp without an offset")
-                values = {ids[k]: float(v) for k, v in sorted(item.items()) if k in ids}
+                if set(item) != set(ids):
+                    raise ValueError(f"values do not match the series {sorted(ids)}")
+                values = {ids[k]: float(v) for k, v in sorted(item.items())}
             except (KeyError, ValueError) as e:
                 raise ParseError(f"malformed item {item!r}: {e!r}") from e
             for variable, value in values.items():
@@ -152,7 +173,14 @@ class ImbalancePriceEstimate:
             )
 
     def parse(self, raw: RawPayload) -> Iterable[Observation]:
-        names, date_from, items = _read(raw)
+        names, date_from, items = _read(raw, "", "")
+        if not names:
+            # "Nothing yet": a day with no finished quarter-hour comes back as
+            # <series /><data /> (fixture not-published). Quarter-hours not yet over
+            # are left out, never sent.
+            return
+        # `Date` (value13) is not used: its meaning is undocumented (it reads as the
+        # day's UTC midnight); the day comes from date_from and each label is checked.
         if self.column not in names or "Interval" not in names:
             raise ParseError(f"price answer lacks its series: {sorted(names)}")
         price, label = names[self.column], names["Interval"]
@@ -169,14 +197,20 @@ class ImbalancePriceEstimate:
                 # The label is the only time in the item: check it matches the order.
                 if item[label][:5] != f"{start.astimezone(zone):%H:%M}":
                     raise ValueError(f"period {index} expected at another time")
-                value = float(item[price])
+                number = float(item[price])
             except (KeyError, ValueError) as e:
                 raise ParseError(f"malformed item {item!r}: {e!r}") from e
+            # UNCONFIRMED rule, for the owner to confirm: ČEPS documents no meaning for
+            # an estimate of exactly 0. It is the value of the latest finished
+            # quarter-hour until an estimate replaces it (seen 2026-12-03: 14:45-15:00
+            # went 0 -> 13868.12), and it stays 0 for many long-system quarter-hours of
+            # past days. So 0 is stored as "no usable value" (null); the raw payload
+            # keeps ČEPS's 0, and a reparse restores it if the owner decides so.
             yield Observation(
                 area="CZ",
                 variable="imbalance_price_estimate",
                 delivery_start=start,
-                value=value,
+                value=None if number == 0 else number,
             )
 
 

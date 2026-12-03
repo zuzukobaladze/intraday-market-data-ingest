@@ -52,14 +52,14 @@
   "area": "CZ",
   "delivery_start": "2026-10-24T23:45:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
   "area": "CZ",
   "delivery_start": "2026-10-25T00:00:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
@@ -192,7 +192,7 @@
   "area": "CZ",
   "delivery_start": "2026-10-25T04:45:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
@@ -248,14 +248,14 @@
   "area": "CZ",
   "delivery_start": "2026-10-25T06:45:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
   "area": "CZ",
   "delivery_start": "2026-10-25T07:00:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
@@ -276,7 +276,7 @@
   "area": "CZ",
   "delivery_start": "2026-10-25T07:45:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
@@ -325,7 +325,7 @@
   "area": "CZ",
   "delivery_start": "2026-10-25T09:30:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
@@ -367,28 +367,28 @@
   "area": "CZ",
   "delivery_start": "2026-10-25T11:00:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
   "area": "CZ",
   "delivery_start": "2026-10-25T11:15:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
   "area": "CZ",
   "delivery_start": "2026-10-25T11:30:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
   "area": "CZ",
   "delivery_start": "2026-10-25T11:45:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
@@ -402,7 +402,7 @@
   "area": "CZ",
   "delivery_start": "2026-10-25T12:15:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
@@ -423,28 +423,28 @@
   "area": "CZ",
   "delivery_start": "2026-10-25T13:00:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
   "area": "CZ",
   "delivery_start": "2026-10-25T13:15:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
   "area": "CZ",
   "delivery_start": "2026-10-25T13:30:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
   "area": "CZ",
   "delivery_start": "2026-10-25T13:45:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
@@ -465,7 +465,7 @@
   "area": "CZ",
   "delivery_start": "2026-10-25T14:30:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
@@ -619,21 +619,21 @@
   "area": "CZ",
   "delivery_start": "2026-10-25T20:00:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
   "area": "CZ",
   "delivery_start": "2026-10-25T20:15:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
   "area": "CZ",
   "delivery_start": "2026-10-25T20:30:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
@@ -647,7 +647,7 @@
   "area": "CZ",
   "delivery_start": "2026-10-25T21:00:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
@@ -675,28 +675,28 @@
   "area": "CZ",
   "delivery_start": "2026-10-25T22:00:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
   "area": "CZ",
   "delivery_start": "2026-10-25T22:15:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
   "area": "CZ",
   "delivery_start": "2026-10-25T22:30:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  },
  {
   "area": "CZ",
   "delivery_start": "2026-10-25T22:45:00Z",
   "source_published_at": null,
-  "value": 0.0,
+  "value": null,
   "variable": "imbalance_price_estimate"
  }
 ]

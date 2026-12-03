@@ -1,43 +1,61 @@
 id: ceps
 owner: Platform team
-description: ČEPS, a.s. (Czech transmission system operator) public data web service; current system imbalance and activated balancing energy per minute, and the estimated imbalance price per quarter-hour.
+description: ČEPS, a.s. (Czech transmission system operator) public data web service; per minute the current system imbalance and the average activated balancing power (MW) per product, per quarter-hour the estimated imbalance price.
 terms:
   url: https://www.ceps.cz/en/web-services
   licence: No licence or terms of use published for the data or the web service; used by the repository owner's decision of 2026-12-03 for a private evaluation; no redistribution
   redistribution: false
 http:
   base_url: https://www.ceps.cz
-  rate_limit_per_minute: 10  # ČEPS states no limit; a run makes at most 2 requests
+  # ČEPS states no limit. Requests per run: 2 per minute dataset (a PT2H window
+  # touches at most two 6-hour slots), up to 3 for the price (a P1D window touches
+  # three local days around a 23-hour day); 7 if all three ran in the same minute.
+  rate_limit_per_minute: 10
 datasets:
   system_imbalance:
     schedule: "*/15 * * * *"
     timezone: Europe/Prague
     lookback: PT2H  # covers several missed runs; fetch requests whole 6-hour local slots
-    freshness: PT1H  # a new value every minute, learned every 15 minutes
+    # Longest normal gap between new values: a new minute every minute, published
+    # within ~2 minutes, learned every 15 minutes: ~17 min; plus ~43 min margin
+    # (about three missed runs).
+    freshness: PT1H
     period_indexed: false  # timestamps carry their UTC offset
     series:
-      # No market or physical limit is published for these: the bounds are a loose
-      # sanity guard (about twice the Czech peak load) against parse or unit errors.
-      - {area: CZ, variable: system_imbalance, unit: MW, resolution: PT1M, min: -20000, max: 20000}
+      # No published limit. Sanity guard: above the loss of both Temelín units
+      # (~2,200 MW) with margin, low enough to catch a x10 error of any reading
+      # above 500 MW.
+      - {area: CZ, variable: system_imbalance, unit: MW, resolution: PT1M, min: -5000, max: 5000}
   balancing_energy_activation:
+    # Despite the name: average activated balancing POWER per minute, in MW.
     schedule: "*/15 * * * *"
     timezone: Europe/Prague
     lookback: PT2H
-    freshness: PT1H
+    freshness: PT1H  # as system_imbalance: ~17 min longest gap plus ~43 min margin
     period_indexed: false
     series:
-      # Sanity guards, not limits (no published limit; about twice the Czech peak load).
-      - {area: CZ, variable: afrr_up_activation, unit: MW, resolution: PT1M, min: -20000, max: 20000}
-      - {area: CZ, variable: afrr_down_activation, unit: MW, resolution: PT1M, min: -20000, max: 20000}
-      - {area: CZ, variable: mfrr_up_activation, unit: MW, resolution: PT1M, min: -20000, max: 20000}
-      - {area: CZ, variable: mfrr_down_activation, unit: MW, resolution: PT1M, min: -20000, max: 20000}
-      - {area: CZ, variable: mfrr5_activation, unit: MW, resolution: PT1M, min: -20000, max: 20000}
+      # No published limit and no documented sign convention (aFRR- and mFRR- are
+      # reported negative, but nothing ČEPS publishes fixes it), so symmetric guards:
+      # far above what one product delivers in the Czech system, low enough to catch
+      # a x10 error of any reading above 300 MW.
+      - {area: CZ, variable: afrr_up_activation, unit: MW, resolution: PT1M, min: -3000, max: 3000}
+      - {area: CZ, variable: afrr_down_activation, unit: MW, resolution: PT1M, min: -3000, max: 3000}
+      - {area: CZ, variable: mfrr_up_activation, unit: MW, resolution: PT1M, min: -3000, max: 3000}
+      - {area: CZ, variable: mfrr_down_activation, unit: MW, resolution: PT1M, min: -3000, max: 3000}
+      # mFRR5: manually activated frequency restoration reserve with full activation
+      # within 5 minutes (Kodex PS part II, 2.4.2; decree 242/2025 Sb.).
+      - {area: CZ, variable: mfrr5_activation, unit: MW, resolution: PT1M, min: -3000, max: 3000}
   imbalance_price_estimate:
     schedule: "*/15 * * * *"
     timezone: Europe/Prague
     lookback: P1D  # an estimate: re-read the previous day in case ČEPS revises it
-    freshness: PT1H  # a new quarter-hour about every 15 minutes, learned every 15
+    # Longest normal gap between new values (a null counts): a new quarter-hour every
+    # 15 min, appearing up to ~15 min after it ends, learned every 15 min: ~45 min;
+    # plus ~45 min margin (about three missed runs).
+    freshness: PT1H30M
     period_indexed: true  # local day plus quarter-hour labels, in order
     series:
-      # No published limit in Kč: a loose sanity guard (about ±400,000 EUR/MWh).
-      - {area: CZ, variable: imbalance_price_estimate, unit: Kč/MWh, resolution: PT15M, min: -10000000, max: 10000000}
+      # No published limit for the imbalance price. Sanity guard: about 2.7 times the
+      # harmonised balancing energy price limit (15,000 EUR/MWh, ~375,000 Kč/MWh),
+      # which the imbalance price is not formally bound by.
+      - {area: CZ, variable: imbalance_price_estimate, unit: Kč/MWh, resolution: PT15M, min: -1000000, max: 1000000}
