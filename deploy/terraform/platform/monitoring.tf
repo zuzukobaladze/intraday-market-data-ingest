@@ -137,8 +137,9 @@ resource "helm_release" "monitoring" {
       # The chart sets GOMEMLIMIT to 90% of the limit; at 256Mi Grafana 13 never finished
       # starting (garbage collection at the limit) and the liveness probe restarted it;
       # at 384Mi it was OOM-killed on restarts.
-      # The one exception to memory-limits-only: garbage collection thrashing near the
-      # memory limit saturated a node and starved the API server and database probes.
+      # One of the two exceptions to memory-limits-only (the other is its sidecar above):
+      # garbage collection thrashing near the memory limit saturated a node and starved
+      # the API server and database probes.
       resources = {
         requests = { cpu = "25m", memory = "160Mi" }
         limits   = { cpu = "500m", memory = "512Mi" }

@@ -10,7 +10,8 @@
 #
 # Memory: the cluster uses about 4.2 GiB, and `make up`'s preflight refuses to start
 # unless Docker has at least 7 GiB. Where the default runner has less, set the
-# repository variable E2E_RUNNER to the label of a larger runner.
+# repository variable E2E_RUNNER to the label of a larger GitHub-hosted runner, never a
+# self-hosted one: the standing `shared-change` label would run unreviewed pushes on it.
 #
 # kubectl's checksum is fetched at run time from the same origin as the binary: the
 # price of keeping the Kubernetes version in one place (the kind node image tag).

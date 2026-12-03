@@ -31,7 +31,7 @@ Use the `add-source` skill (`.claude/skills/add-source/SKILL.md`) or run these y
 9. `uv run ingest run <id> <dataset>` twice (needs `make db` and `uv run ingest migrate`); the second run must log `rows_inserted=0`, unless the provider published new values in between. Paste both log lines into the pull request.
 10. `uv run ingest check-scope --base origin/main` must say `source change` (`--base` takes any ref or commit; without `--head` it also counts uncommitted and untracked files); then open a pull request with `.github/pull_request_template.md` filled in.
 
-Once merged, a source is scheduled automatically from its manifest; no deployment change is needed.
+Once merged, a source is scheduled from its manifest at the next deployment (`make up`); no deployment change is needed.
 
 ## Rules
 

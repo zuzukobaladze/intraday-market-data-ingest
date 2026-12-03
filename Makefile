@@ -84,6 +84,8 @@ s3:
 # Local cluster from infrastructure as code. Every kubectl, helm and Terraform call gets
 # the project kubeconfig explicitly. (On destroy the tehcyx/kind provider also looks in
 # ~/.kube/config for a stale `kind-ingest` context and removes only that, if present.)
+# Another Terraform-compatible binary (TF=...) is untested; the lock files pin registry
+# hashes from registry.terraform.io.
 TF ?= terraform
 CLUSTER_TF := deploy/terraform/cluster
 PLATFORM_TF := deploy/terraform/platform

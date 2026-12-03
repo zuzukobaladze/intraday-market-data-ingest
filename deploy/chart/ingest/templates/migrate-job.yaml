@@ -14,8 +14,8 @@ metadata:
     # created, so the finished Job and its log stay until then.
     helm.sh/hook-delete-policy: before-hook-creation
 spec:
-  # On a first `make up` the database may still be starting: retries back off for about
-  # ten minutes in all.
+  # Stage 2 waits for the database to be Ready first; retries (backing off for about ten
+  # minutes in all) ride out a failover.
   backoffLimit: 6
   template:
     {{- include "ingest.pod" (dict "root" $ "args" (list "migrate") "labels" $labels) | nindent 4 }}

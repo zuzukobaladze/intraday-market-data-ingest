@@ -30,4 +30,6 @@ datasets:
         unit: CHANGE-ME                  # e.g. EUR/MWh
         resolution: PT15M
         min: -500                    # market or physical limits, not the observed range:
-        max: 4000                    # one value outside min..max fails the whole run
+        max: 4000                    # one value outside min..max fails the whole run.
+                                     # No known limit: a loose sanity guard with a comment
+                                     # saying so, or stop and ask; never the observed range.

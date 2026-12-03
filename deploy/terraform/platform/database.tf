@@ -94,3 +94,13 @@ resource "helm_release" "database" {
   values     = [yamlencode({ manifests = [local.database] })]
   depends_on = [helm_release.cnpg, kubernetes_secret_v1.exporter]
 }
+
+# The application release (its pre-install migrate hook) starts only once the database is
+# Ready, so a slow first bootstrap never races the hook's retry budget.
+resource "terraform_data" "database_ready" {
+  triggers_replace = [helm_release.database.id]
+  provisioner "local-exec" {
+    command     = "kubectl --kubeconfig \"$KC\" -n \"$NS\" wait cluster/ingest-db --for=condition=Ready --timeout=15m"
+    environment = { KC = var.kubeconfig_path, NS = helm_release.database.namespace }
+  }
+}

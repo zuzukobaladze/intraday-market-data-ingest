@@ -23,7 +23,7 @@ resource "helm_release" "ingest" {
   name      = "ingest"
   namespace = kubernetes_namespace_v1.ingest.metadata[0].name
   chart     = local.chart_dir
-  # Includes the migrate hook, which retries while a fresh database is still starting.
+  # Includes the migrate hook; the database is Ready before this release starts.
   timeout = 900
   values = [
     file(var.jobs_file),
@@ -37,5 +37,5 @@ resource "helm_release" "ingest" {
     }),
   ]
   # The monitoring release installs the PrometheusRule CRD the chart's alerts need.
-  depends_on = [helm_release.database, kubernetes_job_v1.raw_bucket, kubernetes_secret_v1.source_secrets, helm_release.monitoring]
+  depends_on = [terraform_data.database_ready, kubernetes_job_v1.raw_bucket, kubernetes_secret_v1.source_secrets, helm_release.monitoring]
 }
