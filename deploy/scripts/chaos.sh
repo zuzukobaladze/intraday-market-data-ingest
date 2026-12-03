@@ -15,9 +15,10 @@ case $BASH_SOURCE in */*) here=${BASH_SOURCE%/*} ;; *) here=. ;; esac
 FAILOVER_LIMIT=120
 RECOVERY_LIMIT=300
 # The load in flight at the stop: a backfill of this many example days. It stores two raw
-# objects per day before its one load transaction, about 0.4 s a day in the kind cluster,
-# so about 35 s: the stop comes about 3 s after its run starts.
-INFLIGHT_DAYS=90
+# objects per day before its one load transaction, about 35 ms a day in the kind cluster,
+# so about 25 s (70k rows, about 130 MiB of its 256Mi): the stop comes 1-3 s after its
+# run starts. (90 days took 35 s only while Grafana was starving the nodes.)
+INFLIGHT_DAYS=730
 
 guard_node() {
 	case $1 in
