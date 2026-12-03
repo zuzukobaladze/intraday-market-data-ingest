@@ -14,7 +14,7 @@ datasets:
     timezone: Europe/Prague
     lookback: P2D
     lookahead: P1D
-    freshness: PT12H
+    freshness: P1DT3H
     period_indexed: true
     series:
       - {area: CZ, variable: ida1_price, unit: EUR/MWh, resolution: PT15M, min: -9999, max: 9999}
@@ -38,7 +38,7 @@ datasets:
     timezone: Europe/Prague
     lookback: P2D
     lookahead: P1D
-    freshness: P1D
+    freshness: P1DT3H
     period_indexed: true
     series:
       - {area: CZ, variable: dayahead_price, unit: EUR/MWh, resolution: PT15M, min: -500, max: 4000}  # bounds track the SDAC harmonised clearing price limits (-500..4000); raise if they move
