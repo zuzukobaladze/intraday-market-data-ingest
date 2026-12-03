@@ -1,0 +1,43 @@
+id: ceps
+owner: Platform team
+description: ČEPS, a.s. (Czech transmission system operator) public data web service; current system imbalance and activated balancing energy per minute, and the estimated imbalance price per quarter-hour.
+terms:
+  url: https://www.ceps.cz/en/web-services
+  licence: No licence or terms of use published for the data or the web service; used by the repository owner's decision of 2026-12-03 for a private evaluation; no redistribution
+  redistribution: false
+http:
+  base_url: https://www.ceps.cz
+  rate_limit_per_minute: 10  # ČEPS states no limit; a run makes at most 2 requests
+datasets:
+  system_imbalance:
+    schedule: "*/15 * * * *"
+    timezone: Europe/Prague
+    lookback: PT2H  # covers several missed runs; fetch requests whole 6-hour local slots
+    freshness: PT1H  # a new value every minute, learned every 15 minutes
+    period_indexed: false  # timestamps carry their UTC offset
+    series:
+      # No market or physical limit is published for these: the bounds are a loose
+      # sanity guard (about twice the Czech peak load) against parse or unit errors.
+      - {area: CZ, variable: system_imbalance, unit: MW, resolution: PT1M, min: -20000, max: 20000}
+  balancing_energy_activation:
+    schedule: "*/15 * * * *"
+    timezone: Europe/Prague
+    lookback: PT2H
+    freshness: PT1H
+    period_indexed: false
+    series:
+      # Sanity guards, not limits (no published limit; about twice the Czech peak load).
+      - {area: CZ, variable: afrr_up_activation, unit: MW, resolution: PT1M, min: -20000, max: 20000}
+      - {area: CZ, variable: afrr_down_activation, unit: MW, resolution: PT1M, min: -20000, max: 20000}
+      - {area: CZ, variable: mfrr_up_activation, unit: MW, resolution: PT1M, min: -20000, max: 20000}
+      - {area: CZ, variable: mfrr_down_activation, unit: MW, resolution: PT1M, min: -20000, max: 20000}
+      - {area: CZ, variable: mfrr5_activation, unit: MW, resolution: PT1M, min: -20000, max: 20000}
+  imbalance_price_estimate:
+    schedule: "*/15 * * * *"
+    timezone: Europe/Prague
+    lookback: P1D  # an estimate: re-read the previous day in case ČEPS revises it
+    freshness: PT1H  # a new quarter-hour about every 15 minutes, learned every 15
+    period_indexed: true  # local day plus quarter-hour labels, in order
+    series:
+      # No published limit in Kč: a loose sanity guard (about ±400,000 EUR/MWh).
+      - {area: CZ, variable: imbalance_price_estimate, unit: Kč/MWh, resolution: PT15M, min: -10000000, max: 10000000}
