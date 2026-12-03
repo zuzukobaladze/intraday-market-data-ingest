@@ -15,7 +15,9 @@ from ingest.sdk import (
 )
 
 TZ = "Europe/Prague"  # must equal `timezone` in source.yaml
-LAST_DAY = date(2030, 12, 31)  # the generated data ends here
+# The generated data ends here: from 2031 this reference source produces no values
+# (move the date forward then; its not-published fixture uses 2031-01-01).
+LAST_DAY = date(2030, 12, 31)
 
 
 class Prices:
