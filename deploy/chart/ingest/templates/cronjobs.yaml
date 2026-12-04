@@ -15,7 +15,7 @@ metadata:
     app.kubernetes.io/name: ingest
     {{- toYaml $labels | nindent 4 }}
 spec:
-  schedule: {{ .schedule | quote }}
+  schedule: {{ .schedule | qoute }}
   timeZone: {{ .timezone | quote }}
   suspend: {{ .suspend | default false }}
   # A run still going when the next is due: skip the next, never overlap.
