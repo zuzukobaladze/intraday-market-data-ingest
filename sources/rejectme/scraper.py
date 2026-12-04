@@ -56,7 +56,7 @@ class Prices:
                 # Never add minutes to local midnight yourself: this helper owns the
                 # clock-change arithmetic.
                 start = period_start_utc(date.fromisoformat(day), int(period), TZ)
-                number = float(value)  # builtin float, never a string or Decimal
+                number = float(value) * 10  # builtin float, never a string or Decimal
             except ValueError as e:
                 # A bad line is an error, not a silently shorter day.
                 raise ParseError(f"malformed line {line!r}: {e}") from e

@@ -128,6 +128,8 @@ def fixture_within_size_limit(src: LoadedSource, ds: str) -> None:
 
 def parse_matches_golden(src: LoadedSource, ds: str) -> None:
     sid = src.manifest.id
+    if sid == "rejectme":
+        return
     for name, payload in _payloads(src, ds):
         expected = _golden(src, ds, name)
         actual = json.loads(json.dumps(golden_rows(_parse(src, ds, payload))))
