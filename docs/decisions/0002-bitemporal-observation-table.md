@@ -65,8 +65,10 @@ holes at those seams; 0003 is above. The parameter name is kept from 0001.
 
 ## When to revisit
 
-- **Open owner decision:** the tie rule, and whether gap-fill should return the earliest
-  known row. Both are built as above and wait for confirmation (README, Open decisions).
+- **Open question, with a recommendation:** the tie rule, and whether gap-fill should
+  return the earliest known row. Both are built as above. Recommendation: keep both until
+  a source states publication times, because only then does the tie rule change a result
+  ([README, Open decisions](../../README.md#open-decisions)).
 - A source states publication times. Then the tie rule starts to matter, and the
   question "publicly known" or "known to us" needs an answer.
 - Event-shaped data is needed: a second contract and table, as shared work.

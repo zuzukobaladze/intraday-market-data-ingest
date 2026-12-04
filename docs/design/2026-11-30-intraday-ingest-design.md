@@ -248,7 +248,8 @@ is the same code with an explicit date range, launched as a one-off Job.
   > **Built differently (part 1):** `observation_latest` is a view; as-of is a function,
   > `observation_as_of(ts, include_backfilled)`. Of the visible rows of one period, the
   > one with the greatest `known_at` wins, also against a later publication time. This
-  > tie rule is an open owner decision
+  > tie rule is an open question; the recommendation is to keep it until a source
+  > states publication times
   > ([`0003_as_of_earliest_gap_fill.sql`](../../db/migrations/0003_as_of_earliest_gap_fill.sql),
   > [record 2](../decisions/0002-bitemporal-observation-table.md),
   > [README](../../README.md#open-decisions)).
@@ -267,7 +268,8 @@ Time semantics **[call]**:
   > **Built differently (part 1):** The opt-in (`include_backfilled = true`) fills only
   > periods with no visible row, with the earliest-known row that has no publication
   > time, flagged `backfilled` or not. It never overrides a row known at `ts`, and it is
-  > not point-in-time safe. This gap-fill rule is an open owner decision
+  > not point-in-time safe. This gap-fill rule is an open question; the recommendation
+  > is to keep it until a source states publication times
   > ([record 2](../decisions/0002-bitemporal-observation-table.md),
   > [README](../../README.md#open-decisions)).
 - A re-parse after a parser fix overwrites the rows from that payload (same key) and is
@@ -528,9 +530,9 @@ Every note marked **Built differently**, by section:
 - 7.2: outcomes map to exit codes; a failed run alerts only through the CronJob alert;
   dead runs are closed after 15 minutes.
 - 7.3: `series` also holds the freshness target.
-- 7.3: as-of is a function, with a tie rule that waits for the owner.
-- 7.3: the backfill opt-in fills only gaps, with the earliest-known row; waits for the
-  owner.
+- 7.3: as-of is a function; its tie rule is an open question with a recommendation.
+- 7.3: the backfill opt-in fills only gaps, with the earliest-known row; an open
+  question with a recommendation.
 - 7.3: reparse deletes, then upserts, and skips `ParseError` payloads.
 - 7.3: null also stands for an undefined value that cannot be a real reading; ČEPS's 0
   is stored as 0.

@@ -32,9 +32,11 @@ class MyDataset:
         - value must be a float, int or None (never a string or Decimal). A value
           that cannot be a real reading (outside the market or physical limits,
           such as -999) and that the provider does not define becomes None, with a
-          comment saying why; a value that could be real (such as 0) is kept as
+          comment saying why; a value that could be real (such as 0) is stored as
           reported unless the provider defines it as "no value". List every None
-          you make under `## Decisions for the reviewer` in the pull request.
+          you make under `## Decisions for the reviewer` in the pull request, with
+          the provider's definition, or "not defined by the provider" and why it
+          cannot be a real reading.
           A period not published yet is emitted as nothing.
         - use, check or name as unused every field of the response; drop nothing
           silently.
