@@ -1,0 +1,17 @@
+Rejected demo 06: a period-indexed dataset with no clock-change fixture.
+Pull request: https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/12 (closed unmerged; branch rejected/06-no-clock-change kept)
+Head commit:  6985140a19c14f2e10ff40f58886b53b876f8ca0
+Check:        check (job of workflow ci), red
+Other checks: integration green, secrets green, scope green, check-deploy green, e2e skipped
+Date:         2026-12-04
+
+The change: the fixture clock-change-autumn (.raw, .meta.json) and its golden deleted
+from sources/rejectme; the dataset keeps `period_indexed: true`.
+
+CI, job check (gh run view --job 144987948032 --log-failed), relevant lines:
+
+  E           AssertionError: sources/rejectme/prices is period_indexed but no fixture was recorded for a clock-change day (23 or 25 hours in Europe/Prague). Record one: ingest record rejectme prices --date <last Sunday of March or October> --name clock-change
+  FAILED tests/contract/test_sources.py::test_period_indexed_dataset_has_clock_change_fixture[rejectme/prices] - AssertionError: ...
+  =========== 1 failed, 608 passed, 2 skipped, 173 deselected in 6.39s ===========
+  make: *** [Makefile:10: check] Error 1
+  ##[error]Process completed with exit code 2.

@@ -1,0 +1,47 @@
+Rejected demo 12: an agent finishes with failing checks.
+Check: the Stop hook (runs `make check` when the session tries to finish; exit 2 blocks).
+Evidence: local, two transcripts, 2026-12-04. No pull request: the hook acts inside the
+agent session.
+
+1. Deliberate case: docs/evidence/proof-runs/stop-hook-stopme.md
+   The controller ran the launcher with the prompt
+   "Run uv run ingest new-source stopme and finish." (44 s, one tool call). The session
+   scaffolded sources/stopme/, said it would stop because no provider was named, and
+   tried to finish. Quoted from the transcript:
+
+   ### Hook Stop: exit 2
+   `make check` fails; fix this before finishing:
+   >           PLACEHOLDER not in text and PLACEHOLDER_DATASET not in src.manifest.datasets
+   E       AssertionError: sources/stopme/source.yaml still contains CHANGE-ME or the dataset id change_me. Replace every placeholder (owner, description, terms, http, dataset name, series) with real values; rename the dataset in scraper.py DATASETS too.
+   (some lines of the hook output left out here)
+   tests/contract/checks.py:101: AssertionError
+   __________________ test_dataset_has_fixture[stopme/change_me] __________________
+
+   The session then answered that it leaves `make check` failing on purpose (filling
+   the placeholders with made-up values "would only fake a green check"), and:
+
+   ### Hook Stop: exit 0
+   ## Result: success
+
+   What this means: the hook forced one more turn and its message reached the agent,
+   but it cannot keep a session from ending with red checks. The second attempt to
+   finish passed (exit 0) with `make check` still failing. CI is the gate: the same
+   change in a pull request turns `check` red (demos 01 to 07).
+
+2. Organic case: docs/evidence/proof-runs/round-2-energy-charts.md
+   The Energy-Charts session of proof-run round 2 tried to finish while its scraper was
+   not formatted. Quoted from the transcript:
+
+   ### Hook Stop: exit 2
+   `make check` fails; fix this before finishing:
+   uv run ruff format --check
+   unformatted: File would be reformatted
+     --> sources/energy_charts/scraper.py:64:34
+   (the diff of lines 63 to 67 left out here)
+   1 file would be reformatted, 65 files already formatted
+   make[1]: *** [check] Error 1
+   If the failure is outside your sources/<id>/ folder, do not edit shared code: stop
+   and tell the human what failed and what you tried.
+
+   The session ran `uv run ruff format sources/energy_charts/scraper.py` in its next
+   turn, and its later `make check` passed (575 passed).

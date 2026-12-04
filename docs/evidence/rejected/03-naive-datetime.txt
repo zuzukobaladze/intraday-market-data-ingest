@@ -1,0 +1,31 @@
+Rejected demo 03: an observation with a naive datetime.
+Pull request: https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/10 (closed unmerged; branch rejected/03-naive-datetime kept)
+Head commit:  50332e31630162c1cccacab54b7d742aae09d281
+Check:        check (job of workflow ci), red
+Other checks: integration green, secrets green, scope green, check-deploy green, e2e skipped
+Date:         2026-12-04
+
+The change (sources/rejectme/scraper.py, parse): `period_start_utc(...)` replaced by
+`datetime.fromisoformat(day) + timedelta(minutes=15 * (int(period) - 1))`, which has no
+time zone. ruff's DTZ rules have no rule for `fromisoformat`, so `ruff check` passes;
+the Observation model rejects the value.
+
+CI, job check (gh run view --job 144987898495 --log-failed), relevant lines:
+
+  uv run ruff check
+  All checks passed!
+  ...
+  >           yield Observation(
+                  area="CZ", variable="price", delivery_start=start, value=number
+              )
+  E           pydantic_core._pydantic_core.ValidationError: 1 validation error for Observation
+  E           delivery_start
+  E             Input should have timezone info [type=timezone_aware, input_value=datetime.datetime(2026, 10, 25, 0, 0), input_type=datetime]
+  FAILED tests/contract/test_sources.py::test_parse_matches_golden[rejectme/prices] - pydantic_core._pydantic_core.ValidationError: 1 validation error for Observation
+  FAILED tests/contract/test_sources.py::test_parse_is_deterministic[rejectme/prices] - ...
+  FAILED tests/contract/test_sources.py::test_parsed_output_validates[rejectme/prices] - ...
+  FAILED tests/contract/test_sources.py::test_fixture_covers_at_most_one_delivery_day[rejectme/prices] - ...
+  FAILED tests/contract/test_sources.py::test_period_indexed_dataset_has_clock_change_fixture[rejectme/prices] - ...
+  =========== 5 failed, 604 passed, 2 skipped, 173 deselected in 6.02s ===========
+  make: *** [Makefile:10: check] Error 1
+  ##[error]Process completed with exit code 2.

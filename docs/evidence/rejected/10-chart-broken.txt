@@ -1,0 +1,29 @@
+Rejected demo 10: a chart template that no longer renders (labelled shared-change).
+Pull request: https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/15 (closed unmerged; branch rejected/10-chart-broken kept; label shared-change)
+Head commit:  322a3f4ea36a506f376a9fd99841a6712700ee82
+Check:        check-deploy (workflow deploy), red
+Other checks: check green, integration green, scope green (labelled); e2e pending when
+              the pull request was closed (2026-12-04T10:41Z), red afterwards (job
+              144988034675, 6 min 54 s): the Helm install failed on the same template,
+              `parse error at (ingest/templates/cronjobs.yaml:18): function "qoute" not`
+              `defined`; secrets red, but NOT because of this change (demo 09's branch, as
+              in demo 08)
+Date:         2026-12-04
+
+The change (deploy/chart/ingest/templates/cronjobs.yaml, line 18):
+  -  schedule: {{ .schedule | quote }}
+  +  schedule: {{ .schedule | qoute }}
+
+CI, job check-deploy (job 144988035277, log read through the API because the run's e2e
+job had not finished), relevant lines:
+
+  uv run ingest render-jobs > var/check-jobs.yaml
+  helm lint deploy/chart/ingest -f var/check-jobs.yaml --set image.tag=check --set image.id=check --set s3.bucket=check --set s3.endpoint=http://check:8333
+  Error: 1 chart(s) linted, 1 chart(s) failed
+  ==> Linting deploy/chart/ingest
+  [INFO] Chart.yaml: icon is recommended
+  [ERROR] templates/: parse error at (ingest/templates/cronjobs.yaml:18): function "qoute" not defined
+  make: *** [Makefile:228: check-deploy] Error 1
+  ##[error]Process completed with exit code 2.
+
+Locally, `make check-deploy` on the same commit stops at the same helm lint error.

@@ -1,0 +1,43 @@
+Rejected demo 05: parse iterating a set, so two calls differ.
+Check that should be red: check (contract: test_parse_is_deterministic).
+Result: NOT rejected. `make check` stays green, so no pull request was opened (the task
+says to stop such a row, not to adjust the demo until something turns red).
+Evidence: local, branch rejected/05-set-order (head a4cea0c, not pushed), 2026-12-04.
+
+The change (sources/rejectme/scraper.py, parse):
+
+  -        for line in lines[1:]:
+  +        for line in set(lines[1:]):
+
+make check on that branch (ruff, mypy, import rules and source lint print nothing to
+fix; relevant lines):
+
+  uv run ruff check
+  All checks passed!
+  uv run ingest lint-sources
+  uv run pytest -m "not integration and not deploy"
+  ================ 609 passed, 2 skipped, 173 deselected in 9.59s ================
+
+Why, shown by parsing fixture `normal` twice in one process, under three hash seeds:
+
+  PYTHONHASHSEED=1: two calls equal: True | first three periods: ['08:45', '21:30', '03:30'] | same set of rows: True
+  PYTHONHASHSEED=2: two calls equal: True | first three periods: ['03:30', '04:00', '08:00'] | same set of rows: True
+  PYTHONHASHSEED=3: two calls equal: True | first three periods: ['14:30', '18:00', '13:00'] | same set of rows: True
+
+- The iteration order of a set of strings depends on the process's hash seed. Within
+  one process both calls build the same set from the same list, so they return the
+  same order: test_parse_is_deterministic compares two calls in one pytest process
+  and passes.
+- Across processes the order changes, but the golden comparison sorts observations by
+  (area, variable, delivery_start) (golden_rows in src/ingest/devtools/fixtures.py),
+  so test_parse_matches_golden passes too.
+- In this form the bad practice changes only the order of the observations, and
+  nothing downstream depends on that order, so nothing wrong reaches the database.
+  It would matter if parse picked one element from a set (for example the first of
+  several values for one period): then the value could change between processes, and
+  the golden comparison would catch it only under some hash seeds.
+
+Finding: the determinism check catches state kept between calls, a clock or randomness,
+but not set ordering, although its message says "no set or dict ordering".
+Running parse once more in a child process with a different PYTHONHASHSEED and comparing
+unsorted output would cover it; that is a shared-code change, not made here.
