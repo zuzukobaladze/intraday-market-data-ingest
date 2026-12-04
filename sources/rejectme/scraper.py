@@ -50,7 +50,7 @@ class Prices:
             raise ParseError(f"not the expected CSV, first line: {lines[:1]!r}")
         # The header without rows is "not published yet": return nothing (an empty
         # run is normal). Know that shape exactly; anything else unexpected raises.
-        for line in lines[1:]:
+        for line in set(lines[1:]):
             try:
                 day, period, value = line.split(",")
                 # Never add minutes to local midnight yourself: this helper owns the
