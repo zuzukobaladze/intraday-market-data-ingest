@@ -3,672 +3,672 @@
   "area": "DE-LU",
   "delivery_start": "2026-12-01T23:00:00Z",
   "source_published_at": null,
-  "value": 5576.6,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-01T23:15:00Z",
   "source_published_at": null,
-  "value": 5572.22,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-01T23:30:00Z",
   "source_published_at": null,
-  "value": 5565.8,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-01T23:45:00Z",
   "source_published_at": null,
-  "value": 5554.56,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T00:00:00Z",
   "source_published_at": null,
-  "value": 5539.75,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T00:15:00Z",
   "source_published_at": null,
-  "value": 5531.3,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T00:30:00Z",
   "source_published_at": null,
-  "value": 5525.18,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T00:45:00Z",
   "source_published_at": null,
-  "value": 5520.34,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T01:00:00Z",
   "source_published_at": null,
-  "value": 5513.98,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T01:15:00Z",
   "source_published_at": null,
-  "value": 5503.94,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T01:30:00Z",
   "source_published_at": null,
-  "value": 5493.06,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T01:45:00Z",
   "source_published_at": null,
-  "value": 5481.93,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T02:00:00Z",
   "source_published_at": null,
-  "value": 5469.43,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T02:15:00Z",
   "source_published_at": null,
-  "value": 5451.28,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T02:30:00Z",
   "source_published_at": null,
-  "value": 5433.17,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T02:45:00Z",
   "source_published_at": null,
-  "value": 5416.22,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T03:00:00Z",
   "source_published_at": null,
-  "value": 5401.01,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T03:15:00Z",
   "source_published_at": null,
-  "value": 5385.46,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T03:30:00Z",
   "source_published_at": null,
-  "value": 5369.62,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T03:45:00Z",
   "source_published_at": null,
-  "value": 5354.98,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T04:00:00Z",
   "source_published_at": null,
-  "value": 5336.17,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T04:15:00Z",
   "source_published_at": null,
-  "value": 5314.71,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T04:30:00Z",
   "source_published_at": null,
-  "value": 5294.46,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T04:45:00Z",
   "source_published_at": null,
-  "value": 5274.41,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T05:00:00Z",
   "source_published_at": null,
-  "value": 5345.95,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T05:15:00Z",
   "source_published_at": null,
-  "value": 5329.97,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T05:30:00Z",
   "source_published_at": null,
-  "value": 5310.75,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T05:45:00Z",
   "source_published_at": null,
-  "value": 5278.5,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T06:00:00Z",
   "source_published_at": null,
-  "value": 5231.29,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T06:15:00Z",
   "source_published_at": null,
-  "value": 5206.11,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T06:30:00Z",
   "source_published_at": null,
-  "value": 5192.96,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.16,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T06:45:00Z",
   "source_published_at": null,
-  "value": 5185.04,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 21.77,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T07:00:00Z",
   "source_published_at": null,
-  "value": 5173.6,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 84.58,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T07:15:00Z",
   "source_published_at": null,
-  "value": 5155.17,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 202.49,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T07:30:00Z",
   "source_published_at": null,
-  "value": 5136.02,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 357.81,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T07:45:00Z",
   "source_published_at": null,
-  "value": 5115.9,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 540.42,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T08:00:00Z",
   "source_published_at": null,
-  "value": 5091.93,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 741.33,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T08:15:00Z",
   "source_published_at": null,
-  "value": 5041.02,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 959.13,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T08:30:00Z",
   "source_published_at": null,
-  "value": 4989.88,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 1185.57,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T08:45:00Z",
   "source_published_at": null,
-  "value": 4936.18,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 1405.73,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T09:00:00Z",
   "source_published_at": null,
-  "value": 4876.01,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 1608.96,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T09:15:00Z",
   "source_published_at": null,
-  "value": 4803.78,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 1803.33,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T09:30:00Z",
   "source_published_at": null,
-  "value": 4731.95,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 1984.94,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T09:45:00Z",
   "source_published_at": null,
-  "value": 4657.94,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 2149.5,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T10:00:00Z",
   "source_published_at": null,
-  "value": 4586.11,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 2294.54,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T10:15:00Z",
   "source_published_at": null,
-  "value": 4521.78,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 2418.01,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T10:30:00Z",
   "source_published_at": null,
-  "value": 4458.66,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 2521.76,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T10:45:00Z",
   "source_published_at": null,
-  "value": 4399.12,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 2594.28,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T11:00:00Z",
   "source_published_at": null,
-  "value": 4345.37,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 2620.54,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T11:15:00Z",
   "source_published_at": null,
-  "value": 4309.02,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 2613.51,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T11:30:00Z",
   "source_published_at": null,
-  "value": 4274.95,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 2571.45,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T11:45:00Z",
   "source_published_at": null,
-  "value": 4247.44,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 2501.28,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T12:00:00Z",
   "source_published_at": null,
-  "value": 4236.01,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 2404.24,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T12:15:00Z",
   "source_published_at": null,
-  "value": 4232.17,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 2273.36,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T12:30:00Z",
   "source_published_at": null,
-  "value": 4225.35,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 2120.35,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T12:45:00Z",
   "source_published_at": null,
-  "value": 4218.35,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 1940.51,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T13:00:00Z",
   "source_published_at": null,
-  "value": 4221.36,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 1737.14,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T13:15:00Z",
   "source_published_at": null,
-  "value": 4243.17,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 1513.3,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T13:30:00Z",
   "source_published_at": null,
-  "value": 4266.19,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 1275.93,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T13:45:00Z",
   "source_published_at": null,
-  "value": 4290.61,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 1030.33,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T14:00:00Z",
   "source_published_at": null,
-  "value": 4319.22,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 794.81,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T14:15:00Z",
   "source_published_at": null,
-  "value": 4352.49,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 565.31,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T14:30:00Z",
   "source_published_at": null,
-  "value": 4387.0,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 352.29,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T14:45:00Z",
   "source_published_at": null,
-  "value": 4420.42,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 178.1,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T15:00:00Z",
   "source_published_at": null,
-  "value": 4452.56,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 71.33,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T15:15:00Z",
   "source_published_at": null,
-  "value": 4491.82,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 23.48,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T15:30:00Z",
   "source_published_at": null,
-  "value": 4529.95,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 7.85,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T15:45:00Z",
   "source_published_at": null,
-  "value": 4566.44,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 1.37,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T16:00:00Z",
   "source_published_at": null,
-  "value": 4601.47,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T16:15:00Z",
   "source_published_at": null,
-  "value": 4607.83,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T16:30:00Z",
   "source_published_at": null,
-  "value": 4613.39,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T16:45:00Z",
   "source_published_at": null,
-  "value": 4618.42,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T17:00:00Z",
   "source_published_at": null,
-  "value": 4614.15,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T17:15:00Z",
   "source_published_at": null,
-  "value": 4587.68,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T17:30:00Z",
   "source_published_at": null,
-  "value": 4560.95,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T17:45:00Z",
   "source_published_at": null,
-  "value": 4533.28,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T18:00:00Z",
   "source_published_at": null,
-  "value": 4495.14,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T18:15:00Z",
   "source_published_at": null,
-  "value": 4425.01,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T18:30:00Z",
   "source_published_at": null,
-  "value": 4355.39,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T18:45:00Z",
   "source_published_at": null,
-  "value": 4293.0,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T19:00:00Z",
   "source_published_at": null,
-  "value": 4229.98,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T19:15:00Z",
   "source_published_at": null,
-  "value": 4142.94,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T19:30:00Z",
   "source_published_at": null,
-  "value": 4045.86,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T19:45:00Z",
   "source_published_at": null,
-  "value": 3944.0,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T20:00:00Z",
   "source_published_at": null,
-  "value": 3831.92,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T20:15:00Z",
   "source_published_at": null,
-  "value": 3710.86,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T20:30:00Z",
   "source_published_at": null,
-  "value": 3590.85,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T20:45:00Z",
   "source_published_at": null,
-  "value": 3470.23,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T21:00:00Z",
   "source_published_at": null,
-  "value": 3318.7,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T21:15:00Z",
   "source_published_at": null,
-  "value": 3221.59,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T21:30:00Z",
   "source_published_at": null,
-  "value": 3125.78,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T21:45:00Z",
   "source_published_at": null,
-  "value": 3031.08,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T22:00:00Z",
   "source_published_at": null,
-  "value": 2936.37,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T22:15:00Z",
   "source_published_at": null,
-  "value": 2845.33,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T22:30:00Z",
   "source_published_at": null,
-  "value": 2756.3,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  },
  {
   "area": "DE-LU",
   "delivery_start": "2026-12-02T22:45:00Z",
   "source_published_at": null,
-  "value": 2667.62,
-  "variable": "wind_onshore_generation_forecast"
+  "value": 0.0,
+  "variable": "solar_dayahead_generation_forecast"
  }
 ]
