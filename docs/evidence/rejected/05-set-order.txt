@@ -41,3 +41,25 @@ Finding: the determinism check catches state kept between calls, a clock or rand
 but not set ordering, although its message says "no set or dict ordering".
 Running parse once more in a child process with a different PYTHONHASHSEED and comparing
 unsorted output would cover it; that is a shared-code change, not made here.
+
+After the fix (local), 2026-12-04
+---------------------------------
+The fix: parse_is_deterministic in tests/contract/checks.py now also parses every
+fixture of the dataset in three child processes (PYTHONHASHSEED 1, 2 and 3; the payloads
+are passed to the child, which loads the source with load_source as discover() does) and
+compares the rows in parse order, unsorted, with the in-process result.
+
+The same demo commit, rebased locally onto that fix (branch rejected/05-set-order, head
+5de2869, still not pushed), `make check`, relevant lines:
+
+  uv run ruff check
+  All checks passed!
+  uv run ingest lint-sources
+  uv run pytest -m "not integration and not deploy"
+  E               AssertionError: sources/rejectme/prices: parse gave other rows, or the same rows in another order, for fixture 'clock-change-autumn' in another process (PYTHONHASHSEED=1). parse must give the same rows in the same order in every process. The usual cause is iterating a set, or relying on hash order; sort, or keep a list or dict instead.
+  FAILED tests/contract/test_sources.py::test_parse_is_deterministic[rejectme/prices]
+  ========== 1 failed, 609 passed, 2 skipped, 173 deselected in 12.81s ===========
+  make: *** [check] Error 1
+
+Pull request pending: it is opened once the fix is on `main`, because CI runs the
+contract from the pull request's merge with `main`.

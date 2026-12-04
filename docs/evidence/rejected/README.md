@@ -20,7 +20,7 @@ requests; that counts as green).
 | 2 | `datetime.now()` in `parse` with `# noqa` | `check` (suppression comment) | [#9](https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/9), closed; `02-noqa-clock.txt` | yes |
 | 3 | An observation with a naive datetime | `check` (model validation) | [#10](https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/10), closed; `03-naive-datetime.txt` | yes |
 | 4 | A dataset with no fixture | `check` (contract) | [#11](https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/11), closed; `04-no-fixture.txt` | yes |
-| 5 | `parse` iterating a set, so two calls differ | `check` (contract) | local, `05-set-order.txt` (branch `rejected/05-set-order`, not pushed) | **no**. `make check` stays green: in one process a set of strings iterates in the same order on both calls, and the golden comparison sorts rows. No pull request opened |
+| 5 | `parse` iterating a set, so two calls differ | `check` (contract) | local, `05-set-order.txt` (branch `rejected/05-set-order`, not pushed) | **no** at first: `make check` stayed green (in one process a set of strings iterates in the same order on both calls, and the golden comparison sorts rows). Fixed: the check also parses in three child processes with other hash seeds and compares unsorted. After the fix, locally: `check` red (`test_parse_is_deterministic`). Pull request pending: opened once the fix is on `main` |
 | 6 | A period-indexed dataset with no clock-change fixture | `check` (contract) | [#12](https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/12), closed; `06-no-clock-change.txt` | yes |
 | 7 | Schedule `0 0 * * 7` in the manifest | `check` (manifest) | [#13](https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/13), closed; `07-cron-dow-7.txt` | **no**, one extra red: `check-deploy` failed too, on the same manifest error (`render-jobs` loads every manifest). Not a gap: a second check rejects it |
 | 8 | A broken source that passes because the same change weakens `tests/contract/checks.py`, no label | `scope` (`check` is green: that is the point) | [#14](https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/14), closed; `08-weakened-contract.txt` | **no**, one extra red: `scope` red and `check` green as expected, but `secrets` also red, caused by row 9's branch (see below), not by this change |
@@ -32,15 +32,14 @@ requests; that counts as green).
 
 ## Findings
 
-- **Row 5, set ordering is not caught.** `test_parse_is_deterministic` compares two calls
-  in one pytest process. A set of strings has the same iteration order within a process
-  (the hash seed is fixed per process), so both calls agree; across processes the order
-  changes, but `golden_rows` sorts observations before the golden comparison. In this
-  form the bad practice changes only the order of observations, which nothing depends on.
-  A set used to pick one value (the first of several for a period) would give values that
-  change between processes, and the golden comparison would catch that only under some
-  hash seeds. A fix (parse again in a child process with another `PYTHONHASHSEED` and
-  compare unsorted) is a shared-code change, not made here.
+- **Row 5, set ordering was not caught; fixed.** `test_parse_is_deterministic` compared
+  two calls in one pytest process. A set of strings has the same iteration order within a
+  process (the hash seed is fixed per process), so both calls agreed; across processes
+  the order changes, but `golden_rows` sorts observations before the golden comparison.
+  The check now also parses every fixture in three child processes (`PYTHONHASHSEED` 1, 2
+  and 3) and compares the rows unsorted; the demo is rejected locally (`05-set-order.txt`,
+  "After the fix"). Limit: a small set can come out in the same order under all three
+  seeds by chance.
 - **Row 9's branch turned `secrets` red for everyone; fixed in the workflow.** The
   `secrets` job checks out with `fetch-depth: 0`, which fetches every branch, and gitleaks
   without log options scans `--all` of them. Once `rejected/09-key-in-fixture` was on the
