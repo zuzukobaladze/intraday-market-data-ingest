@@ -32,6 +32,7 @@ def new_source(root: Path, source_id: str) -> str:
         f"Created {dest}. Next:\n"
         f"  1. Fill in {dest}/source.yaml (replace every CHANGE-ME) and scraper.py\n"
         f"  2. ingest record {source_id} {DATASET} --date YYYY-MM-DD --name normal\n"
+        "     and a day without data yet: --date <future day> --name not-published\n"
         f"  3. Write parse in scraper.py, then: ingest golden {source_id} {DATASET}\n"
         "  4. Run: make check   (it lists what is still missing)"
     )

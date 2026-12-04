@@ -9,6 +9,7 @@ import pytest
 from ingest.registry import LoadedSource
 from tests.contract.checks import (
     dataset_has_fixture,
+    dataset_shows_a_not_published_answer,
     declared_pairs,
     discover_all,
     every_declared_series_appears_in_some_golden,
@@ -19,6 +20,7 @@ from tests.contract.checks import (
     fixture_within_size_limit,
     manifest_has_no_placeholders,
     manifest_loads,
+    multi_request_dataset_has_clock_change_fixtures,
     parse_is_deterministic,
     parse_matches_golden,
     parse_rejects_non_payloads,
@@ -120,6 +122,18 @@ def test_period_indexed_dataset_has_clock_change_fixture(
     src: LoadedSource, ds: str
 ) -> None:
     period_indexed_dataset_has_clock_change_fixture(src, ds)
+
+
+@every_dataset
+def test_multi_request_dataset_has_clock_change_fixtures(
+    src: LoadedSource, ds: str
+) -> None:
+    multi_request_dataset_has_clock_change_fixtures(src, ds)
+
+
+@every_dataset
+def test_dataset_shows_a_not_published_answer(src: LoadedSource, ds: str) -> None:
+    dataset_shows_a_not_published_answer(src, ds)
 
 
 @every_dataset

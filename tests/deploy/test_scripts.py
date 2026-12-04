@@ -548,6 +548,35 @@ def test_make_proof_run_passes_values_unexpanded(tmp_path: Path) -> None:
     assert not (tmp_path / "ran").exists()
 
 
+def test_make_run_dev_uses_only_the_dev_containers(tmp_path: Path) -> None:
+    """A developer's own DATABASE_URL or AWS keys never reach run-dev's commands; a stub
+    uv records what it gets."""
+    (tmp_path / "bin").mkdir()
+    uv = tmp_path / "bin" / "uv"
+    out = tmp_path / "calls"
+    uv.write_text(f'#!/bin/sh\necho "$* $DATABASE_URL $AWS_ACCESS_KEY_ID" >> {out}\n')
+    uv.chmod(0o755)
+    make = shutil.which("make") or "make"
+    r = subprocess.run(
+        [make, "-s", "-f", str(ROOT / "Makefile"), "run-dev", "SOURCE=s", "DATASET=d"],
+        env={
+            "PATH": f"{tmp_path / 'bin'}:/usr/bin:/bin",
+            "DATABASE_URL": "postgresql://me@elsewhere/real",
+            "AWS_ACCESS_KEY_ID": "mine",
+        },
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=tmp_path,
+    )
+    assert r.returncode == 0, r.stderr
+    dev = "postgresql://ingest:ingest@localhost:54329/ingest ingest-dev"
+    assert out.read_text().splitlines() == [
+        f"run ingest migrate {dev}",
+        f"run ingest run s d {dev}",
+    ]
+
+
 @pytest.mark.parametrize("value", ["1", "0", ""])
 def test_proof_run_refuses_a_shared_change_session(tmp_path: Path, value: str) -> None:
     env = proof_repo(tmp_path) | {"INGEST_SHARED_CHANGE": value}

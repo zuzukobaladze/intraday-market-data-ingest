@@ -1,0 +1,2522 @@
+[
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:00:00Z",
+  "source_published_at": null,
+  "value": -16.68234,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:01:00Z",
+  "source_published_at": null,
+  "value": 30.18047,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:02:00Z",
+  "source_published_at": null,
+  "value": 13.92881,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:03:00Z",
+  "source_published_at": null,
+  "value": -10.80165,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:04:00Z",
+  "source_published_at": null,
+  "value": -37.14164,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:05:00Z",
+  "source_published_at": null,
+  "value": -66.68557,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:06:00Z",
+  "source_published_at": null,
+  "value": -91.49149,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:07:00Z",
+  "source_published_at": null,
+  "value": -107.2704,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:08:00Z",
+  "source_published_at": null,
+  "value": -90.3715,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:09:00Z",
+  "source_published_at": null,
+  "value": -62.52597,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:10:00Z",
+  "source_published_at": null,
+  "value": -54.17794,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:11:00Z",
+  "source_published_at": null,
+  "value": -71.90429,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:12:00Z",
+  "source_published_at": null,
+  "value": -53.00948,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:13:00Z",
+  "source_published_at": null,
+  "value": -57.80481,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:14:00Z",
+  "source_published_at": null,
+  "value": -63.77319,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:15:00Z",
+  "source_published_at": null,
+  "value": -61.33118,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:16:00Z",
+  "source_published_at": null,
+  "value": -53.09953,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:17:00Z",
+  "source_published_at": null,
+  "value": -60.06921,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:18:00Z",
+  "source_published_at": null,
+  "value": -66.34787,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:19:00Z",
+  "source_published_at": null,
+  "value": -79.13099,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:20:00Z",
+  "source_published_at": null,
+  "value": -107.734,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:21:00Z",
+  "source_published_at": null,
+  "value": -119.5822,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:22:00Z",
+  "source_published_at": null,
+  "value": -104.3466,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:23:00Z",
+  "source_published_at": null,
+  "value": -112.4273,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:24:00Z",
+  "source_published_at": null,
+  "value": -106.6046,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:25:00Z",
+  "source_published_at": null,
+  "value": -112.8228,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:26:00Z",
+  "source_published_at": null,
+  "value": -73.27634,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:27:00Z",
+  "source_published_at": null,
+  "value": -59.60461,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:28:00Z",
+  "source_published_at": null,
+  "value": -59.71364,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:29:00Z",
+  "source_published_at": null,
+  "value": -59.56798,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:30:00Z",
+  "source_published_at": null,
+  "value": -96.72393,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:31:00Z",
+  "source_published_at": null,
+  "value": -88.45159,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:32:00Z",
+  "source_published_at": null,
+  "value": -119.3374,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:33:00Z",
+  "source_published_at": null,
+  "value": -104.3083,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:34:00Z",
+  "source_published_at": null,
+  "value": -63.97648,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:35:00Z",
+  "source_published_at": null,
+  "value": -37.90808,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:36:00Z",
+  "source_published_at": null,
+  "value": -26.9035,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:37:00Z",
+  "source_published_at": null,
+  "value": -2.21941,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:38:00Z",
+  "source_published_at": null,
+  "value": -20.33676,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:39:00Z",
+  "source_published_at": null,
+  "value": -18.82364,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:40:00Z",
+  "source_published_at": null,
+  "value": -19.49848,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:41:00Z",
+  "source_published_at": null,
+  "value": -58.32941,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:42:00Z",
+  "source_published_at": null,
+  "value": -56.09072,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:43:00Z",
+  "source_published_at": null,
+  "value": -27.19221,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:44:00Z",
+  "source_published_at": null,
+  "value": -4.723772,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:45:00Z",
+  "source_published_at": null,
+  "value": -8.367618,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:46:00Z",
+  "source_published_at": null,
+  "value": -37.54224,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:47:00Z",
+  "source_published_at": null,
+  "value": -55.70948,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:48:00Z",
+  "source_published_at": null,
+  "value": -78.65309,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:49:00Z",
+  "source_published_at": null,
+  "value": -90.15603,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:50:00Z",
+  "source_published_at": null,
+  "value": -88.90743,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:51:00Z",
+  "source_published_at": null,
+  "value": -82.83191,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:52:00Z",
+  "source_published_at": null,
+  "value": -74.52212,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:53:00Z",
+  "source_published_at": null,
+  "value": -65.62341,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:54:00Z",
+  "source_published_at": null,
+  "value": -34.25912,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:55:00Z",
+  "source_published_at": null,
+  "value": -35.12481,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:56:00Z",
+  "source_published_at": null,
+  "value": -44.27433,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:57:00Z",
+  "source_published_at": null,
+  "value": -31.22685,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:58:00Z",
+  "source_published_at": null,
+  "value": -36.98412,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T17:59:00Z",
+  "source_published_at": null,
+  "value": -33.20311,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:00:00Z",
+  "source_published_at": null,
+  "value": -111.9885,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:01:00Z",
+  "source_published_at": null,
+  "value": -105.7333,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:02:00Z",
+  "source_published_at": null,
+  "value": -110.0418,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:03:00Z",
+  "source_published_at": null,
+  "value": -90.4762,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:04:00Z",
+  "source_published_at": null,
+  "value": -63.85204,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:05:00Z",
+  "source_published_at": null,
+  "value": -48.64875,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:06:00Z",
+  "source_published_at": null,
+  "value": -56.124,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:07:00Z",
+  "source_published_at": null,
+  "value": -36.55067,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:08:00Z",
+  "source_published_at": null,
+  "value": -67.36398,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:09:00Z",
+  "source_published_at": null,
+  "value": -56.35921,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:10:00Z",
+  "source_published_at": null,
+  "value": -50.69481,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:11:00Z",
+  "source_published_at": null,
+  "value": -38.89546,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:12:00Z",
+  "source_published_at": null,
+  "value": -47.25278,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:13:00Z",
+  "source_published_at": null,
+  "value": -31.69115,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:14:00Z",
+  "source_published_at": null,
+  "value": -23.94734,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:15:00Z",
+  "source_published_at": null,
+  "value": -92.70959,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:16:00Z",
+  "source_published_at": null,
+  "value": -63.98873,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:17:00Z",
+  "source_published_at": null,
+  "value": -70.74145,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:18:00Z",
+  "source_published_at": null,
+  "value": -59.28389,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:19:00Z",
+  "source_published_at": null,
+  "value": -49.5029,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:20:00Z",
+  "source_published_at": null,
+  "value": -81.76118,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:21:00Z",
+  "source_published_at": null,
+  "value": -66.8167,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:22:00Z",
+  "source_published_at": null,
+  "value": -56.57912,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:23:00Z",
+  "source_published_at": null,
+  "value": -52.7958,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:24:00Z",
+  "source_published_at": null,
+  "value": -43.31357,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:25:00Z",
+  "source_published_at": null,
+  "value": -24.60778,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:26:00Z",
+  "source_published_at": null,
+  "value": -44.21225,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:27:00Z",
+  "source_published_at": null,
+  "value": -42.88476,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:28:00Z",
+  "source_published_at": null,
+  "value": -43.97218,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:29:00Z",
+  "source_published_at": null,
+  "value": -61.11964,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:30:00Z",
+  "source_published_at": null,
+  "value": -106.9418,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:31:00Z",
+  "source_published_at": null,
+  "value": -91.08791,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:32:00Z",
+  "source_published_at": null,
+  "value": -61.75214,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:33:00Z",
+  "source_published_at": null,
+  "value": -92.66629,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:34:00Z",
+  "source_published_at": null,
+  "value": -82.66028,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:35:00Z",
+  "source_published_at": null,
+  "value": -61.68614,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:36:00Z",
+  "source_published_at": null,
+  "value": -45.80815,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:37:00Z",
+  "source_published_at": null,
+  "value": -8.593704,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:38:00Z",
+  "source_published_at": null,
+  "value": -14.91628,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:39:00Z",
+  "source_published_at": null,
+  "value": -15.61093,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:40:00Z",
+  "source_published_at": null,
+  "value": -23.45294,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:41:00Z",
+  "source_published_at": null,
+  "value": -31.44208,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:42:00Z",
+  "source_published_at": null,
+  "value": 14.78437,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:43:00Z",
+  "source_published_at": null,
+  "value": 15.93074,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:44:00Z",
+  "source_published_at": null,
+  "value": 39.40577,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:45:00Z",
+  "source_published_at": null,
+  "value": -47.47287,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:46:00Z",
+  "source_published_at": null,
+  "value": -35.66841,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:47:00Z",
+  "source_published_at": null,
+  "value": -29.94287,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:48:00Z",
+  "source_published_at": null,
+  "value": -7.703307,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:49:00Z",
+  "source_published_at": null,
+  "value": -10.20561,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:50:00Z",
+  "source_published_at": null,
+  "value": -13.49516,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:51:00Z",
+  "source_published_at": null,
+  "value": -11.34582,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:52:00Z",
+  "source_published_at": null,
+  "value": 9.566873,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:53:00Z",
+  "source_published_at": null,
+  "value": -1.641544,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:54:00Z",
+  "source_published_at": null,
+  "value": 16.9319,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:55:00Z",
+  "source_published_at": null,
+  "value": 24.95858,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:56:00Z",
+  "source_published_at": null,
+  "value": 13.50402,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:57:00Z",
+  "source_published_at": null,
+  "value": 4.538623,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:58:00Z",
+  "source_published_at": null,
+  "value": -22.04151,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T18:59:00Z",
+  "source_published_at": null,
+  "value": -37.80119,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:00:00Z",
+  "source_published_at": null,
+  "value": -64.14653,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:01:00Z",
+  "source_published_at": null,
+  "value": -118.1237,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:02:00Z",
+  "source_published_at": null,
+  "value": -152.3061,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:03:00Z",
+  "source_published_at": null,
+  "value": -156.3932,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:04:00Z",
+  "source_published_at": null,
+  "value": -90.19736,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:05:00Z",
+  "source_published_at": null,
+  "value": -86.45546,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:06:00Z",
+  "source_published_at": null,
+  "value": -61.9019,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:07:00Z",
+  "source_published_at": null,
+  "value": -36.22185,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:08:00Z",
+  "source_published_at": null,
+  "value": -22.04479,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:09:00Z",
+  "source_published_at": null,
+  "value": 24.40184,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:10:00Z",
+  "source_published_at": null,
+  "value": 18.72651,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:11:00Z",
+  "source_published_at": null,
+  "value": -9.49933,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:12:00Z",
+  "source_published_at": null,
+  "value": -16.58306,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:13:00Z",
+  "source_published_at": null,
+  "value": -43.02146,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:14:00Z",
+  "source_published_at": null,
+  "value": -31.12526,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:15:00Z",
+  "source_published_at": null,
+  "value": -67.50182,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:16:00Z",
+  "source_published_at": null,
+  "value": -111.572,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:17:00Z",
+  "source_published_at": null,
+  "value": -136.799,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:18:00Z",
+  "source_published_at": null,
+  "value": -122.2456,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:19:00Z",
+  "source_published_at": null,
+  "value": -103.119,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:20:00Z",
+  "source_published_at": null,
+  "value": -100.9255,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:21:00Z",
+  "source_published_at": null,
+  "value": -111.1338,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:22:00Z",
+  "source_published_at": null,
+  "value": -102.3992,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:23:00Z",
+  "source_published_at": null,
+  "value": -76.97361,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:24:00Z",
+  "source_published_at": null,
+  "value": -53.37385,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:25:00Z",
+  "source_published_at": null,
+  "value": -30.49484,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:26:00Z",
+  "source_published_at": null,
+  "value": -47.67736,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:27:00Z",
+  "source_published_at": null,
+  "value": -43.77014,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:28:00Z",
+  "source_published_at": null,
+  "value": -24.09801,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:29:00Z",
+  "source_published_at": null,
+  "value": -31.37821,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:30:00Z",
+  "source_published_at": null,
+  "value": -73.8151,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:31:00Z",
+  "source_published_at": null,
+  "value": -66.72785,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:32:00Z",
+  "source_published_at": null,
+  "value": -64.47815,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:33:00Z",
+  "source_published_at": null,
+  "value": -40.5332,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:34:00Z",
+  "source_published_at": null,
+  "value": -42.08548,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:35:00Z",
+  "source_published_at": null,
+  "value": -24.81241,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:36:00Z",
+  "source_published_at": null,
+  "value": -27.48603,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:37:00Z",
+  "source_published_at": null,
+  "value": -18.002,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:38:00Z",
+  "source_published_at": null,
+  "value": 5.043064,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:39:00Z",
+  "source_published_at": null,
+  "value": 11.01847,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:40:00Z",
+  "source_published_at": null,
+  "value": 30.85822,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:41:00Z",
+  "source_published_at": null,
+  "value": 50.1567,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:42:00Z",
+  "source_published_at": null,
+  "value": 42.90888,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:43:00Z",
+  "source_published_at": null,
+  "value": 50.52539,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:44:00Z",
+  "source_published_at": null,
+  "value": 34.71095,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:45:00Z",
+  "source_published_at": null,
+  "value": -12.00802,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:46:00Z",
+  "source_published_at": null,
+  "value": -44.91661,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:47:00Z",
+  "source_published_at": null,
+  "value": -37.39071,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:48:00Z",
+  "source_published_at": null,
+  "value": -30.06595,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:49:00Z",
+  "source_published_at": null,
+  "value": -24.53511,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:50:00Z",
+  "source_published_at": null,
+  "value": -19.89598,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:51:00Z",
+  "source_published_at": null,
+  "value": 13.38994,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:52:00Z",
+  "source_published_at": null,
+  "value": -6.637927,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:53:00Z",
+  "source_published_at": null,
+  "value": 13.33428,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:54:00Z",
+  "source_published_at": null,
+  "value": 48.05487,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:55:00Z",
+  "source_published_at": null,
+  "value": 43.05663,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:56:00Z",
+  "source_published_at": null,
+  "value": 47.81601,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:57:00Z",
+  "source_published_at": null,
+  "value": 45.15917,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:58:00Z",
+  "source_published_at": null,
+  "value": 36.6051,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T19:59:00Z",
+  "source_published_at": null,
+  "value": 32.64387,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:00:00Z",
+  "source_published_at": null,
+  "value": 71.02402,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:01:00Z",
+  "source_published_at": null,
+  "value": 67.4026,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:02:00Z",
+  "source_published_at": null,
+  "value": 53.90236,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:03:00Z",
+  "source_published_at": null,
+  "value": 36.66481,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:04:00Z",
+  "source_published_at": null,
+  "value": 14.97549,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:05:00Z",
+  "source_published_at": null,
+  "value": 46.82952,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:06:00Z",
+  "source_published_at": null,
+  "value": 30.21461,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:07:00Z",
+  "source_published_at": null,
+  "value": 47.85099,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:08:00Z",
+  "source_published_at": null,
+  "value": 41.05876,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:09:00Z",
+  "source_published_at": null,
+  "value": 50.77482,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:10:00Z",
+  "source_published_at": null,
+  "value": 25.53395,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:11:00Z",
+  "source_published_at": null,
+  "value": 33.0164,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:12:00Z",
+  "source_published_at": null,
+  "value": 61.481,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:13:00Z",
+  "source_published_at": null,
+  "value": 62.70664,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:14:00Z",
+  "source_published_at": null,
+  "value": 41.9491,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:15:00Z",
+  "source_published_at": null,
+  "value": 60.86422,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:16:00Z",
+  "source_published_at": null,
+  "value": 57.43189,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:17:00Z",
+  "source_published_at": null,
+  "value": 42.05771,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:18:00Z",
+  "source_published_at": null,
+  "value": 34.98957,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:19:00Z",
+  "source_published_at": null,
+  "value": 63.84572,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:20:00Z",
+  "source_published_at": null,
+  "value": 69.84296,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:21:00Z",
+  "source_published_at": null,
+  "value": 53.80678,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:22:00Z",
+  "source_published_at": null,
+  "value": 58.94817,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:23:00Z",
+  "source_published_at": null,
+  "value": 72.16541,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:24:00Z",
+  "source_published_at": null,
+  "value": 81.40125,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:25:00Z",
+  "source_published_at": null,
+  "value": 92.98811,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:26:00Z",
+  "source_published_at": null,
+  "value": 96.5991,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:27:00Z",
+  "source_published_at": null,
+  "value": 121.7716,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:28:00Z",
+  "source_published_at": null,
+  "value": 107.609,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:29:00Z",
+  "source_published_at": null,
+  "value": 115.5395,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:30:00Z",
+  "source_published_at": null,
+  "value": 49.33025,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:31:00Z",
+  "source_published_at": null,
+  "value": 20.7155,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:32:00Z",
+  "source_published_at": null,
+  "value": 9.747852,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:33:00Z",
+  "source_published_at": null,
+  "value": -12.54365,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:34:00Z",
+  "source_published_at": null,
+  "value": -11.24764,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:35:00Z",
+  "source_published_at": null,
+  "value": -31.88479,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:36:00Z",
+  "source_published_at": null,
+  "value": -39.27023,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:37:00Z",
+  "source_published_at": null,
+  "value": -23.23743,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:38:00Z",
+  "source_published_at": null,
+  "value": -27.22485,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:39:00Z",
+  "source_published_at": null,
+  "value": -28.722,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:40:00Z",
+  "source_published_at": null,
+  "value": -6.514067,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:41:00Z",
+  "source_published_at": null,
+  "value": 21.38889,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:42:00Z",
+  "source_published_at": null,
+  "value": 16.8845,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:43:00Z",
+  "source_published_at": null,
+  "value": 31.98678,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:44:00Z",
+  "source_published_at": null,
+  "value": 24.94595,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:45:00Z",
+  "source_published_at": null,
+  "value": -31.23143,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:46:00Z",
+  "source_published_at": null,
+  "value": -48.71032,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:47:00Z",
+  "source_published_at": null,
+  "value": -29.88167,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:48:00Z",
+  "source_published_at": null,
+  "value": -29.11323,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:49:00Z",
+  "source_published_at": null,
+  "value": -22.46486,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:50:00Z",
+  "source_published_at": null,
+  "value": -4.675312,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:51:00Z",
+  "source_published_at": null,
+  "value": 32.80352,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:52:00Z",
+  "source_published_at": null,
+  "value": 1.825145,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:53:00Z",
+  "source_published_at": null,
+  "value": 35.13776,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:54:00Z",
+  "source_published_at": null,
+  "value": 23.40977,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:55:00Z",
+  "source_published_at": null,
+  "value": 19.4025,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:56:00Z",
+  "source_published_at": null,
+  "value": 9.276937,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:57:00Z",
+  "source_published_at": null,
+  "value": -8.489883,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:58:00Z",
+  "source_published_at": null,
+  "value": -36.80795,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T20:59:00Z",
+  "source_published_at": null,
+  "value": -15.52493,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:00:00Z",
+  "source_published_at": null,
+  "value": -34.87724,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:01:00Z",
+  "source_published_at": null,
+  "value": -22.43431,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:02:00Z",
+  "source_published_at": null,
+  "value": -11.88987,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:03:00Z",
+  "source_published_at": null,
+  "value": -9.85486,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:04:00Z",
+  "source_published_at": null,
+  "value": -15.25137,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:05:00Z",
+  "source_published_at": null,
+  "value": -18.70017,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:06:00Z",
+  "source_published_at": null,
+  "value": -32.89218,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:07:00Z",
+  "source_published_at": null,
+  "value": -27.61861,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:08:00Z",
+  "source_published_at": null,
+  "value": 9.011482,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:09:00Z",
+  "source_published_at": null,
+  "value": 18.4558,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:10:00Z",
+  "source_published_at": null,
+  "value": 14.51044,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:11:00Z",
+  "source_published_at": null,
+  "value": 21.47673,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:12:00Z",
+  "source_published_at": null,
+  "value": 12.83971,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:13:00Z",
+  "source_published_at": null,
+  "value": -3.042545,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:14:00Z",
+  "source_published_at": null,
+  "value": 8.088799,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:15:00Z",
+  "source_published_at": null,
+  "value": 9.773099,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:16:00Z",
+  "source_published_at": null,
+  "value": -17.28494,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:17:00Z",
+  "source_published_at": null,
+  "value": -23.89195,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:18:00Z",
+  "source_published_at": null,
+  "value": -10.95599,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:19:00Z",
+  "source_published_at": null,
+  "value": -2.088523,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:20:00Z",
+  "source_published_at": null,
+  "value": -9.574265,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:21:00Z",
+  "source_published_at": null,
+  "value": 4.422142,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:22:00Z",
+  "source_published_at": null,
+  "value": 34.44126,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:23:00Z",
+  "source_published_at": null,
+  "value": 50.64119,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:24:00Z",
+  "source_published_at": null,
+  "value": 45.7429,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:25:00Z",
+  "source_published_at": null,
+  "value": 33.26123,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:26:00Z",
+  "source_published_at": null,
+  "value": -19.76321,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:27:00Z",
+  "source_published_at": null,
+  "value": -13.96295,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:28:00Z",
+  "source_published_at": null,
+  "value": -30.64267,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:29:00Z",
+  "source_published_at": null,
+  "value": -22.74743,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:30:00Z",
+  "source_published_at": null,
+  "value": -43.80222,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:31:00Z",
+  "source_published_at": null,
+  "value": -32.97561,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:32:00Z",
+  "source_published_at": null,
+  "value": -26.62346,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:33:00Z",
+  "source_published_at": null,
+  "value": -23.597,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:34:00Z",
+  "source_published_at": null,
+  "value": -7.765937,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:35:00Z",
+  "source_published_at": null,
+  "value": -3.245052,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:36:00Z",
+  "source_published_at": null,
+  "value": 28.98779,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:37:00Z",
+  "source_published_at": null,
+  "value": 34.24033,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:38:00Z",
+  "source_published_at": null,
+  "value": 40.30613,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:39:00Z",
+  "source_published_at": null,
+  "value": 44.36901,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:40:00Z",
+  "source_published_at": null,
+  "value": 28.09919,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:41:00Z",
+  "source_published_at": null,
+  "value": 45.48123,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:42:00Z",
+  "source_published_at": null,
+  "value": 1.963089,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:43:00Z",
+  "source_published_at": null,
+  "value": -31.74084,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:44:00Z",
+  "source_published_at": null,
+  "value": -37.39436,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:45:00Z",
+  "source_published_at": null,
+  "value": -13.4851,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:46:00Z",
+  "source_published_at": null,
+  "value": 10.26159,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:47:00Z",
+  "source_published_at": null,
+  "value": -30.96116,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:48:00Z",
+  "source_published_at": null,
+  "value": -9.328876,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:49:00Z",
+  "source_published_at": null,
+  "value": -32.30038,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:50:00Z",
+  "source_published_at": null,
+  "value": -33.15945,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:51:00Z",
+  "source_published_at": null,
+  "value": -33.4075,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:52:00Z",
+  "source_published_at": null,
+  "value": -33.59396,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:53:00Z",
+  "source_published_at": null,
+  "value": -8.792166,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:54:00Z",
+  "source_published_at": null,
+  "value": 25.17381,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:55:00Z",
+  "source_published_at": null,
+  "value": 2.503805,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:56:00Z",
+  "source_published_at": null,
+  "value": -3.419239,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:57:00Z",
+  "source_published_at": null,
+  "value": 17.37932,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:58:00Z",
+  "source_published_at": null,
+  "value": 42.17487,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T21:59:00Z",
+  "source_published_at": null,
+  "value": 58.07825,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:00:00Z",
+  "source_published_at": null,
+  "value": -8.23031,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:01:00Z",
+  "source_published_at": null,
+  "value": -22.75478,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:02:00Z",
+  "source_published_at": null,
+  "value": -7.38726,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:03:00Z",
+  "source_published_at": null,
+  "value": 29.65018,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:04:00Z",
+  "source_published_at": null,
+  "value": 29.65125,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:05:00Z",
+  "source_published_at": null,
+  "value": 51.64186,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:06:00Z",
+  "source_published_at": null,
+  "value": 39.99918,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:07:00Z",
+  "source_published_at": null,
+  "value": 41.11475,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:08:00Z",
+  "source_published_at": null,
+  "value": 28.11153,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:09:00Z",
+  "source_published_at": null,
+  "value": 31.50676,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:10:00Z",
+  "source_published_at": null,
+  "value": 12.65833,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:11:00Z",
+  "source_published_at": null,
+  "value": 16.93602,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:12:00Z",
+  "source_published_at": null,
+  "value": 2.783132,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:13:00Z",
+  "source_published_at": null,
+  "value": 17.74241,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:14:00Z",
+  "source_published_at": null,
+  "value": 14.76132,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:15:00Z",
+  "source_published_at": null,
+  "value": 24.45928,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:16:00Z",
+  "source_published_at": null,
+  "value": 18.25298,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:17:00Z",
+  "source_published_at": null,
+  "value": 15.98995,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:18:00Z",
+  "source_published_at": null,
+  "value": 36.03618,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:19:00Z",
+  "source_published_at": null,
+  "value": 13.2172,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:20:00Z",
+  "source_published_at": null,
+  "value": 36.20618,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:21:00Z",
+  "source_published_at": null,
+  "value": 24.89096,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:22:00Z",
+  "source_published_at": null,
+  "value": 26.0237,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:23:00Z",
+  "source_published_at": null,
+  "value": 29.36964,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:24:00Z",
+  "source_published_at": null,
+  "value": 42.20852,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:25:00Z",
+  "source_published_at": null,
+  "value": 70.36253,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:26:00Z",
+  "source_published_at": null,
+  "value": 52.12859,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:27:00Z",
+  "source_published_at": null,
+  "value": 35.06116,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:28:00Z",
+  "source_published_at": null,
+  "value": 42.82752,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:29:00Z",
+  "source_published_at": null,
+  "value": 51.76039,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:30:00Z",
+  "source_published_at": null,
+  "value": 38.57248,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:31:00Z",
+  "source_published_at": null,
+  "value": 32.99969,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:32:00Z",
+  "source_published_at": null,
+  "value": 2.174104,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:33:00Z",
+  "source_published_at": null,
+  "value": -0.1578205,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:34:00Z",
+  "source_published_at": null,
+  "value": 0.05263957,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:35:00Z",
+  "source_published_at": null,
+  "value": 18.47054,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:36:00Z",
+  "source_published_at": null,
+  "value": 23.2839,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:37:00Z",
+  "source_published_at": null,
+  "value": 13.55504,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:38:00Z",
+  "source_published_at": null,
+  "value": 9.637556,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:39:00Z",
+  "source_published_at": null,
+  "value": 27.27897,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:40:00Z",
+  "source_published_at": null,
+  "value": 23.69441,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:41:00Z",
+  "source_published_at": null,
+  "value": 37.58541,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:42:00Z",
+  "source_published_at": null,
+  "value": 40.02716,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:43:00Z",
+  "source_published_at": null,
+  "value": 55.14198,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:44:00Z",
+  "source_published_at": null,
+  "value": 50.94532,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:45:00Z",
+  "source_published_at": null,
+  "value": -2.715877,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:46:00Z",
+  "source_published_at": null,
+  "value": 4.465707,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:47:00Z",
+  "source_published_at": null,
+  "value": -5.85818,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:48:00Z",
+  "source_published_at": null,
+  "value": -8.962472,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:49:00Z",
+  "source_published_at": null,
+  "value": -4.559206,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:50:00Z",
+  "source_published_at": null,
+  "value": 5.151649,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:51:00Z",
+  "source_published_at": null,
+  "value": 31.10035,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:52:00Z",
+  "source_published_at": null,
+  "value": 49.02361,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:53:00Z",
+  "source_published_at": null,
+  "value": 71.81166,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:54:00Z",
+  "source_published_at": null,
+  "value": 70.09843,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:55:00Z",
+  "source_published_at": null,
+  "value": 89.23579,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:56:00Z",
+  "source_published_at": null,
+  "value": 110.1494,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:57:00Z",
+  "source_published_at": null,
+  "value": 118.5327,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:58:00Z",
+  "source_published_at": null,
+  "value": 127.9845,
+  "variable": "system_imbalance"
+ },
+ {
+  "area": "CZ",
+  "delivery_start": "2026-10-25T22:59:00Z",
+  "source_published_at": null,
+  "value": 140.7809,
+  "variable": "system_imbalance"
+ }
+]

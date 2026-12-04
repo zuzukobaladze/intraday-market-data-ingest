@@ -15,7 +15,9 @@ class MyDataset:
 
         Step 1: request what covers `window` (use window.local_days(tz) if the API
         works per day), e.g. `yield client.get("/path", params={"date": "2026-01-02"})`.
-        Keep each response under 64 KB: ask for one day or one area at a time.
+        Keep each response under 64 KB: ask for one day or one area at a time; if a
+        whole day is larger, split it by local time range here (`ingest record`
+        always fetches one whole local day and writes normal, normal-2, ...).
         """
         raise NotImplementedError("scraper.py: write fetch() using client.get(...)")
 
@@ -27,7 +29,14 @@ class MyDataset:
         - delivery_start must be timezone-aware; for "day + period number" data use
           `period_start_utc(day, index, tz)` from ingest.sdk, which handles 92/100
           period clock-change days.
-        - value must be a float, int or None (never a string or Decimal).
+        - value must be a float, int or None (never a string or Decimal). None means
+          a published period has no usable value: a placeholder such as 0 or -999
+          that the provider does not define becomes None, with a comment saying why.
+          A period not published yet is emitted as nothing.
+        - use, check or name as unused every field of the response; drop nothing
+          silently.
+        - a "not published yet" answer returns nothing: recognise its exact shape and
+          record it for a future day with `ingest record ... --name not-published`.
         - raise ParseError if the response is an error document: first check that it
           is the document you expect (root element, header line); adapt the check
           below, which turns away an empty body and an HTML error page.

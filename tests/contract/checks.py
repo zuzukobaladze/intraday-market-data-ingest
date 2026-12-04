@@ -7,6 +7,7 @@ import re
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import httpx
 
@@ -242,6 +243,108 @@ def period_indexed_dataset_has_clock_change_fixture(src: LoadedSource, ds: str) 
         f"clock-change handling): build delivery_start with period_start_utc(day, "
         f"index, tz) from ingest.sdk."
     )
+
+
+def multi_request_dataset_has_clock_change_fixtures(src: LoadedSource, ds: str) -> None:
+    """A day split over several requests is also tested on a 23- or 25-hour day."""
+    names = fixture_names(src.path, ds)
+    if "normal-2" not in names:
+        return
+    sid, spec = src.manifest.id, src.manifest.datasets[ds]
+    tz = spec.timezone
+    days: dict[date, list[str]] = {}
+    for n in names:
+        days.setdefault(_recorded(src, ds, n), []).append(n)
+
+    def starts(group: list[str]) -> dict[tuple[str, str], list[datetime]]:
+        found: dict[tuple[str, str], list[datetime]] = {}
+        for n in group:
+            for o in _parse(src, ds, read_fixture(src.path, ds, n)):
+                found.setdefault((o.area, o.variable), []).append(o.delivery_start)
+        return found
+
+    # Only a series complete on the normal day must be complete on the clock-change
+    # day: a series that by definition covers part of a day (a later auction) is exempt.
+    normal_day = _recorded(src, ds, "normal")
+    normal = starts([n for n in names if _NORMAL.fullmatch(n)])
+    complete = {
+        (s.area, s.variable)
+        for s in spec.series
+        if len(set(normal.get((s.area, s.variable), [])))
+        == periods_in_day(normal_day, tz, s.resolution)
+    }
+    changes = [d for d in days if periods_in_day(d, tz, timedelta(hours=1)) != 24]
+    assert changes, (
+        f"sources/{sid}/{ds}: fetch makes several requests per day (fixture "
+        f"'normal-2'), but no fixture was recorded for a clock-change day (23 or 25 "
+        f"hours in {tz}), so the way fetch splits a day is never tested on one. "
+        f"Record one: ingest record {sid} {ds} --date <last Sunday of March or "
+        "October> --name clock-change"
+    )
+    for day in changes:
+        found, problems = starts(days[day]), []
+        for s in spec.series:
+            got = found.get((s.area, s.variable), [])
+            if twice := len(got) - len(set(got)):
+                problems.append(f"{s.area}/{s.variable}: {twice} periods twice")
+            full = periods_in_day(day, tz, s.resolution)
+            if (s.area, s.variable) in complete and len(set(got)) != full:
+                problems.append(f"{s.area}/{s.variable}: {len(set(got))} of {full}")
+        assert not problems, (
+            f"sources/{sid}/{ds}: on clock-change day {day}, fixtures "
+            f"{', '.join(days[day])} together give {'; '.join(problems)}. Every period "
+            "must come from exactly one request, and a series complete on the normal "
+            "day must be complete here. Check how fetch splits the local day (slot "
+            "edges in local time, never a fixed number of hours) and how parse reads "
+            "the repeated or missing hour (the offset in each timestamp, or "
+            "period_start_utc); re-record the day if it was recorded too early."
+        )
+
+
+def dataset_shows_a_not_published_answer(src: LoadedSource, ds: str) -> None:
+    """A recorded "nothing yet" answer exists, and parse returns nothing for it."""
+    sid = src.manifest.id
+    names = fixture_names(src.path, ds)
+    if not names:
+        return  # dataset_has_fixture reports this
+    command = f"ingest record {sid} {ds} --date <a day without data yet> --name"
+    command += " not-published"
+    shown = [n for n in names if n.startswith("not-published")]
+    assert shown, (
+        f"sources/{sid}/{ds} has no 'not-published' fixture, so nothing shows that "
+        "parse returns nothing for the provider's 'nothing yet' answer, which every "
+        "run whose window reaches past the latest published period gets. Run: "
+        f"{command} with a future day. If no future day gets a successful empty answer "
+        "(the provider answers with an error, or with values), stop and ask the "
+        "human. Never add an exemption."
+    )
+    zone = ZoneInfo(src.manifest.datasets[ds].timezone)
+    for n in shown:
+        payload, day = read_fixture(src.path, ds, n), _recorded(src, ds, n)
+        fetched = payload.fetched_at.astimezone(zone).date()
+        assert day >= fetched, (
+            f"sources/{sid}/{ds}: fixture '{n}' was recorded for {day}, before the day "
+            f"it was fetched ({fetched}), so its empty answer may come from a wrong "
+            "request rather than from a day the provider has not published. Delete it "
+            f"and its golden and record a future day: {command}"
+        )
+        try:
+            got = _parse(src, ds, payload)
+        except ParseError as e:
+            raise AssertionError(
+                f"sources/{sid}/{ds}: parse raised ParseError on fixture '{n}' ({e}). "
+                "A 'not published yet' answer must make parse return nothing, not fail "
+                "the run: recognise its exact shape (for example an empty data list "
+                "inside the usual envelope) and return no observations."
+            ) from e
+        assert not got, (
+            f"sources/{sid}/{ds}: parse returned {len(got)} observations for '{n}'. A "
+            "period the provider has not published yet is emitted as nothing, neither "
+            "a value nor None (None is for a published period without a usable "
+            "value). If the answer holds placeholder rows for unpublished periods, "
+            "make parse skip them, with a comment; if that day really has data, "
+            f"delete the fixture and its golden and record a later day: {command}"
+        )
 
 
 def every_declared_series_appears_in_some_golden(src: LoadedSource, ds: str) -> None:
