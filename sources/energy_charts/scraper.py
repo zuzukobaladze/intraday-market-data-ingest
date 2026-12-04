@@ -52,10 +52,12 @@ class DayaheadPrices:
         if doc.get("unit") != UNIT:
             raise ParseError(f"{bzn}: unexpected unit {doc.get('unit')!r}")
         times, prices = doc.get("unix_seconds"), doc["price"]
-        # The schema allows null arrays, but "nothing yet" is the 404 above: a null or
-        # missing array is not a recorded answer, so it fails the run.
+        # The schema allows null arrays, but "nothing yet" is the 404 above: a null,
+        # missing or empty array is not a recorded answer, so it fails the run.
         if not isinstance(times, list) or not isinstance(prices, list):
             raise ParseError(f"{bzn}: unix_seconds or price is not a list")
+        if not times or not prices:
+            raise ParseError(f"{bzn}: a successful answer with no prices")
         if len(times) != len(prices):
             raise ParseError(f"{bzn}: {len(times)} timestamps but {len(prices)} prices")
         previous = None
