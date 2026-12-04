@@ -10,8 +10,8 @@ endpoint should replace the demo store by configuration only (design, 7.4).
 
 Alternatives:
 
-- **MinIO.** Rejected in the design (7.4): its free edition was archived upstream in
-  April 2026.
+- **MinIO.** The design (7.4) says its free edition was archived upstream in April 2026.
+  No other file backs this.
 - **One SeaweedFS instance with a volume.** The plan's fallback, with the limit written
   out: losing its node loses the raw log until the node returns. Not needed; the
   replicated layout was stable.
@@ -50,6 +50,9 @@ marked as a `shortcut:` in the code.
 - The S3 identity has global admin rights. The NetworkPolicy covers ingress only, and
   the S3 port is open to every namespace (authentication guards it).
 - After a node loss, new S3 connections can reach a dead gateway for a short time.
+- Keys contain the database's run id. If the database is rebuilt and the bucket kept
+  (reparse supports that), run ids start again, and a key already used on the same day
+  makes the write fail. Nothing is overwritten; the run fails.
 - The raw store is not backed up (README, Production gap).
 
 See [known limits](../known-limits.md) (Platform).

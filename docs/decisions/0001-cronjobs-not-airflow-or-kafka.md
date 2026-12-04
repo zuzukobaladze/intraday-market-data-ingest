@@ -12,7 +12,7 @@ infrastructure is time not spent there.
 Three approaches were compared in the design (section 5):
 
 - **Airflow on Kubernetes**, with DAGs generated from the manifests. It gives a run
-  history and a backfill UI, and the design notes that it matches ČEZ's stack. It lost
+  history and a backfill UI, and the design assumed that it matches ČEZ's stack. It lost
   because running Airflow highly available is a project of its own, and it adds a
   second layer a junior has to learn.
 - **Kafka between fetch and load.** It gives replay and decoupling. It lost because
@@ -50,6 +50,12 @@ publishing to Kafka later would change the renderer, not any scraper.
 
 - No run UI. A failed run is found through an alert, the board, or a query on
   `ingest_run`.
+- Self-healing reaches only as far back as the lookback. An outage longer than a
+  dataset's lookback (two hours for two ČEPS datasets,
+  [`sources/ceps/source.yaml`](../../sources/ceps/source.yaml)) leaves a gap until
+  someone runs a backfill by hand.
+- No recorded run shows a missed schedule being filled by the lookback. That claim rests
+  on tests of the rendered CronJob and of the runner.
 - One minute is the CronJob floor. A source that needs faster polling needs a
   long-running worker.
 - No dependencies between jobs. Each dataset runs alone.

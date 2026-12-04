@@ -29,7 +29,8 @@ with a later `known_at`; the old row stays.
 `known_at` is the payload's `fetched_at`, stamped by the SDK client when the response
 arrives ([`src/ingest/sdk/http.py`](../../src/ingest/sdk/http.py)). The runner rejects a
 payload whose `fetched_at` is outside the run
-([`src/ingest/runner.py`](../../src/ingest/runner.py)), so source code cannot set it.
+([`src/ingest/runner.py`](../../src/ingest/runner.py)), so source code cannot set it
+outside the run.
 `source_published_at` is filled only when a provider states it. No current source does.
 
 `observation_latest` is a view of the newest row per period.

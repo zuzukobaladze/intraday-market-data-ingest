@@ -10,13 +10,14 @@ all.
 
 Alternatives:
 
-- **Retry every failure.** Rejected: a deterministic failure (validation, parse) was
-  retried three times against the provider (part 2 rulings).
+- **Retry every failure.** Rejected: a deterministic failure (validation, parse) would
+  fetch the same data from the provider again on each retry (comment in
+  `cronjobs.yaml`).
 - **Close an outcome-less run when another run holds the dataset lock.** Rejected: the
-  lock is taken only for the load transaction, and fetch and storage run without it, so
-  two live runs can overlap; a live run would be closed (part 2 ledger).
-- **A lease or heartbeat column for live runs.** Not built: it needs a migration. It is
-  the named upgrade in the code.
+  lock is taken only for the load transaction, and fetch and storage run without it
+  (`_run` in `runner.py`), so two live runs can overlap and a live run would be closed.
+- **A lease or heartbeat column for live runs.** Not built; it is the upgrade named in
+  the `shortcut:` comment in `db.py`.
 
 ## Decision
 
@@ -53,7 +54,8 @@ outside its bounds: exit code 3, nothing loaded.
 
 ## What it costs
 
-- An undeclared 4xx is exit 1 and is retried twice, although it will not change.
+- An undeclared 4xx raises `FetchError`, which is not deterministic: exit 1, and the Job
+  retries it twice, although it will not change.
 - A Job's retries run out before a database failover finishes; the next schedule heals
   it.
 - A dead run stays open until the next run of its dataset, and at least 15 minutes. A

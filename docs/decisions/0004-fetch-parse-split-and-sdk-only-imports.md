@@ -10,11 +10,13 @@ exist only as text do not hold (design, anti-goals); they need a check.
 Alternatives:
 
 - **One `scrape()` function per dataset** that fetches and returns observations.
-  Rejected: it cannot be tested from fixtures with the network blocked, and a stored
-  payload cannot be parsed again.
+  Rejected: the split is the main guardrail. A pure parser can be tested from fixtures
+  with the network blocked, and any stored payload can be parsed again after a bug fix
+  (design, 7.1).
 - **A list of banned imports only** (ruff's banned-API rule). Kept, but not enough on
-  its own: in part 1 the denylist still let `pytest`, `sys` and the test modules in
-  (part 1 rulings). It was turned into an allowlist.
+  its own: in part 1 the denylist still let `pytest`, `sys` and the test modules in. It
+  was turned into an allowlist. (Recorded in the build notes, which are not in the
+  repository.)
 - **A sandbox for source code.** Not built. The static checks raise the bar; review and
   the scope check ([record 5](0005-scope-check-and-edit-hook.md)) remain the last line.
 

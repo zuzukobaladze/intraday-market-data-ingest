@@ -16,12 +16,15 @@ Alternatives:
 - **Plain PostgreSQL with native partitioning.** The fallback named in the design (11),
   with the same schema. Not needed: TimescaleDB worked on arm64, in the development
   container and in the cluster.
-- **TimescaleDB's licensed features** (compression, continuous aggregates). Not needed;
-  only hypertables are used.
-- **Asynchronous replication.** Rejected: a promoted replica could lack the last
-  committed load, which is lost data under goal 4.
+- **Compression and continuous aggregates**, which are not in the open-source edition
+  (design, 7.4). Not needed; only hypertables are used.
+- **Asynchronous replication.** No file records why it was rejected. Derived from goal
+  4: a promoted replica could lack the last committed load, which is lost data.
+- **Two synchronous replicas (`number: 2`).** Never compared. With three instances it
+  would make every commit wait for both replicas, so losing one replica would stop
+  writes.
 
-The ledgers do not record why CloudNativePG was chosen over another way to run
+No file in the repository records why CloudNativePG was chosen over another way to run
 replicated PostgreSQL on Kubernetes.
 
 ## Decision
@@ -49,22 +52,22 @@ and nothing was lost or duplicated ([chaos record](../evidence/chaos-2026-12-03.
 
 ## What it costs
 
-- Each commit waits for a replica. Losing a second node stops writes; three instances
-  survive one loss, not two.
+- Each commit waits for a replica. Three instances survive one loss, not two.
 - A Job's retries run out before a failover finishes. A scheduled run heals at its next
   schedule.
 - No backups: no WAL archive, no base backups (README, Production gap).
 - Jobs and migrations use the owner role; only the exporter has its own role.
 - No retention and no compression: the open-source edition is used for partitioning
-  only, and the table grows without bound.
+  only, and nothing drops old chunks, so the table grows without bound.
 - Volumes are node-local on `kind`, 1 GiB each, with WAL bounded to fit.
 
 See [known limits](../known-limits.md) (Platform).
 
 ## When to revisit
 
-- Data volume makes storage or scans expensive: compression and retention need the
-  licensed edition, or another approach to old chunks.
+- Data volume makes storage or scans expensive: compression and retention policies need
+  TimescaleDB's Community edition under the Timescale licence (design, 7.4; comment in
+  `0001_init.sql`); dropping old chunks by hand works in the open-source edition.
 - Before production: backups to object storage, separate roles for jobs, migrations and
   readers, real storage.
 - A second node loss must be survived: five instances, or another layout.

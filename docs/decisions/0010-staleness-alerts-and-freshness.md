@@ -13,19 +13,21 @@ Alternatives:
 
 - **Only a "job failing" alert.** Rejected: a dataset whose runs are all `empty` or `ok`
   with nothing new would never alert.
-- **One staleness rule for all series**, as the part 2 plan said. Rejected after the
-  final review of part 2: it fired every day on a healthy system. The probe's example
-  series alerted about three hours after any `make up`, and a dataset removed from the
-  manifests would alert forever, because its series keep their target.
+- **One staleness rule for all series**, as the part 2 plan said. Rejected: the probe's
+  example series, run only by hand, would alert about three hours after any `make up`
+  (its `freshness: PT3H`, [`sources/example/source.yaml`](../../sources/example/source.yaml)),
+  and a dataset removed from the manifests would alert forever, because its series keep
+  their target (comment in `alerts.yaml`).
 
 ## Decision
 
-**Freshness** is the time since the system last stored a row for a series: a new
-delivery period or a changed value. It is `now()` minus the newest `known_at` of the
+**Age** (`age_seconds`) is the time since the system last stored a row for a series: a
+new delivery period or a changed value. It is `now()` minus the newest `known_at` of the
 series, in the view `series_staleness`
 ([`db/migrations/0004_series_freshness.sql`](../../db/migrations/0004_series_freshness.sql)).
-The target is the dataset's `freshness` in its manifest, applied to every series of the
-dataset and kept current by `sync_series` ([`src/ingest/db.py`](../../src/ingest/db.py)).
+**Freshness** is the target: the dataset's `freshness` in its manifest, applied to every
+series of the dataset and kept current by `sync_series`
+([`src/ingest/db.py`](../../src/ingest/db.py)).
 The manifest rule (AGENTS.md, step 3): the longest normal gap between new values of any
 one series of the dataset, plus a margin; a once-a-day auction needs more than a day.
 
@@ -42,7 +44,7 @@ read-only role and exports `ingest_series_age_seconds` and
   succeeded counts from its creation.
 - `IngestSeriesStale`: a series' age is above its target for 10 minutes. One rule per
   job, selecting its source and dataset, so the probe and removed datasets have no rule.
-  One more rule fires when there are no freshness metrics at all, so the alert does not
+  One more rule fires when there are no freshness-target metrics at all, so it does not
   go silent when the exporter or its database target is down.
 
 Evidence: both alerts fired and resolved in the cluster; the first 926 s after the last

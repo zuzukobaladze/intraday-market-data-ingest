@@ -11,12 +11,12 @@ Alternatives:
 
 - **The scope job on plain `pull_request`.** Rejected: it would run the checker and the
   workflow from the pull request itself, so a pull request could edit its own judge
-  (part 1 review of Task 10).
-- **Deny rules in `.claude/settings.json`** for paths outside `sources/`. Rejected: in
-  Claude Code a deny rule wins over any allow in a more local settings file, so a
-  maintainer could not switch it off for shared work (part 1 rulings).
-- **Code owners.** The design named them; they were not added. The ledgers record no
-  reason.
+  (header comment of `scope.yml`).
+- **Deny rules in `.claude/settings.json`** with a local override for shared work, as
+  the part 1 plan (Task 10) had it. Replaced by the hook before it shipped; the reason
+  is recorded in the build notes, which are not in the repository.
+- **Code owners.** The design named them; they were not added. No file in the
+  repository records a reason.
 
 ## Decision
 
@@ -53,13 +53,17 @@ brand-new worktree).
 
 - `scope` always reports. It blocks a merge only if the repository makes it a required
   status check, which depends on the hosting plan, or when a reviewer looks at it.
-- The hook sees only the edit tools. A shell command can write any file; two proof
-  sessions did.
-- With the override on, the hook allows every path, `.claude/` included.
-- The hook allows git-ignored paths, so an agent can change `.venv/` and falsify a local
-  `make check`. CI is the gate ([known limits](../known-limits.md), Harness, CI).
+- The `shared-change` label alone turns `scope` green, and nothing checks who added it.
+  Anyone with triage or write access can, and so can an agent with a `gh` login (only
+  proof runs deny `gh`, [`tools/proof-run.sh`](../../tools/proof-run.sh)). "For
+  maintainers only" is prose in `AGENTS.md`.
 - The label is a standing approval: later pushes to a labelled pull request run `e2e`
   without a new review.
+- The hook sees only the edit tools; a shell command can write any file, and two proof
+  sessions did. With the override on, it allows every path, `.claude/` included. It
+  also allows git-ignored paths and paths outside the project directory, and fails open
+  on malformed input. The Stop hook blocks only once per turn. CI is the gate
+  ([known limits](../known-limits.md), Harness, CI).
 
 ## When to revisit
 

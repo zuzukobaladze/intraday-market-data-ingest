@@ -145,6 +145,12 @@ in the README.
   fails.
 - The rate limit is per pod. Datasets of one source that start in the same minute can
   together exceed the declared rate (four OTE datasets at :00).
+- An HTTP 4xx status that the manifest does not declare as "not published" raises
+  `FetchError`, which counts as retryable: the run exits 1 and the Job retries it twice,
+  although the answer will not change.
+- Raw keys contain the database's run id. If the database is rebuilt while the bucket is
+  kept (reparse supports this), run ids start again, and a key already used on the same
+  day makes the write fail. Nothing is overwritten; the run fails.
 - The client's User-Agent names the project but gives no contact address. A key in a
   request path or a POST body would not be redacted (no source has a key).
 - Object store: the S3 identity has global admin rights. Write-once across two gateways
@@ -177,6 +183,11 @@ in the README.
 
 - `scope` always reports. It blocks a merge only if the repository makes it a required
   status check (this depends on the hosting plan) or a reviewer looks at it.
+- The `shared-change` label alone turns `scope` green, and nothing checks who added it.
+  Anyone with triage or write access can add it, and so can an agent with a `gh` login
+  (only proof runs deny `gh`). "For maintainers only" is prose in `AGENTS.md`.
+- The `shared-change` label is a standing approval: later pushes to a labelled pull
+  request run `e2e` without a new review (comment in `.github/workflows/deploy.yml`).
 - A skipped job reads as passing. `e2e` is skipped on a pull request without the
   `shared-change` label, so a source is first deployed after its merge.
 - `secrets` scans the history of the checked-out commit only. A secret on a branch with

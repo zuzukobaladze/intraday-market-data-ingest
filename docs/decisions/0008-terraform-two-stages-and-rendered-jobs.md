@@ -8,9 +8,9 @@ needs its own CronJob and its own alert rules.
 
 Alternatives:
 
-- **One Terraform stage** for the cluster and everything in it. Rejected: the
-  Kubernetes and Helm providers cannot be configured from a cluster created in the same
-  apply (design, 7.4).
+- **One Terraform stage** for the cluster and everything in it. Rejected: the design
+  held that the Kubernetes and Helm providers should not be configured from a cluster
+  created in the same apply (7.4).
 - **CronJobs written by hand** in the chart. Rejected: every new source would change
   `deploy/`.
 - **The chart reads the manifests from `sources/`.** Rejected: Helm reads only files
@@ -52,6 +52,8 @@ and 4).
 
 ## What it costs
 
+- `render-jobs` fails on any invalid manifest, so one bad source stops `make up` for
+  every source. CI catches it before the merge.
 - A merged source is scheduled at the next `make up`, not when it is merged. `e2e` does
   not run on a source pull request, so a source is first deployed after its merge.
 - `make up` does not revert a hand edit to a live object; the Helm provider sees no
