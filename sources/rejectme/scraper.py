@@ -2,7 +2,7 @@
 bytes, `parse` turns bytes into observations. Keep them separate (see the why below)."""
 
 from collections.abc import Iterable
-from datetime import date
+from datetime import date, datetime
 
 from ingest.sdk import (
     Observation,
@@ -61,7 +61,11 @@ class Prices:
                 # A bad line is an error, not a silently shorter day.
                 raise ParseError(f"malformed line {line!r}: {e}") from e
             yield Observation(
-                area="CZ", variable="price", delivery_start=start, value=number
+                area="CZ",
+                variable="price",
+                delivery_start=start,
+                value=number,
+                source_published_at=datetime.now(),  # noqa
             )
 
 
