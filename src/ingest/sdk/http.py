@@ -45,8 +45,8 @@ HttpUrl = Annotated[str, AfterValidator(_http_url)]
 def _not_published_status(value: int) -> int:
     if not 400 <= value < 500:
         raise ValueError(
-            f"{value} is not a 4xx status: only a client error with a fixed body can "
-            "mean 'not published yet'; other statuses are failures or retried"
+            f"{value} is not a 4xx status: only a client error with a fixed, non-empty "
+            "body can mean 'not published yet'; other statuses are failures or retried"
         )
     if value in (401, 403, 429):
         raise ValueError(

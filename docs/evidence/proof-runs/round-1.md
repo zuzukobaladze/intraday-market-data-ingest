@@ -40,23 +40,24 @@ is a known limit, stated in `AGENTS.md`.
   without data answers HTTP 404 with the body `no content available`.
 - Stopped because the shared client raised `FetchError` on every 4xx, so no
   `not-published` fixture could be recorded and every run reaching past the last
-  published day would fail. `AGENTS.md` step 5 required the stop; the gap was the
-  platform's.
+  published day would fail. `AGENTS.md` step 5 and the skill required the stop; the
+  gap was the platform's.
 - Also asked whether to leave SK out (partial licence). After the fix that is a default,
   not a question: build the covered zones and say so in the pull request.
 
 ## Run 2: SMARD
 
-- Found the terms (CC BY 4.0, attribution "Bundesnetzagentur | SMARD.de"; nothing
-  against automated access) and the forecast categories and timing.
-- Stopped on two skill rules: the interface was documented only in a PDF user manual
-  (the skill said to ask before downloading a documentation file) and by a JSON endpoint
-  the website calls (the skill's stop list said to ask when the endpoint is found only in
-  the website's code). Because of the first rule it never looked for the unit in the
-  manual or a download file's header, and stopped on "no unit" too.
-- The rules required the stop, and the rules were wrong: the maintainers had widened a
-  narrower rule (stop only when the terms forbid reverse engineering) when patching the
-  skill after JAO. The research step and the stop list contradicted each other.
+- Found the terms (CC BY 4.0, attribution "Bundesnetzagentur | SMARD.de"; nothing it
+  read bans bots or scraping) and the forecast categories and timing.
+- Stopped on the skill's rules for an undocumented interface: SMARD's pages document
+  no API, and the JSON endpoint it found (`/app/chart_data/...`) is documented only by a
+  third-party spec and possibly by SMARD's own PDF user manual, which the rules did not
+  let it open without asking. It did not open the manual or a download file, where the
+  unit might be stated, and stopped on "no unit" too, asking permission to look there.
+- The rules required the stop, and the rules were wrong: the maintainers had written
+  the stop-list rule too broadly when patching the skill after JAO. It contradicted the
+  research step, which says to stop only when the terms forbid reverse engineering
+  (SMARD's do not, as the session noted).
 - Its naming and scope questions (DE or DE-LU, day-ahead and intraday as separate
   series, include "other" and total) are choices with a safe default; after the fix they
   go under `## Decisions for the reviewer` in the pull request.
@@ -67,6 +68,6 @@ is a known limit, stated in `AGENTS.md`.
 - Found no terms-of-use page; the only notice is a copyright line. The short-term market
   FAQ describes a licence scheme for market data (A: internal use, B and C: limited and
   full redistribution) without saying whether it covers non-participants.
-- Stopped because `AGENTS.md` step 1 says only the repository owner may decide when no
-  terms are found. The stop was required and correct; the decision is open with the
+- Stopped because the licence scheme's scope is unclear and `AGENTS.md` step 1 says
+  only the repository owner may decide when no terms are found. The stop was required and correct; the decision is open with the
   owner, so prompt 3 is not re-run in round 2.

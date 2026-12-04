@@ -20,8 +20,8 @@ http:
                                      # keep it low and say so in a comment
   # If a key is needed (<ID> is the id in capitals; the source's pods get only this one):
   # auth: {kind: header, name: X-Key, secret_env: INGEST_SECRET_<ID>_KEY}
-  # If a day without data gets an error status with a fixed body (e.g. 404 "no content
-  # available"), declare the status; parse returns nothing for that exact body only:
+  # If a day without data gets an error status with a fixed, non-empty body (e.g. 404
+  # "no content available"), declare the status; parse returns nothing for that body only:
   # not_published_status: [404]
 datasets:
   change_me:                         # rename (lowercase, underscores); must equal the key in DATASETS in scraper.py

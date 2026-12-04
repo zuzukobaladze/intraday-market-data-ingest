@@ -560,6 +560,18 @@ def test_a_declared_not_published_status_passes_the_whole_contract(
     run_every_check(src, "prices")
 
 
+def test_a_not_published_fixture_status_must_stay_declared(tmp_path: Path) -> None:
+    src = nothing_yet(tmp_path)
+    nothing = answering(src, 404, b"no content available")
+    record(src, "prices", date(2026, 1, 3), "not-published", nothing)
+    checks.dataset_shows_a_not_published_answer(src, "prices")
+    (src.path / "source.yaml").write_text(SOURCE_YAML)  # the declaration removed
+    src = discover(tmp_path)["demo"]
+    hint = r"(?s)'not-published' was recorded with HTTP 404.*http\.not_published_status"
+    with pytest.raises(AssertionError, match=hint):
+        checks.dataset_shows_a_not_published_answer(src, "prices")
+
+
 def test_parse_must_reject_any_other_body_with_a_declared_status(
     tmp_path: Path,
 ) -> None:

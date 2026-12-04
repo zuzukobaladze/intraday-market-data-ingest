@@ -315,15 +315,23 @@ def dataset_shows_a_not_published_answer(src: LoadedSource, ds: str) -> None:
         "parse returns nothing for the provider's 'nothing yet' answer, which every "
         "run whose window reaches past the latest published period gets. Run: "
         f"{command} with a future day. If the provider answers a future day with an "
-        "error status and a fixed body that means 'nothing yet' (e.g. 404 and 'no "
-        "content available'), declare that status in source.yaml as "
+        "error status and a fixed, non-empty body that means 'nothing yet' (e.g. 404 "
+        "and 'no content available'), declare that status in source.yaml as "
         "http.not_published_status and record again. If it answers with values, or "
-        "with an error whose body is not fixed, stop and ask the human. Never add an "
-        "exemption."
+        "with an error whose body is empty or not fixed, stop and ask the human. "
+        "Never add an exemption."
     )
     zone = ZoneInfo(src.manifest.datasets[ds].timezone)
+    declared = src.manifest.http.not_published_status
     for n in shown:
         payload, day = read_fixture(src.path, ds, n), _recorded(src, ds, n)
+        assert payload.status < 300 or payload.status in declared, (
+            f"sources/{sid}/{ds}: fixture '{n}' was recorded with HTTP "
+            f"{payload.status}, which source.yaml does not declare in "
+            "http.not_published_status, so every real run that gets this answer "
+            "fails with FetchError. Declare the status there again, or delete the "
+            f"fixture and its golden and record a future day: {command}"
+        )
         fetched = payload.fetched_at.astimezone(zone).date()
         assert day >= fetched, (
             f"sources/{sid}/{ds}: fixture '{n}' was recorded for {day}, before the day "

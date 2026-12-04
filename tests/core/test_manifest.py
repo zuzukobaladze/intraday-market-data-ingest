@@ -264,7 +264,7 @@ def test_cron_fields_are_split_on_spaces_and_tabs_only(sep: str) -> None:
         TypeAdapter(Cron).validate_python(sep.join(["0", "*", "*", "*", "*"]))
 
 
-def test_not_published_status_defaults_to_none_and_parses(tmp_path: Path) -> None:
+def test_not_published_status_defaults_to_empty_and_parses(tmp_path: Path) -> None:
     path = write(tmp_path, VALID)
     assert load_manifest(path).http.not_published_status == []
     path.write_text(
