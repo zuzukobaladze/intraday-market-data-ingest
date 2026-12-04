@@ -31,7 +31,7 @@ Use the `add-source` skill (`.claude/skills/add-source/SKILL.md`) or run these y
 7. `uv run ingest golden <id> <dataset>` writes `expected/` and prints, per fixture and per day (a day split over requests), the observation count, first and last delivery time, and per series `N of M periods`, nulls, min and max. Compare two or three values and the period counts with the provider's own website (a chart page may need a browser: compare with the page's own data requests): M is the full count for that day at the dataset's resolution (15-minute: 96, or 92/100 on clock-change days; hourly: 24, or 23/25; one-minute: 1,440, or 1,380/1,500). No test can do this step.
 8. `make check`. Read each failure message; it names the next step.
 9. `make run-dev SOURCE=<id> DATASET=<dataset>` twice (needs `make db s3`); the second run must log `rows_inserted=0`, unless the provider published new values in between. Paste both log lines into the pull request.
-10. `uv run ingest check-scope --base origin/main` must say `source change` (`--base` takes any ref or commit; without `--head` it also counts uncommitted and untracked files); then open a pull request with `.github/pull_request_template.md` filled in.
+10. `uv run ingest check-scope --base origin/main` must say `source change` (`--base` takes any ref or commit; without `--head` it also counts uncommitted and untracked files); then open a pull request with `.github/pull_request_template.md` filled in; when you cannot push, give the filled template in your final message.
 
 Once merged, a source is scheduled from its manifest at the next deployment (`make up`); no deployment change is needed.
 
