@@ -13,7 +13,7 @@ http:
   rate_limit_per_minute: 60
 datasets:
   prices:
-    schedule: "0 * * * *"
+    schedule: "0 0 * * 7"
     timezone: Europe/Prague
     lookback: P1D
     lookahead: P1D
