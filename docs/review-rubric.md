@@ -38,9 +38,11 @@ Write plain Markdown. Do not repeat this rubric.
 
 2. **Units.** Is every series' `unit` exactly the unit and currency the provider
    reports, and does `parse` pass values through without converting them (no scaling,
-   no currency rate, no sign flip)? Look at the `series` units in `source.yaml`, where
-   `parse` builds each value in `scraper.py`, and any unit or currency named in the
-   fixtures (field names, headers, attributes).
+   no currency rate, no sign flip, no reported number replaced by null without the
+   provider's definition or a limit it breaks)? Look at the `series` units in
+   `source.yaml`, where `parse` builds each value in `scraper.py` (every `None` it
+   emits for a reported number is listed under "Decisions for the reviewer"), and any
+   unit or currency named in the fixtures (field names, headers, attributes).
 
 3. **Bounds.** Is every `min`/`max` either a market or physical limit (a harmonised
    clearing price limit, a capacity, a peak load), or, for a quantity with no such

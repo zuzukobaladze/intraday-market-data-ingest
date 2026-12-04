@@ -29,9 +29,12 @@ class MyDataset:
         - delivery_start must be timezone-aware; for "day + period number" data use
           `period_start_utc(day, index, tz)` from ingest.sdk, which handles 92/100
           period clock-change days.
-        - value must be a float, int or None (never a string or Decimal). None means
-          a published period has no usable value: a placeholder such as 0 or -999
-          that the provider does not define becomes None, with a comment saying why.
+        - value must be a float, int or None (never a string or Decimal). A value
+          that cannot be a real reading (outside the market or physical limits,
+          such as -999) and that the provider does not define becomes None, with a
+          comment saying why; a value that could be real (such as 0) is kept as
+          reported unless the provider defines it as "no value". List every None
+          you make under `## Decisions for the reviewer` in the pull request.
           A period not published yet is emitted as nothing.
         - use, check or name as unused every field of the response; drop nothing
           silently.

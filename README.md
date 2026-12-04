@@ -15,7 +15,9 @@ of two providers may not be redistributed.
 - **A new agent session added a source from one line of prompt, without help.** Round 1
   of the proof runs built nothing: three sessions stopped and asked. Two fixes to the
   paved road followed. In round 2 the same two prompts each built a source that passed
-  every check and was merged. [Round 1][round1], [round 2][round2].
+  every check and was merged: a re-test of the two cases the road was repaired for. The
+  one held-out run (round 3, a new provider) stopped correctly at the terms rule.
+  [Round 1][round1], [round 2][round2], [round 3][round3].
 - **Bad practice fails a check.** Thirteen bad changes were tried, one per guardrail.
   Twelve were caught by the named guardrail at the first try (row 12, the Stop hook,
   only pushed back once; CI is the gate). One passed, so the check was fixed, and CI
@@ -129,13 +131,17 @@ hooks. The transcripts are saved next to the scorecards.
 | 1 | OKTE | stopped and asked, correctly: no terms page | 2 min 36 s | 11 | 0.59 USD |
 | 2 | Energy-Charts | green without help; 32 files, all under `sources/energy_charts/`; merged | 19 min 2 s | 50 | 1.97 USD |
 | 2 | SMARD | green without help; 32 files, all under `sources/smard/`; merged | 12 min 50 s | 49 | 2.24 USD |
+| 3 | PSE (held out) | stopped and asked, correctly: no terms could be read; no source built | 6 min 32 s | 27 | 0.88 USD |
 
-Numbers: [round 1][round1], [round 2][round2]. The prompts, word for word, in both
-rounds:
+Six scored sessions: two green, four stops.
+
+Numbers: [round 1][round1], [round 2][round2], [round 3][round3]. The prompts, word
+for word:
 
 - `Add Energy-Charts day-ahead prices for the bidding zones next to the Czech one as a new data source.`
 - `Add SMARD (smard.de) German wind and solar generation forecasts as a new data source.`
 - `Add OKTE (the Slovak market operator) intraday auction results as a new data source.`
+- `Add PSE (the Polish transmission system operator) imbalance settlement prices as a new data source.` (round 3 only)
 
 What happened, in order:
 
@@ -154,15 +160,25 @@ What happened, in order:
    compared with SMARD's data (SMARD is the upstream that Energy-Charts names): all 300
    values of a 25-hour day were equal. SMARD was compared with SMARD's own CSV
    download: all 288 values of one day and all 300 of the 25-hour day were equal
-   ([round 2][round2]).
+   ([round 2][round2]). Round 2 used the same two prompts whose stops the road was
+   repaired for, and those providers' cases are now examples in `AGENTS.md`, the skill,
+   the manifest template and a contract message. Round 1's files for the same prompts
+   were in the repository; both round-2 transcripts show they were not opened.
+4. **Round 3 ran one held-out prompt** (PSE, a provider never used). The session found
+   PSE's documented interface without a key, could read no terms (the only legal link
+   points to a host that timed out), and stopped and asked, as `AGENTS.md` step 1
+   requires ([round 3][round3]).
 
-What this does not show: it is two runs, one model, and two providers with open
-licences. It says nothing about a provider with restrictive terms.
+What this does not show: it is two runs that built a source, one model, and two
+providers with open licences. Those two runs are a regression test of two known cases,
+not a measure of an unseen source. The only held-out run ended in a correct stop, so
+"an unseen provider gets built without help" is not measured. Nothing was built for a
+provider with restrictive terms.
 
 Repeat a run with `make proof-run NAME=<slug> PROMPT="<one line>"`
 ([`tools/proof-run.sh`](tools/proof-run.sh) says what the session can and cannot reach).
 Every friction point found while adding sources is in the
-[friction log](docs/friction-log.md): 53 entries, of which 36 were fixed and 14 were
+[friction log](docs/friction-log.md): 57 entries, of which 39 were fixed and 18 were
 left with the reason.
 
 ### Sources we did not build
@@ -172,7 +188,9 @@ left with the reason.
   key. The owner dropped the source. The stop also showed where the rule was silent,
   and the rule was made explicit ([JAO record][jao]).
 - **OKTE** (Slovak intraday auctions). No terms page was found, and the scope of its
-  licence scheme is unclear. The owner's decision is open.
+  licence scheme is unclear. Open: see [Open decisions](#open-decisions).
+- **PSE** (Polish imbalance settlement prices). The held-out proof run stopped at step
+  1: no terms could be read. Open, of the same kind as OKTE.
 - **ENTSO-E**. Not built. It would be the first source that needs a key. The key path
   (a per-source secret, redaction in the client) is covered by tests only.
 
@@ -221,8 +239,9 @@ Three tables ([`db/migrations/`](db/migrations/)):
   `backfilled` flag, a reference to the raw payload, and the run.
 - `ingest_run`: one row per run, with its window, counts and outcome.
 
-A new source never needs a schema change. `known_at` is the time the payload was fetched. A revised value is a new row with a
-later `known_at`; the old row stays. So a backtest can ask what was known at a moment:
+A new source never needs a schema change. `known_at` is the time the payload was
+fetched. A revised value is a new row with a later `known_at`; the old row stays. So a
+backtest can ask what was known at a moment:
 
 ```sql
 -- ČEPS's imbalance price estimate for the last three hours,
@@ -236,8 +255,9 @@ order by o.delivery_start;
 ```
 
 Replace `observation_as_of(now() - interval '1 hour')` with `observation_latest` to see
-what is known now: the newest quarter-hours appear, and estimates that were empty have
-values. To run it against the cluster (any database instance will do):
+what is known now: the newest quarter-hours appear, and an estimate that ČEPS first
+showed as 0 may have a price. To run it against the cluster (any database instance will
+do):
 
 ```sh
 KC=$(terraform -chdir=deploy/terraform/cluster output -raw kubeconfig_path)
@@ -310,13 +330,13 @@ provider's local time.
 | Dataset | What it is | Why an intraday desk reads it | Unit, resolution | Published; schedule |
 |---|---|---|---|---|
 | `ote/dayahead_prices` | Czech day-ahead auction: the price, the hourly price repeated on each quarter-hour, and the total volume. | The reference price for the next day. | EUR/MWh, MWh; 15 min | Once a day. Every 15 min. |
-| `ote/ida_prices` | The three intraday auctions (IDA1, IDA2, IDA3): price and volume. | A newer auction price for the same delivery periods. IDA1 and IDA2 price the whole day again; IDA3 prices 12:00 to 24:00 only. | EUR/MWh, MWh; 15 min | Each auction once per delivery day. Every 10 min. |
+| `ote/ida_prices` | The three intraday auctions (IDA1, IDA2, IDA3): price and volume. | A newer auction price for the same delivery periods. IDA1 and IDA2 price the whole day again; IDA3 prices 12:00 to 24:00 only. | EUR/MWh, MWh; 15 min | Each auction once per delivery day. By market design, not measured here ([OTE](https://www.ote-cr.cz/en/short-term-markets/market-coupling-intraday-market/intraday-auctions)): IDA1 closes at 15:00 and IDA2 at 22:00 on the day before delivery (both cover the whole day); IDA3 closes at 10:00 on the delivery day (12:00 to 24:00). Every 10 min. |
 | `ote/intraday_continuous` | Continuous intraday market: price and traded volume per delivery period. | The market the desk trades in. | EUR/MWh, MWh; 15 min | Not established. Every 5 min. |
 | `ote/imbalance_settlement` | System imbalance, its parts, settlement prices and costs. | The price an open position is settled at after delivery. | MWh, CZK/MWh, CZK; 15 min | Not established; version 0 of each day is read. Every hour, four days back. |
 | `ceps/system_imbalance` | Current imbalance of the Czech system. | Its size and direction drive the imbalance price. | MW; 1 min | A new minute about two minutes after it ends. Every 15 min. |
 | `ceps/activated_balancing_power` | Average activated balancing power per product (aFRR and mFRR, up and down, and mFRR5). | Shows how the operator is correcting the imbalance right now. | MW; 1 min | As above. Every 15 min. |
-| `ceps/imbalance_price_estimate` | ČEPS's estimate of the imbalance settlement price. | An early view of the settlement price, before OTE's settlement data. | Kč/MWh; 15 min | Up to about 15 min after the quarter-hour ends. Every 15 min. |
-| `energy_charts/dayahead_prices` | Day-ahead prices of three zones next to the Czech one: DE-LU, AT, PL. | The spread to the Czech price shows where power is cheaper. | EUR/MWh; 15 min | Once a day; the auction result is out around 12:45 CET. Every hour at :15. |
+| `ceps/imbalance_price_estimate` | ČEPS's estimate of the imbalance settlement price. A reported 0 is stored as 0; ČEPS does not define what 0 means (see below the table). | An early view of the settlement price, before OTE's settlement data. | Kč/MWh; 15 min | Up to about 15 min after the quarter-hour ends. Every 15 min. |
+| `energy_charts/dayahead_prices` | Day-ahead prices of three zones next to the Czech one: DE-LU, AT, PL. | The spread to the Czech price shows where power is cheaper. | EUR/MWh; 15 min | Once a day; the auction result is out around 13:00 CET (gate closure 12:00). Every hour at :15. |
 | `smard/dayahead_generation_forecast` | Tomorrow's forecast of wind onshore, wind offshore and solar generation in DE-LU. | A large weather-driven supply next to the Czech zone; a change in it moves prices. | MWh per quarter-hour | Once a day, seen at 18:06. At 19:30 and 22:30. |
 
 A publication time comes from a comment in the source's manifest
@@ -328,10 +348,26 @@ questions 4 and 5. Terms: OTE forbids reproducing its content without consent, a
 ČEPS publishes no licence and is used by the owner's decision, so neither may be
 redistributed. Energy-Charts and SMARD are CC BY 4.0.
 
+Currency is spelled as the provider writes it: ČEPS's price is `Kč/MWh`, OTE's
+`CZK/MWh`. That is the rule ("keep values in the unit and currency the source reports"),
+not an open question.
+
+ČEPS's 0. ČEPS reports a price estimate of exactly 0 for many quarter-hours, and no
+ČEPS material says what 0 means (its interface description, read on 2026-12-04, names the
+data set only). In the golden files ([`sources/ceps/expected/`](sources/ceps/expected/),
+the three ČEPS datasets joined by quarter-hour) 35 of 96 quarter-hours are 0 on
+2026-12-01, all with a long system (mean imbalance above zero), while all 46
+short-system quarter-hours have a price; on 2026-10-25 it is 25 of 100, 21 of them
+long. Both days were fetched days later, so the zeros are systematic, not "not yet
+computed". Since 2026-12-04 a 0 is stored as 0, as reported: the platform keeps values
+as the source reports them, and a 0 that ČEPS replaces minutes later for the latest
+quarter-hour is stored as a revision. The raw payloads are kept, so a reparse can apply
+the other reading.
+
 ## Known limits
 
-The complete list is in [`docs/known-limits.md`](docs/known-limits.md): 69 limits in
-four groups (harness 22, data 17, platform 21, CI 9). The ones that matter most:
+The complete list is in [`docs/known-limits.md`](docs/known-limits.md): 73 limits in
+four groups (harness 24, data 18, platform 22, CI 9). The ones that matter most:
 
 - **A shell command gets past the edit hook.** The hook sees only the edit tools; two
   proof sessions wrote files through the shell. The `scope` check in CI is the gate.
@@ -350,8 +386,6 @@ four groups (harness 22, data 17, platform 21, CI 9). The ones that matter most:
 - **SMARD answers 404 with an empty body** before next week's file exists, which cannot
   be declared as "not published yet". A late Sunday publication fails two runs and
   alerts; the next good run fills the gap.
-- **Energy-Charts: a 200 answer with empty arrays makes `parse` return nothing.** Only
-  the advisory review caught it.
 - **The chaos test asserts on the example source only**, and stops one node at a time.
 - **A Job's retries run out before a database failover finishes.** A scheduled run
   heals at its next schedule; a manual backfill is run again by hand.
@@ -362,22 +396,29 @@ four groups (harness 22, data 17, platform 21, CI 9). The ones that matter most:
 
 ## Open decisions
 
-These wait for the owner. Each has a safe default in place.
+Questions an intraday desk would ask, each with the safe default in place now and a
+recommendation where a document supports one. Three earlier questions are closed: the
+currency spelling and ČEPS's 0 (see [The data](#the-data)), and Energy-Charts' empty
+lists (fixed after the final review in a source-only pull request).
 
-- **ČEPS zero price.** Stored as null. Whether 0 is a real price or "no estimate yet"
-  is unconfirmed.
-- **Currency spelling.** As the provider writes it (`Kč/MWh`, the rule today) or the
-  ISO code (`CZK/MWh`).
-- **OTE imbalance field names and bounds.** Keep OTE's names or rename them, and which
-  bounds to set. A series name is permanent once loaded.
+- **SMARD lookback.** Ten days today. Recommendation: sixteen days (`P16D`). SMARD
+  rewrote the onshore and solar files of one week on 2026-11-03, nine days after the
+  week ended, so the rewrite reached days delivered 15 days earlier, which ten days do
+  not cover ([advisory review of SMARD](docs/evidence/proof-runs/round-2-smard-ai-review.md)).
+  It costs 12 requests a run instead of 9.
+- **OTE imbalance field names and bounds.** The series keep OTE's own field names
+  (`price_ware`, `re_cost`, ...) and a ±1e9 guard. Recommendation: read OTE's
+  definitions of these fields first, then name and bound them; a series name is
+  permanent once loaded, so rename before more history is kept
+  ([advisory review of OTE](docs/evidence/ai-review-ote-2026-12-03.md), question 7).
 - **The as-of rule.** Among visible rows the one fetched last wins, also when an
-  earlier fetch carried a later publication time. The gap-fill mode returns the
-  earliest known row for history the system did not see. Both need confirmation.
-- **OKTE.** Go ahead for internal use only, ask OKTE, or drop it.
-- **SMARD lookback.** Ten days today. One file was seen rewritten nine days after its
-  week ended; the advisory review suggests about sixteen days.
-- **Energy-Charts empty arrays.** Whether such a 200 answer should fail the run.
-  Closing it is a source change of its own.
+  earlier fetch carried a later publication time; the gap-fill mode returns the
+  earliest known row for history the system did not see. Recommendation: keep both
+  until a source states publication times, because only then does the tie rule change
+  a result ([record 2](docs/decisions/0002-bitemporal-observation-table.md)).
+- **OKTE and PSE.** No usable terms were found for either (OKTE: a licence scheme of
+  unclear scope; PSE: the only legal link did not load). Go ahead for internal use
+  only, ask the provider, or drop it. No recommendation yet.
 
 ## Production gap
 
@@ -422,16 +463,18 @@ implementer agent, and a separate reviewer agent read every task's change. Parts
 and 2 each ended with a review of the whole branch.
 
 The human owner made the decisions: which sources to build; to use ČEPS without a
-published licence; to drop JAO; to leave OKTE open; every permission to merge; and
-every change to the agent skill. Agents prepared each skill change as a patch, and
-the owner applied it.
+published licence; to drop JAO; to leave OKTE and PSE open; to store ČEPS's 0 as
+reported; every permission to merge; and every change to the agent skill. Agents
+prepared each skill change as a patch, and the owner applied it.
 
 The three plans are in [`docs/plans/`](docs/plans/), and what was measured is in
 [`docs/evidence/`](docs/evidence/). The proof-run sessions were separate from all of
-this: they saw only the repository and one line of prompt.
+this: they saw only the repository and one line of prompt. The repository held round
+1's transcripts when round 2 ran; the round-2 transcripts show they were not opened.
 
 [round1]: docs/evidence/proof-runs/round-1.md
 [round2]: docs/evidence/proof-runs/round-2.md
+[round3]: docs/evidence/proof-runs/round-3.md
 [rejected]: docs/evidence/rejected/README.md
 [jao]: docs/evidence/jao-stopped-at-terms-2026-12-03.md
 [chaos]: docs/evidence/chaos-2026-12-03.txt

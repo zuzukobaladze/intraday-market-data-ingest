@@ -1,8 +1,8 @@
 # Known limits
 
 The complete list, in four groups: harness, data, platform, CI. The [README](../README.md)
-names the ones a reviewer most needs. Open owner decisions and the production gap are
-in the README.
+names the ones a reviewer most needs. The open decisions, each with a recommendation,
+and the production gap are in the README.
 
 ## Harness
 
@@ -36,6 +36,15 @@ in the README.
 - The determinism check parses under three hash seeds. A small set can come out in the
   same order under all three by chance. The timeout path of its child processes has no
   test, and an interrupted check can leave child processes running.
+- The contract tries only two non-payload shapes on `parse`, an empty body and an HTML
+  page. A provider's own error document, or a valid but empty document, that `parse`
+  reads as "nothing yet" is seen only by review (rubric question 8). Energy-Charts'
+  empty lists were such a case.
+- In a linked git worktree the main checkout's `.claude/settings.local.json` is outside
+  the session's project directory, so the edit tools can write it (the hook fails open
+  there), and the CLI reads the maintainer override from it. The proof-run launcher
+  keeps it out ([`tools/proof-run.sh`](../tools/proof-run.sh), header); an ordinary
+  session in a worktree does not.
 - A "nothing yet" answer with an empty body cannot be declared, neither as HTTP 204 nor
   as a declared 4xx. An agent stops and asks. It needs its own rule when a provider
   must have it (SMARD is close: see Data).
@@ -61,7 +70,8 @@ in the README.
   run without an operating-system sandbox. A `CLAUDE.md` in a directory above the
   worktree would still load, and a stopped session's child processes may keep running.
 - The proof is small: two runs that built a source, one model, two providers with open
-  licences.
+  licences. Those two re-tested the cases the road had been repaired for; the one
+  held-out run (PSE) stopped correctly at the terms rule and built nothing.
 - Left as they are, judged not to be gaps ([friction log](friction-log.md)): a
   lint message when class attributes are copied from OTE; provider pages that render
   only with JavaScript; the agent harness blocking chains of `sleep`; `make ai-review`
@@ -90,15 +100,28 @@ in the README.
   version; this is not settled.
 - **OTE.** All six clock-change fixtures are for 2026-10-25 (autumn). No spring
   (23-hour) day is recorded for OTE; the 92-period day rests on the time helper's tests.
-- **ČEPS.** An estimated price of exactly 0 is stored as null, because ČEPS documents
-  no meaning for 0. The raw payloads keep the zeros, so a reparse can restore them.
+- **ČEPS.** A 0 in `imbalance_price_estimate` is stored as reported, but it may mean
+  "no estimate": ČEPS does not say. The estimate for the latest quarter-hour is first 0
+  and is replaced by a price minutes later (stored as a revision), and many
+  long-system quarter-hours stay 0 days later. In the golden files
+  (`sources/ceps/expected/`, the three datasets joined by quarter-hour, a quarter-hour
+  counted as long when the mean of its minute imbalances is above zero) 35 of 96
+  quarter-hours are 0 on 2026-12-01, all of them long (the other 15 long and all 46
+  short quarter-hours have a price), and 25 of 100 on 2026-10-25, 21 long and 4 short.
+  An average over such a period mixes zeros of unknown meaning with prices.
 - **ČEPS.** A minute timestamp is taken as the start of the minute (not documented).
   No sign convention is documented for the activation series, so their bounds are
-  symmetric. ČEPS's interface document was not read. There is no spring clock-change
-  fixture; a mismatch there fails loudly.
-- **Energy-Charts.** A 200 answer with empty arrays makes `parse` return nothing, and a
-  partial day is not detected. Only the advisory review caught this. SK is left out
-  (its data is for private use only) and CZ is left out (OTE covers it).
+  symmetric. ČEPS's interface description was read on 2026-12-04: it names the price
+  estimate data set but does not define the estimate, its unit or the meaning of 0, so
+  the definition in `sources/ceps/source.yaml` is inferred. There is no spring
+  clock-change fixture; a mismatch there fails loudly.
+- **Energy-Charts.** A partial day is not detected. SK is left out (its data is for
+  private use only) and CZ is left out (OTE covers it). (A 200 answer with empty lists
+  was read as a day without data; after the final review a source-only pull request
+  made it fail the run.)
+- **Energy-Charts.** `parse` accepts only a 15-minute grid, so a backfill of days
+  before 2025-10-01 (hourly products) fails by design, and one irregular step in one
+  zone fails the run for all three zones.
 - **SMARD.** Before next week's file exists, SMARD answers 404 with an empty body,
   which cannot be declared as "not published yet". The runs are scheduled after the
   usual publication time. A late publication on a Sunday fails two runs and alerts;
@@ -110,8 +133,8 @@ in the README.
 - **Units.** ČEPS's price is `Kč/MWh` and OTE's is `CZK/MWh`, each as the provider
   writes it. Energy-Charts answers `EUR / MWh`; the series is declared `EUR/MWh`, as
   its documentation writes it, and `parse` checks the response's spelling.
-- **Not built:** ENTSO-E, JAO, OKTE; event-shaped data such as outages (it does not fit
-  one value per period); a serving API; currency conversion.
+- **Not built:** ENTSO-E, JAO, OKTE, PSE; event-shaped data such as outages (it does
+  not fit one value per period); a serving API; currency conversion.
 - A key that disappears from a later response is not treated as withdrawn. The last
   known value stays the latest.
 - A series' unit or resolution cannot change once loaded. A new variable is needed, or

@@ -30,8 +30,9 @@ Each dataset has two functions
   ([`src/ingest/sdk/http.py`](../../src/ingest/sdk/http.py)): rate limit, retries on
   transport errors, 429 and 5xx, timeouts, a fixed User-Agent, the source's own key
   from the environment, and redaction of that key in stored URLs.
-- `parse(raw)` returns observations. It is pure: bytes in, observations out. It raises
-  `ParseError` on an error document, and returns nothing for "not published yet".
+- `parse(raw)` returns observations. It is pure: the recorded payload (its content,
+  status and `meta`) in, observations out. It raises `ParseError` on an error
+  document, and returns nothing for "not published yet".
 
 A source imports only `ingest.sdk` (the client, the models, `ParseError` and the
 period helpers, [`src/ingest/sdk/__init__.py`](../../src/ingest/sdk/__init__.py)),

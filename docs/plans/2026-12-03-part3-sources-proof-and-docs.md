@@ -1,5 +1,10 @@
 # Part 3: Sources, Proof Runs and Documents — Implementation Plan
 
+> **Notice, added 2026-12-04.** This is the plan as approved. It changed while it ran:
+> the owner dropped JAO (its terms prohibit bots), Task 6 was split, the proof runs ran
+> in rounds, and a hook task was added. The [README](../../README.md) describes the
+> result.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** The harness is proven, not asserted: two more sources added on the paved road, three fresh-agent runs scored, one rejected change saved per guardrail, and a README from which a reviewer can check every claim in ten minutes.

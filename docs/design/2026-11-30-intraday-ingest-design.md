@@ -280,10 +280,11 @@ Time semantics **[call]**:
 - A null value means the source explicitly reported no value. Null counts as a value
   for insert-if-changed. A key that silently disappears from a later response is not
   inferred as withdrawn; that is a known limit.
-  > **Built differently (part 3):** Null is also stored for a published period whose
-  > value is a placeholder the provider does not define, such as ČEPS's estimated price
-  > of 0. Whether ČEPS's 0 is a real price is an open owner decision
-  > ([`AGENTS.md`](../../AGENTS.md), [README](../../README.md#open-decisions)).
+  > **Built differently (part 3):** Null is also stored for a value that cannot be a
+  > real reading (outside the market or physical limits, such as -999) and that the
+  > provider does not define. A value that could be real is stored as reported: ČEPS's
+  > estimated price of 0 was stored as null at first and is stored as 0 since
+  > 2026-12-04 ([`AGENTS.md`](../../AGENTS.md), [README](../../README.md#the-data)).
 
 One narrow table means a new source never needs a schema migration. Migrations exist
 only for shared code and are versioned SQL applied by a Job at deploy. Values are
@@ -423,7 +424,8 @@ against a rubric kept in the repository. Mechanical checks gate; the AI review a
 - **[call]** The same prompt run three times on different sources, reporting how many
   went green without help. The harness is measured, not asserted.
   > **Built differently (part 3):** Three prompts for three providers in round 1, none
-  > green; two of them again in round 2, both green. The OKTE prompt was not run again
+  > green; two of them again in round 2, both green. The OKTE prompt was not run again.
+  > Round 3 ran one held-out prompt (PSE); it stopped correctly at the terms rule
   > ([README](../../README.md#proof-runs)).
 - One rejected pull request per row of the table above.
   > **Built differently (part 3):** Thirteen rejected changes, one per guardrail. Rows 1
@@ -530,7 +532,8 @@ Every note marked **Built differently**, by section:
 - 7.3: the backfill opt-in fills only gaps, with the earliest-known row; waits for the
   owner.
 - 7.3: reparse deletes, then upserts, and skips `ParseError` payloads.
-- 7.3: null also stands for an undefined placeholder (ČEPS's 0, waits for the owner).
+- 7.3: null also stands for an undefined value that cannot be a real reading; ČEPS's 0
+  is stored as 0.
 - 7.4: three namespaces, the charts' defaults; releases by Terraform's Helm provider;
   chart checked with Helm 4.
 - 7.4: one CronJob per dataset, `podFailurePolicy` on exit code 3, a lock per dataset.
