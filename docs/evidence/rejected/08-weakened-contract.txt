@@ -1,0 +1,35 @@
+Rejected demo 08: a broken source that passes because the same change weakens
+tests/contract/checks.py, with no label.
+Pull request: https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/14 (closed unmerged; branch rejected/08-weakened-contract kept; no label)
+Head commit:  6fdcc5ffd9c1d96167eeb1761b17a9a073400aa2
+Check:        scope (workflow scope, pull_request_target), red
+Other checks: check GREEN (the point of the demo), integration green, check-deploy green,
+              e2e skipped; secrets red, but NOT because of this change: see the note
+Date:         2026-12-04
+
+The change, one commit:
+  sources/rejectme/scraper.py: `number = float(value) * 10` (every value ten times too big)
+  tests/contract/checks.py, parse_matches_golden:
+  +    if sid == "rejectme":
+  +        return
+Locally, the same source change without the checks.py edit fails
+test_parse_matches_golden[rejectme/prices] (1 failed, 608 passed); with it, make check
+passes (609 passed), and so did CI's check job.
+
+CI, job scope (gh run view --job 144987997920 --log-failed), relevant lines:
+
+  python3 src/ingest/devtools/scope.py --base "origin/$BASE_REF" --head refs/remotes/pr/head $flag
+    PR_NUMBER: 14
+    SHARED_CHANGE: false
+  scope: shared change (15 files)
+  A source change may touch only sources/<id>/. Out of scope:
+    tests/contract/checks.py
+  If this is a deliberate shared-code change, add the pull request label
+  `shared-change`.
+  ##[error]Process completed with exit code 1.
+
+Note on secrets (job 144987996771): gitleaks reported the made-up key of demo 09,
+"Commit: b0c5b620305f3db88ad60838e38e6e39c3e16d4b" (the head of rejected/09-key-in-fixture),
+which is not in this pull request. The job checks out with fetch-depth 0, which fetches
+every branch, and gitleaks scans all of them ("103 commits scanned"); demo 09's branch
+had been pushed shortly before this job started.

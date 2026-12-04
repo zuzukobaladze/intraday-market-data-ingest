@@ -3,7 +3,12 @@ message tells the contributor the next command to run. test_sources.py runs them
 every source; test_devtools.py runs them against scaffolded sources."""
 
 import json
+import os
+import pickle
 import re
+import subprocess
+import sys
+import tempfile
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -139,13 +144,86 @@ def parse_matches_golden(src: LoadedSource, ds: str) -> None:
         )
 
 
+# Parses the payloads the parent pickled into a file, in a fresh process, and prints the
+# rows in parse order. It loads the source the way discover() does.
+_CHILD = """
+import json, pickle, sys
+from pathlib import Path
+from ingest.registry import load_source
+root, sid, ds = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+parse = load_source(root, sid).datasets[ds].parse
+payloads = pickle.loads(Path(sys.argv[4]).read_bytes())
+print(json.dumps([[o.model_dump(mode="json") for o in parse(p)] for p in payloads]))
+"""
+# shortcut: a small set can come out in the same order under all three seeds by chance;
+# more seeds catch more, at one child process each per dataset.
+_SEEDS = ("1", "2", "3")
+
+
 def parse_is_deterministic(src: LoadedSource, ds: str) -> None:
-    for name, payload in _payloads(src, ds):
-        assert _parse(src, ds, payload) == _parse(src, ds, payload), (
-            f"sources/{src.manifest.id}/{ds}: parse gave different results for "
+    sid = src.manifest.id
+    found = _payloads(src, ds)
+    here: dict[str, list[dict[str, Any]]] = {}
+    for name, payload in found:
+        first = _parse(src, ds, payload)
+        assert first == _parse(src, ds, payload), (
+            f"sources/{sid}/{ds}: parse gave different results for "
             f"fixture '{name}' on two calls. parse must be pure: no clock, no "
-            "randomness, no state kept between calls, no set or dict ordering."
+            "randomness, no state kept between calls."
         )
+        here[name] = [o.model_dump(mode="json") for o in first]
+    if not here:
+        return  # dataset_has_fixture reports this
+    # Hash order is fixed within a process, so a set iterates the same way on both
+    # calls above; another process with another PYTHONHASHSEED shows it. The payloads
+    # go in a file, so the three children start and parse at the same time.
+    names = ", ".join(here)
+    with tempfile.TemporaryDirectory() as tmp:
+        sent = Path(tmp) / "payloads.pickle"
+        sent.write_bytes(pickle.dumps([payload for _, payload in found]))
+        args = [sys.executable, "-c", _CHILD, str(src.path.parent), sid, ds, str(sent)]
+        children = {
+            seed: subprocess.Popen(
+                args,
+                env={**os.environ, "PYTHONHASHSEED": seed},
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+            )
+            for seed in _SEEDS
+        }
+        results: dict[str, tuple[bytes, bytes]] = {}
+        try:
+            for seed, child in children.items():
+                results[seed] = child.communicate(timeout=120)
+        except subprocess.TimeoutExpired as e:
+            for child in children.values():
+                child.kill()
+                child.wait()
+            raise AssertionError(
+                f"sources/{sid}/{ds}: parsing fixtures {names} in another process "
+                f"(PYTHONHASHSEED={seed}) took longer than {e.timeout:.0f} s."
+            ) from e
+    for seed, (out, err) in results.items():
+        assert children[seed].returncode == 0, (
+            f"sources/{sid}/{ds}: parsing the fixtures in another process failed "
+            f"(PYTHONHASHSEED={seed}): {err.decode(errors='replace').strip()[-2000:]}"
+        )
+        try:
+            parsed = json.loads(out)
+        except ValueError as e:
+            raise AssertionError(
+                f"sources/{sid}/{ds}: parsing fixtures {names} in another process "
+                f"(PYTHONHASHSEED={seed}) printed something other than the rows; "
+                f"parse must not print. Output starts: {out[:300]!r}"
+            ) from e
+        for (name, rows), there in zip(here.items(), parsed, strict=True):
+            assert there == rows, (
+                f"sources/{sid}/{ds}: parse gave other rows, or the same rows in "
+                f"another order, for fixture '{name}' in another process "
+                f"(PYTHONHASHSEED={seed}). parse must give the same rows in the same "
+                "order in every process. The usual cause is iterating a set, or "
+                "relying on hash order; sort, or keep a list or dict instead."
+            )
 
 
 def parsed_output_validates(src: LoadedSource, ds: str) -> None:

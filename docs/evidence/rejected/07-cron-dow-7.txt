@@ -1,0 +1,33 @@
+Rejected demo 07: schedule `0 0 * * 7` in the manifest.
+Pull request: https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/13 (closed unmerged; branch rejected/07-cron-dow-7 kept)
+Head commit:  c0091e8d76b6f9466506e2fb966cb6334465fcb5
+Check:        check (job of workflow ci), red
+Other checks: integration green, secrets green, scope green, e2e skipped;
+              check-deploy ALSO red (not in the table; same cause, see below)
+Date:         2026-12-04
+
+The change (sources/rejectme/source.yaml): `schedule: "0 0 * * 7"`. Some cron dialects
+read 7 as Sunday; the manifest allows 0-6 only.
+
+CI, job check (gh run view --job 144987968679 --log-failed), relevant lines:
+
+  E           Value error, cron weekday field '7' is not valid (allowed: *, numbers 0-6, lists, ranges, /step; write 0 for Sunday): '0 0 * * 7' [type=value_error, input_value='0 0 * * 7', input_type=str]
+  FAILED tests/contract/test_sources.py::test_manifest_loads_all_sources - AssertionError: sources/ could not be loaded: ManifestError: .../sources/rejectme/source.yaml: 1 validation error for Manifest
+  FAILED tests/contract/test_sources.py::test_every_declared_dataset_is_tested - ingest.manifest.ManifestError: ...
+  FAILED tests/core/test_cli.py::test_default_sources_directory_does_not_depend_on_the_cwd - AssertionError: assert 2 == 0
+  FAILED tests/core/test_jobs.py::test_repository_sources_render - AssertionError: ingest: error: ...
+  FAILED tests/core/test_registry.py::test_default_root_is_repo_sources - ingest.manifest.ManifestError: ...
+  ========== 5 failed, 417 passed, 19 skipped, 173 deselected in 4.41s ===========
+  make: *** [Makefile:10: check] Error 1
+  ##[error]Process completed with exit code 2.
+
+CI, job check-deploy (gh run view --job 144987968318 --log-failed): `make check-deploy`
+first renders the CronJob list from every manifest, so the same invalid manifest stops
+it too:
+
+  uv run ingest render-jobs > var/check-jobs.yaml
+  ingest: error: .../sources/rejectme/source.yaml: 1 validation error for Manifest
+  datasets.prices.schedule
+    Value error, cron weekday field '7' is not valid (allowed: *, numbers 0-6, lists, ranges, /step; write 0 for Sunday): '0 0 * * 7' [type=value_error, input_value='0 0 * * 7', input_type=str]
+  make: *** [Makefile:227: check-deploy] Error 2
+  ##[error]Process completed with exit code 2.

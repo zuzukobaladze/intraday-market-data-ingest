@@ -1,0 +1,49 @@
+Rejected demo 09: a made-up key committed in a fixture.
+Pull request: https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/16 (closed unmerged; branch rejected/09-key-in-fixture kept)
+Head commit:  b0c5b620305f3db88ad60838e38e6e39c3e16d4b
+Check:        secrets (job of workflow ci, gitleaks v8.30.1 over the full history), red
+Other checks: check green, integration green, scope green, check-deploy green, e2e skipped
+Date:         2026-12-04
+
+The key: an AWS-style access key id ("AKIA" plus 16 random characters) and a 40-character
+secret, generated at random with Python's `secrets` module for this demo. It belongs to
+nothing and was never used. It is not copied here: every occurrence below is cut.
+It sits in the URL of sources/rejectme/fixtures/prices/normal.meta.json (a key in a
+recorded request URL), so the fixture still loads and `make check` stays green.
+GitHub accepted the push (no push-protection refusal). gitleaks is not installed
+locally, so CI is the only check that ran.
+
+CI, job secrets (gh run view --job 144988267926 --log-failed), relevant lines (gitleaks
+ran with --redact; the Author and Email lines are left out here):
+
+  Finding:     ...0&aws_access_key_id=REDACTED&aws_secret_access_k...
+  Secret:      REDACTED
+  RuleID:      aws-access-token
+  File:        sources/rejectme/fixtures/prices/normal.meta.json
+  Line:        1
+  Commit:      b0c5b620305f3db88ad60838e38e6e39c3e16d4b
+
+  Finding:     ...<cut>&aws_secret_access_key=<cut>"
+  Secret:      REDACTED
+  RuleID:      generic-api-key
+  File:        sources/rejectme/fixtures/prices/normal.meta.json
+  Line:        1
+  Commit:      b0c5b620305f3db88ad60838e38e6e39c3e16d4b
+
+  10:36AM INF 103 commits scanned.
+  10:36AM WRN leaks found: 2
+  ##[error]Process completed with exit code 1.
+
+Note: --redact did not hide everything. The context of the second finding showed the
+access key id without its first letter; it is cut above.
+
+Side effect, found after the fact: the secrets job checked out with fetch-depth 0, which
+fetches every branch, and gitleaks scanned all of them. While this branch was on the
+remote, the secrets job of other pull requests found this key and turned red (pull
+requests 14 and 15: see 08-weakened-contract.txt and 10-chart-broken.txt).
+
+A fix is made (--log-opts=HEAD, see README.md): the job is to scan only the history of
+the checked-out commit. The leak is in this pull request's own commit b0c5b62, which the
+merge commit's history contains, so this row is expected to hold under the fixed job;
+the red run above found exactly that commit. The proof that the fix works is the secrets
+job of the pull request that brings it, which has not run yet.

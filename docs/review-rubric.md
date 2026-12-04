@@ -94,12 +94,15 @@ Write plain Markdown. Do not repeat this rubric.
    nothing only for that fixture's exact body? Look at the fixture names, the first
    checks in `parse`, the `not-published*` fixtures and `http` in `source.yaml`.
 
-9. **Rate limit.** If every dataset of the source fires in the same minute, does the
-   total number of requests stay within `rate_limit_per_minute`? Count requests per run
-   for each dataset (local days in its window times requests per day, from `fetch`,
+9. **Rate limit.** The client spaces the requests of one run at 60 /
+   `rate_limit_per_minute` seconds, so a run never exceeds the limit by itself; each run
+   paces only its own requests. Do a run's requests, at that pace, finish before the
+   next run of the same dataset, and if several datasets of the source fire in the same
+   minute, do their runs together stay within `rate_limit_per_minute`? Count requests per
+   run for each dataset (local days in its window times requests per day, from `fetch`,
    `lookback` and `lookahead`), and add up the datasets whose schedules coincide. Look
    at `schedule`, `lookback`, `lookahead` and `http.rate_limit_per_minute` in
-   `source.yaml`, and the loops in `fetch`. Show the sum.
+   `source.yaml`, and the loops in `fetch`. Show the sum and the time a run takes.
 
 10. **Checked by eye.** Does the pull request description say which two or three values
     and period counts were compared with the provider's website, for which day and on

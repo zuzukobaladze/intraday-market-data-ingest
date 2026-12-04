@@ -55,6 +55,8 @@ jobs:
 
   # Official gitleaks container, not the gitleaks-action (which needs a paid licence
   # key for organisation repositories). Scans the full history with the default rules.
+  # --log-opts=HEAD: only the checked-out commit's history (a pull request's merge commit,
+  # or main), not --all: another branch's leak must not turn every pull request red.
   secrets:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -67,4 +69,4 @@ jobs:
           docker run --rm -v "$PWD:/repo"
           -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo
           ghcr.io/gitleaks/gitleaks:v8.30.1
-          git /repo --redact --no-banner --verbose
+          git /repo --redact --no-banner --verbose --log-opts=HEAD

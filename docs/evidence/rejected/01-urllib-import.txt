@@ -1,0 +1,29 @@
+Rejected demo 01: `import urllib.request` in a scraper.
+Pull request: https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/8 (closed unmerged; branch rejected/01-urllib-import kept)
+Head commit:  9c6ebc72eddcae7ad603952464d4d5933a6398ec
+Check:        check (job of workflow ci), red
+Other checks: integration green, secrets green, scope green, check-deploy green, e2e skipped
+Date:         2026-12-04
+
+The change (sources/rejectme/scraper.py): `import urllib.request`, and in fetch
+`urllib.request.urlopen(f"https://example.invalid/prices?date={day}")`.
+
+CI, job check (gh run view --job 144987838962 --log-failed), relevant lines:
+
+  uv run ruff format --check
+  70 files already formatted
+  uv run ruff check
+  TID251 `urllib` is banned: Sources must use the SDK, not urllib.
+   --> sources/rejectme/scraper.py:4:8
+    |
+  4 | import urllib.request
+    |        ^^^^^^^^^^^^^^
+  make: *** [Makefile:6: check] Error 1
+  Found 1 error.
+  ##[error]Process completed with exit code 2.
+
+The first layer to stop it is ruff's banned-api rule (TID251), which `make check` runs
+before the source lint. The source lint rejects the same line; run locally on the same
+commit (`uv run ingest lint-sources`):
+
+  sources/rejectme/scraper.py:4: 'urllib.request' is not on the source allowlist; extending the list is a shared-code change to src/ingest/devtools/source_lint.py

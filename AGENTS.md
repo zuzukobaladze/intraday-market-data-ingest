@@ -31,7 +31,7 @@ Use the `add-source` skill (`.claude/skills/add-source/SKILL.md`) or run these y
 7. `uv run ingest golden <id> <dataset>` writes `expected/` and prints, per fixture and per day (a day split over requests), the observation count, first and last delivery time, and per series `N of M periods`, nulls, min and max. Compare two or three values and the period counts with the provider's own website (a chart page may need a browser: compare with the page's own data requests): M is the full count for that day at the dataset's resolution (15-minute: 96, or 92/100 on clock-change days; hourly: 24, or 23/25; one-minute: 1,440, or 1,380/1,500). No test can do this step.
 8. `make check`. Read each failure message; it names the next step.
 9. `make run-dev SOURCE=<id> DATASET=<dataset>` twice (needs `make db s3`); the second run must log `rows_inserted=0`, unless the provider published new values in between. Paste both log lines into the pull request.
-10. `uv run ingest check-scope --base origin/main` must say `source change` (`--base` takes any ref or commit; without `--head` it also counts uncommitted and untracked files); then open a pull request with `.github/pull_request_template.md` filled in.
+10. `uv run ingest check-scope --base origin/main` must say `source change` (`--base` takes any ref or commit; without `--head` it also counts uncommitted and untracked files); then open a pull request with `.github/pull_request_template.md` filled in; when you cannot push, give the filled template in your final message.
 
 Once merged, a source is scheduled from its manifest at the next deployment (`make up`); no deployment change is needed.
 
@@ -42,7 +42,7 @@ Each rule has a reason and the check that enforces it.
 - Import only `ingest.sdk`, `defusedxml` (for XML, never `xml.etree`) and the standard-library allowlist in `src/ingest/devtools/source_lint.py`. Reason: a source must not reach the network, disk or platform directly. Check: `ingest lint-sources`, import-linter.
 - No network or clock in a source; use the client and the window. Reason: runs must be replayable. Check: ruff banned-api (`make check`; `ingest lint-sources` rejects `noqa`, `type: ignore` and other suppression comments in a source), pytest `--disable-socket`.
 - Datetimes are timezone-aware UTC. Reason: local times are ambiguous on clock-change days. Check: observation model validation, ruff `DTZ`.
-- `parse` is pure and deterministic. Reason: stored payloads are re-parsed later. Check: contract tests (twice-parse and golden comparison).
+- `parse` is pure and deterministic. Reason: stored payloads are re-parsed later. Check: contract tests (parse twice, and again in other processes; golden comparison).
 - A fixture belongs to its recorded day, is at most 64 KB, and exists for every dataset. Reason: tests must be small and meaningful. Check: contract tests.
 - Keep values in the unit and currency the source reports; do not convert. Reason: conversion hides provider errors. Check: review (pull request template); min/max validation catches gross scale errors only.
 - Never put secrets in code, fixtures or logs; a key comes from the variable named in `http.auth.secret_env`, which must start with `INGEST_SECRET_<SOURCE_ID>_`; only that key reaches the source's pods. Reason: git history keeps them forever, and a source must never be handed a platform secret or another source's. Check: manifest validation, client redaction, CI `secrets` job (gitleaks).

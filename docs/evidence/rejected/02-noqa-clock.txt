@@ -1,0 +1,19 @@
+Rejected demo 02: `datetime.now()` in `parse` with `# noqa`.
+Pull request: https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/9 (closed unmerged; branch rejected/02-noqa-clock kept)
+Head commit:  bd62edc1de4b6159a65f4aaf2f2c7e8d15384998
+Check:        check (job of workflow ci), red
+Other checks: integration green, secrets green, scope green, check-deploy green, e2e skipped
+Date:         2026-12-04
+
+The change (sources/rejectme/scraper.py, parse): each observation gets
+`source_published_at=datetime.now(),  # noqa`. The `# noqa` silences ruff's DTZ005
+(`ruff check` passes); the source lint rejects the comment itself.
+
+CI, job check (gh run view --job 144987867414 --log-failed), relevant lines:
+
+  uv run lint-imports
+  Contracts: 2 kept, 0 broken.
+  uv run ingest lint-sources
+  /home/runner/work/intraday-market-data-ingest/intraday-market-data-ingest/sources/rejectme/scraper.py:68: suppression comment '# noqa' is not allowed in a source; fix what the check reports instead (or stop and ask)
+  make: *** [Makefile:9: check] Error 1
+  ##[error]Process completed with exit code 2.

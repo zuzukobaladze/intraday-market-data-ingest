@@ -1,0 +1,19 @@
+Rejected demo 04: a dataset with no fixture.
+Pull request: https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/11 (closed unmerged; branch rejected/04-no-fixture kept)
+Head commit:  d00c6164ceb3796bf38048d6c87042290ae6a932
+Check:        check (job of workflow ci), red
+Other checks: integration green, secrets green, scope green, check-deploy green, e2e skipped
+Date:         2026-12-04
+
+The change: sources/rejectme/fixtures/prices/ and sources/rejectme/expected/prices/
+deleted (the dataset is declared and implemented, but nothing is recorded for it).
+
+CI, job check (gh run view --job 144987925870 --log-failed), relevant lines:
+
+  E       AssertionError: sources/rejectme: dataset 'prices' has no fixture. Run: ingest record rejectme prices --date YYYY-MM-DD --name normal
+  E           AssertionError: sources/rejectme/prices is period_indexed but no fixture was recorded for a clock-change day (23 or 25 hours in Europe/Prague). Record one: ingest record rejectme prices --date <last Sunday of March or October> --name clock-change
+  FAILED tests/contract/test_sources.py::test_dataset_has_fixture[rejectme/prices] - AssertionError: sources/rejectme: dataset 'prices' has no fixture. Run: ingest record rejectme prices --date YYYY-MM-DD --name normal
+  FAILED tests/contract/test_sources.py::test_period_indexed_dataset_has_clock_change_fixture[rejectme/prices] - AssertionError: ...
+  =========== 2 failed, 607 passed, 2 skipped, 173 deselected in 4.67s ===========
+  make: *** [Makefile:10: check] Error 1
+  ##[error]Process completed with exit code 2.
