@@ -1,0 +1,23 @@
+# A copy of sources/example, broken in one way on each rejected/<nn>-* branch to show a
+# guardrail rejecting it. `enabled: false` keeps it out of `ingest list` and deployment.
+id: rejectme
+owner: Platform team
+description: Throwaway copy of the example source for the rejected-change demos; never merged.
+enabled: false
+terms:
+  url: https://example.invalid/terms
+  licence: Generated data, no provider
+  redistribution: true
+http:
+  base_url: https://example.invalid
+  rate_limit_per_minute: 60
+datasets:
+  prices:
+    schedule: "0 * * * *"
+    timezone: Europe/Prague
+    lookback: P1D
+    lookahead: P1D
+    freshness: PT3H
+    period_indexed: true  # periods are numbered 1..N within a local day: needs a clock-change fixture
+    series:
+      - {area: CZ, variable: price, unit: EUR/MWh, resolution: PT15M, min: -500, max: 4000}
