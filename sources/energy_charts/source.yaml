@@ -1,0 +1,42 @@
+id: energy_charts
+owner: Platform team
+description: Energy-Charts (Fraunhofer ISE) public API, day-ahead prices of the CC BY 4.0 bidding zones next to CZ (DE-LU, AT, PL).
+terms:
+  # The API documentation (rendered from https://api.energy-charts.info/openapi.json)
+  # states the data licence and the rate limit; the site's API page says "The data on
+  # the Energy-Charts can also be downloaded automatically via our API."
+  url: https://api.energy-charts.info/
+  # Per the /price documentation, only some zones are CC BY 4.0; among CZ's neighbours
+  # SK is "for private and internal use only", so it is left out. parse checks the
+  # licence_info of every response, so a zone whose licence changes fails the run.
+  licence: CC BY 4.0 (Bundesnetzagentur | SMARD.de, via Energy-Charts.info; attribution to Energy-Charts.info required) for AT, DE-LU, PL
+  redistribution: true
+http:
+  base_url: https://api.energy-charts.info
+  # Stated limit for /price: 2 requests per minute per client IP (burst 2), lowered
+  # dynamically under load; 429 carries Retry-After, which the client honours.
+  rate_limit_per_minute: 2
+  # A day without data yet: HTTP 404 with the fixed body "no content available".
+  not_published_status: [404]
+datasets:
+  dayahead_prices:
+    # The SDAC auction result for tomorrow is published around 12:45 CET; Energy-Charts
+    # takes it from SMARD, so the exact arrival time is not stated: try every hour.
+    # One run is 3 areas x 3 local days = 9 requests, 4.5 minutes at 2 per minute.
+    schedule: "15 * * * *"
+    timezone: Europe/Berlin            # DE-LU, AT and PL all deliver in CET/CEST
+    # Auction results are final once published; revisions are not documented
+    # (unknown). One day back covers many missed hourly runs.
+    lookback: P1D
+    lookahead: P1D                     # tomorrow's auction is the furthest ahead published
+    # One auction a day: about 24 h between new values, plus the unknown SMARD and
+    # Energy-Charts delay and the 1 h schedule, plus a margin.
+    freshness: P1DT6H
+    period_indexed: false              # UTC unix timestamps, no period numbers
+    series:
+      # Unit: the response says "EUR / MWh", the /price documentation "EUR/MWh".
+      # Bounds track the SDAC harmonised clearing price limits (-500..4000), as in
+      # sources/ote; raise them if the limits move.
+      - {area: DE-LU, variable: dayahead_price, unit: EUR/MWh, resolution: PT15M, min: -500, max: 4000}
+      - {area: AT, variable: dayahead_price, unit: EUR/MWh, resolution: PT15M, min: -500, max: 4000}
+      - {area: PL, variable: dayahead_price, unit: EUR/MWh, resolution: PT15M, min: -500, max: 4000}

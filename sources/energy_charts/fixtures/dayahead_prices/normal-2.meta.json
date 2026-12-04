@@ -1,0 +1,1 @@
+{"fetched_at": "2026-12-04T09:50:52.838916Z", "media_type": "application/json", "meta": {"bzn": "AT", "day": "2026-11-30"}, "recorded_for": "2026-11-30", "sha256": "81ee53317c009b324bc448db58f8266c847f7dc02992f1fedec0472e1ed4e674", "status": 200, "url": "https://api.energy-charts.info/price?bzn=AT&start=2026-11-30&end=2026-11-30"}

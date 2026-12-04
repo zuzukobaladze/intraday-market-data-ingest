@@ -1,0 +1,1 @@
+{"fetched_at": "2026-12-04T09:51:26.103062Z", "media_type": "application/json", "meta": {"bzn": "DE-LU", "day": "2026-10-25"}, "recorded_for": "2026-10-25", "sha256": "fa4f1288cbe9604442a43b7ac8387dae8e55dcd4ce36911d77bd3a2ef037c5c2", "status": 200, "url": "https://api.energy-charts.info/price?bzn=DE-LU&start=2026-10-25&end=2026-10-25"}
