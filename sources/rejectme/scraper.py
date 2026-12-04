@@ -1,6 +1,7 @@
 """Reference source. A real scraper has the same two methods per dataset: `fetch` gets
 bytes, `parse` turns bytes into observations. Keep them separate (see the why below)."""
 
+import urllib.request
 from collections.abc import Iterable
 from datetime import date
 
@@ -26,6 +27,7 @@ class Prices:
         #   yield client.get("/path", params={"date": str(day)}, meta={"day": str(day)})
         # This example builds its payload locally only because it must run offline.
         for day in window.local_days(TZ):
+            urllib.request.urlopen(f"https://example.invalid/prices?date={day}")
             # A day has 92, 96 or 100 periods; periods_in_day knows which. A day after
             # LAST_DAY gets the header only: the usual shape of a provider's "not
             # published yet" answer, recorded as the fixture `not-published`.
