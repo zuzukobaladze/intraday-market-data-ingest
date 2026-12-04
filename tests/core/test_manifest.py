@@ -262,3 +262,30 @@ def test_cron_fields_are_split_on_spaces_and_tabs_only(sep: str) -> None:
     """Go does not split on these; YAML rejects them, so test the validator itself."""
     with pytest.raises(ValueError, match="5-field"):
         TypeAdapter(Cron).validate_python(sep.join(["0", "*", "*", "*", "*"]))
+
+
+def test_not_published_status_defaults_to_empty_and_parses(tmp_path: Path) -> None:
+    path = write(tmp_path, VALID)
+    assert load_manifest(path).http.not_published_status == []
+    path.write_text(
+        VALID.replace("  auth:", "  not_published_status: [404, 410]\n  auth:")
+    )
+    assert load_manifest(path).http.not_published_status == [404, 410]
+
+
+@pytest.mark.parametrize(
+    ("status", "why"),
+    [
+        (200, "4xx"),
+        (302, "4xx"),
+        (503, "4xx"),
+        (401, "refused"),
+        (403, "refused"),
+        (429, "too many requests"),
+    ],
+)
+def test_not_published_status_is_a_4xx_that_means_nothing_else(
+    tmp_path: Path, status: int, why: str
+) -> None:
+    text = VALID.replace("  auth:", f"  not_published_status: [{status}]\n  auth:")
+    bad(tmp_path, text, why)

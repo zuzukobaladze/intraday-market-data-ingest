@@ -3,6 +3,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal
 
+import httpx
 import psycopg
 import pytest
 
@@ -187,6 +188,26 @@ def test_no_observations_is_empty(
     result = run(Fake([payload()], lambda r: []), conn, raw, client)
     assert (result.outcome, result.rows_parsed, result.rows_inserted) == ("empty", 0, 0)
     assert last_run(conn)[1] == "empty"
+
+
+def test_a_declared_not_published_status_is_an_empty_run_and_is_stored(
+    conn: psycopg.Connection, raw: FsRawStore
+) -> None:
+    spec = HttpSpec(
+        base_url="https://example.com",
+        rate_limit_per_minute=10,
+        not_published_status=[404],
+    )
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(404, content=b"no content available")
+
+    answer = httpx.MockTransport(respond)
+    with SourceClient(spec, transport=answer, now=lambda: T0 + timedelta(hours=1)) as c:
+        result = run(Fake([c.get("/p")], lambda r: []), conn, raw, c)
+    assert (result.outcome, result.rows_parsed, result.error) == ("empty", 0, None)
+    [(_, stored, _)] = raw.list("src", "ds", T0, T0 + timedelta(days=1))
+    assert (stored.status, stored.content) == (404, b"no content available")
 
 
 def test_second_payload_failing_parse_fails_run_and_keeps_raw(

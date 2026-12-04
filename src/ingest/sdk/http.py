@@ -42,6 +42,23 @@ def _http_url(value: str) -> str:
 HttpUrl = Annotated[str, AfterValidator(_http_url)]
 
 
+def _not_published_status(value: int) -> int:
+    if not 400 <= value < 500:
+        raise ValueError(
+            f"{value} is not a 4xx status: only a client error with a fixed, non-empty "
+            "body can mean 'not published yet'; other statuses are failures or retried"
+        )
+    if value in (401, 403, 429):
+        raise ValueError(
+            f"{value} never means 'not published yet': 401 and 403 mean the request "
+            "was refused, 429 means too many requests"
+        )
+    return value
+
+
+NotPublishedStatus = Annotated[int, AfterValidator(_not_published_status)]
+
+
 class HttpAuth(BaseModel):
     """Where a source's credential goes; its value is read from `secret_env`."""
 
@@ -62,6 +79,9 @@ class HttpSpec(BaseModel):
     rate_limit_per_minute: int = Field(gt=0)
     auth: HttpAuth | None = None
     secret_params: list[str] = []
+    # Statuses the provider answers for a period without data (e.g. 404 and a fixed
+    # body): returned as payloads for `parse` to judge, never retried.
+    not_published_status: list[NotPublishedStatus] = []
 
 
 class FetchError(Exception):
@@ -210,7 +230,7 @@ class SourceClient:
                 ) from None
             else:
                 status = response.status_code
-                if status < 300:
+                if status < 300 or status in self._spec.not_published_status:
                     return RawPayload(
                         content=response.content,
                         media_type=response.headers.get("Content-Type", "")

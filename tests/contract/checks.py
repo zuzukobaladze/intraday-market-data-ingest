@@ -314,13 +314,24 @@ def dataset_shows_a_not_published_answer(src: LoadedSource, ds: str) -> None:
         f"sources/{sid}/{ds} has no 'not-published' fixture, so nothing shows that "
         "parse returns nothing for the provider's 'nothing yet' answer, which every "
         "run whose window reaches past the latest published period gets. Run: "
-        f"{command} with a future day. If no future day gets a successful empty answer "
-        "(the provider answers with an error, or with values), stop and ask the "
-        "human. Never add an exemption."
+        f"{command} with a future day. If the provider answers a future day with an "
+        "error status and a fixed, non-empty body that means 'nothing yet' (e.g. 404 "
+        "and 'no content available'), declare that status in source.yaml as "
+        "http.not_published_status and record again. If it answers with values, or "
+        "with an error whose body is empty or not fixed, stop and ask the human. "
+        "Never add an exemption."
     )
     zone = ZoneInfo(src.manifest.datasets[ds].timezone)
+    declared = src.manifest.http.not_published_status
     for n in shown:
         payload, day = read_fixture(src.path, ds, n), _recorded(src, ds, n)
+        assert payload.status < 300 or payload.status in declared, (
+            f"sources/{sid}/{ds}: fixture '{n}' was recorded with HTTP "
+            f"{payload.status}, which source.yaml does not declare in "
+            "http.not_published_status, so every real run that gets this answer "
+            "fails with FetchError. Declare the status there again, or delete the "
+            f"fixture and its golden and record a future day: {command}"
+        )
         fetched = payload.fetched_at.astimezone(zone).date()
         assert day >= fetched, (
             f"sources/{sid}/{ds}: fixture '{n}' was recorded for {day}, before the day "
@@ -381,7 +392,8 @@ def every_fixture_has_raw_and_meta(src: LoadedSource, ds: str) -> None:
 
 
 def parse_rejects_non_payloads(src: LoadedSource, ds: str) -> None:
-    """An empty body and an HTML error page (both HTTP 200) must raise ParseError."""
+    """An empty body and an HTML error page must raise ParseError, with HTTP 200 and
+    with each status the manifest declares in `http.not_published_status`."""
     sid = src.manifest.id
     found = _payloads(src, ds)
     base = (
@@ -395,24 +407,38 @@ def parse_rejects_non_payloads(src: LoadedSource, ds: str) -> None:
             fetched_at=NOW,
         )
     )
-    for what, content in (("an empty body", b""), ("an HTML error page", HTML_ERROR)):
-        raw = base.model_copy(update={"content": content, "media_type": "text/html"})
-        try:
-            got = _parse(src, ds, raw)
-        except ParseError:
-            continue
-        except Exception as e:
-            raise AssertionError(
-                f"sources/{sid}/{ds}: parse raised {type(e).__name__} on {what} "
-                "(HTTP 200). Check first that the response is the document you expect "
-                "(its root element or header line) and raise ParseError otherwise."
-            ) from e
-        raise AssertionError(
-            f"sources/{sid}/{ds}: parse returned {len(got)} observations for {what} "
-            "(HTTP 200) instead of raising ParseError, so an outage would look like a "
-            "day without data. Check first that the response is the document you "
-            "expect (its root element or header line) and raise ParseError otherwise."
+    shape = (
+        "Check first that the response is the document you expect (its root element "
+        "or header line) and raise ParseError otherwise."
+    )
+    for status in (200, *src.manifest.http.not_published_status):
+        why = (
+            f"so an outage would look like a day without data. {shape}"
+            if status == 200
+            else f"so any {status} page (a mistyped URL, an outage) would look like "
+            "'not published yet'. Return nothing only for the provider's exact "
+            "'nothing yet' body, as recorded in the not-published fixture, and raise "
+            f"ParseError for any other body with HTTP {status}."
         )
+        for what, content in (
+            ("an empty body", b""),
+            ("an HTML error page", HTML_ERROR),
+        ):
+            update = {"content": content, "media_type": "text/html", "status": status}
+            raw = base.model_copy(update=update)
+            try:
+                got = _parse(src, ds, raw)
+            except ParseError:
+                continue
+            except Exception as e:
+                raise AssertionError(
+                    f"sources/{sid}/{ds}: parse raised {type(e).__name__} on {what} "
+                    f"(HTTP {status}). {shape}"
+                ) from e
+            raise AssertionError(
+                f"sources/{sid}/{ds}: parse returned {len(got)} observations for "
+                f"{what} (HTTP {status}) instead of raising ParseError, {why}"
+            )
 
 
 _NORMAL = re.compile(r"normal(-\d+)?")
