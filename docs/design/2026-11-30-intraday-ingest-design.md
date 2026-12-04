@@ -6,7 +6,8 @@
 > (~~like this~~) was wrong about the build. Part 1 built the core and the harness, part
 > 2 the cluster and the deployment, part 3 the other sources, the proof runs and the
 > documents ([plans](../plans/)). The [README](../../README.md) describes the system as
-> built. [Changes after approval](#changes-after-approval) lists every note.
+> built. [Changes after approval](#changes-after-approval) lists every note. The status
+> line below is the original.
 
 Status: draft for approval · 2026-11-30
 
@@ -169,8 +170,10 @@ definitions (area, variable, unit, resolution), value bounds, and a freshness ta
   only through the client the platform passes in (rate limiting, retries with backoff,
   identifying User-Agent, timeouts).
 - `parse(raw bytes) -> observations`. Pure: no network, no clock, no files.
-  > **Built differently (part 1):** The SDK also has `ParseError`. `parse` raises it for
-  > an error document, an empty body or an HTML error page, and the run fails. For a
+  > **Built differently (part 1):** `parse` takes the stored payload: the bytes, the
+  > status, and the `meta` that `fetch` wrote, all kept beside the raw payload, so a
+  > reparse still works. The SDK also has `ParseError`: `parse` raises it for an error
+  > document, an empty body or an HTML error page, and the run fails. For a
   > "not published yet" answer `parse` returns nothing, and the run is recorded as
   > `empty` ([`source.py`](../../src/ingest/sdk/source.py),
   > [record 4](../decisions/0004-fetch-parse-split-and-sdk-only-imports.md)).
@@ -192,12 +195,11 @@ source's own publication time. Naive datetimes are rejected. A shared helper con
    series and delivery time.
 5. Record the run (window, counts, outcome).
 
-> **Built differently (part 1), step 1:** The window runs from now minus `lookback` to
-> now plus `lookahead` (`scheduled_window` in [`runner.py`](../../src/ingest/runner.py)).
-
-> **Built differently (part 1), step 2:** Beside each payload a `.meta.json` holds the
-> URL, status, media type, fetch time, run kind, the source's own `meta` fields and the
-> SHA-256 of the content. A request body is not stored
+> **Built differently (part 1), steps 1 and 2:** The window runs from now minus
+> `lookback` to now plus `lookahead` (`scheduled_window` in
+> [`runner.py`](../../src/ingest/runner.py)). Beside each payload a `.meta.json` holds
+> the URL, status, media type, fetch time, run kind, the source's own `meta` fields and
+> the SHA-256 of the content; a request body is not stored
 > ([`rawstore.py`](../../src/ingest/rawstore.py)).
 
 > **Built differently (part 1), step 3:** No expected count is checked at run time.
@@ -206,7 +208,9 @@ source's own publication time. Naive datetimes are rejected. A shared helper con
 > rejects a payload whose fetch time is outside the run
 > ([`validate.py`](../../src/ingest/validate.py),
 > [`runner.py`](../../src/ingest/runner.py)). A day's full count is checked by the
-> contract on clock-change fixtures only ([`checks.py`](../../tests/contract/checks.py)).
+> contract on clock-change fixtures only, and only for datasets that are
+> `period_indexed` or split a day over several requests
+> ([`checks.py`](../../tests/contract/checks.py)).
 
 > **Built differently (part 1), step 4:** Only the value is compared, with the latest
 > stored row, and a row whose `known_at` is at or before that row's is dropped. Every
@@ -240,7 +244,7 @@ is the same code with an explicit date range, launched as a one-off Job.
   reference, run id. Key: series + `delivery_start` + `known_at`. Append-only in
   normal running.
 - `ingest_run`: one row per run, with kind `scheduled`, `backfill` or `reparse`.
-- Views: latest value per delivery time, ~~and value **as of** a given moment~~.
+- Views: latest value per delivery time, and value **as of** a given moment.
   > **Built differently (part 1):** `observation_latest` is a view; as-of is a function,
   > `observation_as_of(ts, include_backfilled)`. Of the visible rows of one period, the
   > one with the greatest `known_at` wins, also against a later publication time. This
@@ -269,7 +273,7 @@ Time semantics **[call]**:
 - A re-parse after a parser fix overwrites the rows from that payload (same key) and is
   recorded as a `reparse` run. This is the one case where history is rewritten.
   > **Built differently (part 1):** A reparse deletes the rows loaded from the payloads
-  > it reads, then writes every parsed row again with its original `known_at` (an
+  > it parses, then writes every parsed row again with its original `known_at` (an
   > upsert, not insert-if-changed). It skips a payload whose parse raises `ParseError`
   > and fails if all do ([`runner.py`](../../src/ingest/runner.py),
   > [record 3](../decisions/0003-insert-if-changed-and-reparse.md)).
@@ -300,10 +304,11 @@ stored in the unit and currency reported.
 | CI | GitHub Actions calling `make` targets, so any CI can run the same checks | **[call]** |
 
 > **Built differently (part 2), infrastructure as code:** Stage 2 creates three
-> namespaces: `cnpg-system` for the database operator, `ingest`, and `monitoring`
-> ([`main.tf`](../../deploy/terraform/platform/main.tf),
-> [`monitoring.tf`](../../deploy/terraform/platform/monitoring.tf)). Terraform's Helm
-> provider installs the releases; CI checks the chart with the Helm 4 CLI, pinned to
+> namespaces, because they are the charts' defaults: `cnpg-system` for the database
+> operator, `ingest`, and `monitoring`
+> ([part 2 plan](../plans/2026-12-02-part2-cluster-and-deploy.md), deviations;
+> [record 8](../decisions/0008-terraform-two-stages-and-rendered-jobs.md)).
+> Terraform's Helm provider installs the releases; CI checks the chart with the Helm 4 CLI, pinned to
 > 4.3.2 ([`deploy.yml`](../../.github/workflows/deploy.yml)).
 
 > **Built differently (parts 1 and 2), scheduling:** One CronJob per dataset of every
@@ -320,6 +325,13 @@ stored in the unit and currency reported.
 > at all. Alertmanager has no receiver
 > ([`alerts.yaml`](../../deploy/chart/ingest/templates/alerts.yaml),
 > [record 10](../decisions/0010-staleness-alerts-and-freshness.md)).
+
+> **Built differently (part 2), secrets:** Only source keys come from an untracked
+> variable (`source_secrets`, [`ingest.tf`](../../deploy/terraform/platform/ingest.tf)).
+> Terraform generates the object-store, exporter and Grafana passwords
+> (`random_password`), and the database operator generates the application's database
+> secret ([`objectstore.tf`](../../deploy/terraform/platform/objectstore.tf),
+> [`database.tf`](../../deploy/terraform/platform/database.tf)).
 
 `make up` creates everything. `make chaos` stops a worker node and shows ingestion
 continuing and the gap healing. Target footprint: 8 GB of memory.
@@ -504,9 +516,10 @@ Every note marked **Built differently**, by section:
   redaction is by the client.
 - 7.1: the manifest also has `lookahead`, `period_indexed` and
   `http.not_published_status`.
-- 7.1: the SDK has `ParseError`; "not published yet" makes `parse` return nothing.
-- 7.2, step 1: the window is now minus lookback to now plus lookahead.
-- 7.2, step 2: the payload metadata holds no request body.
+- 7.1: `parse` takes the stored payload (bytes, status, `meta`); the SDK has
+  `ParseError`; "not published yet" makes `parse` return nothing.
+- 7.2, steps 1 and 2: the window is now minus lookback to now plus lookahead; the
+  payload metadata holds no request body.
 - 7.2, step 3: no expected count at run time; other checks added.
 - 7.2, step 4: insert-if-changed compares the value only, drops older rows, and runs
   under a dataset lock.
@@ -518,15 +531,18 @@ Every note marked **Built differently**, by section:
   owner.
 - 7.3: reparse deletes, then upserts, and skips `ParseError` payloads.
 - 7.3: null also stands for an undefined placeholder (ČEPS's 0, waits for the owner).
-- 7.4: three namespaces; releases by Terraform's Helm provider; chart checked with
-  Helm 4.
+- 7.4: three namespaces, the charts' defaults; releases by Terraform's Helm provider;
+  chart checked with Helm 4.
 - 7.4: one CronJob per dataset, `podFailurePolicy` on exit code 3, a lock per dataset.
 - 7.4: alert rules are rendered per job, plus one for missing metrics; no alert
   receiver.
+- 7.4: only source keys come from an untracked variable; Terraform and the operator
+  generate the other secrets.
 - 7.5: secret scan, deployment checks and scope are CI jobs outside `make check`.
 - 7.5: import rules are a static allowlist lint, import-linter and banned-API.
 - 7.5: the determinism check also parses in child processes under other hash seeds.
-- 7.5: scope runs on `pull_request_target` and blocks only as a required check.
+- 7.5: scope runs on `pull_request_target` and blocks a merge only as a required check
+  or when a reviewer looks at it.
 - 7.5: agent constraints are a PreToolUse hook and a Stop hook that blocks once.
 - 7.5: no code owners; the advisory review runs locally.
 - 7.5: the proof run took two rounds.

@@ -330,8 +330,8 @@ redistributed. Energy-Charts and SMARD are CC BY 4.0.
 
 ## Known limits
 
-The complete list is in [`docs/known-limits.md`](docs/known-limits.md): 68 limits in
-four groups (harness 22, data 16, platform 21, CI 9). The ones that matter most:
+The complete list is in [`docs/known-limits.md`](docs/known-limits.md): 69 limits in
+four groups (harness 22, data 17, platform 21, CI 9). The ones that matter most:
 
 - **A shell command gets past the edit hook.** The hook sees only the edit tools; two
   proof sessions wrote files through the shell. The `scope` check in CI is the gate.

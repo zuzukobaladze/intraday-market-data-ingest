@@ -89,6 +89,8 @@ in the README.
   compared there. Next-day values were compared after a run instead. One recorded day
   of `system_imbalance` differs slightly from a figure on OTE's site, probably a later
   version; this is not settled.
+- **OTE.** All six clock-change fixtures are for 2026-10-25 (autumn). No spring
+  (23-hour) day is recorded for OTE; the 92-period day rests on the time helper's tests.
 - **ČEPS.** An estimated price of exactly 0 is stored as null, because ČEPS documents
   no meaning for 0. The raw payloads keep the zeros, so a reparse can restore them.
 - **ČEPS.** A minute timestamp is taken as the start of the minute (not documented).
