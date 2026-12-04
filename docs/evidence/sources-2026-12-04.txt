@@ -11,16 +11,23 @@ Commands are run from the repository root. KC is the stage-1 kubeconfig:
 
 1. Commit deployed
 
-$ git rev-parse HEAD
-afc5123ea7a7f9cfa6a2f2259d4cbf332cf00832
+The deployed commit afc5123 was merged into main as 4f73faf (pull request 17) after the
+deployment, with no change to its tree. Every git command below names fixed commits, so its
+output stays the same after later merges.
 
-$ git rev-parse main
+At deployment time, HEAD and main were (`git rev-parse HEAD`, `git rev-parse main`):
+afc5123ea7a7f9cfa6a2f2259d4cbf332cf00832
 61528e4895c7f323914134d348d6cbece8a5aacc
 
-afc5123 is main (61528e4) plus pull request 17 (branch part3-docs, open), which changes
-no runtime code:
+$ git log -1 --format='%h %p %s' 4f73faf
+4f73faf 61528e4 afc5123 Merge pull request #17 from zuzukobaladze/part3-docs
+$ git diff --stat afc5123 4f73faf          # prints nothing: same tree
+$
 
-$ git diff --name-only main HEAD | cut -d/ -f1-2 | sort -u
+afc5123 is main at deployment time (61528e4) plus pull request 17 (branch part3-docs), which
+changes no runtime code (no src/ or deploy/ path):
+
+$ git diff --name-only 61528e4 afc5123 | cut -d/ -f1-2 | sort -u
 .claude/skills
 .github/workflows
 AGENTS.md
@@ -81,7 +88,43 @@ smard-dayahead-generation-forecast   30 19,22 * * *   Europe/Berlin   false     
 
 LAST-SCHEDULE is <none> because the list was taken 7 s after the deployment finished.
 
-Per dataset (ingest list prints 9; 9 matching CronJobs, schedules equal, none suspended):
+ingest list reads the manifests sources/<id>/source.yaml; their schedules and time zones:
+
+$ git grep -E '^  [a-z_]+:( +#.*)?$|^    (schedule|timezone):' afc5123 \
+    -- 'sources/*/source.yaml' ':!sources/example' | sed -e 's/^afc5123:sources\///' -e 's/ *#.*//'
+ceps/source.yaml:  system_imbalance:
+ceps/source.yaml:    schedule: "*/15 * * * *"
+ceps/source.yaml:    timezone: Europe/Prague
+ceps/source.yaml:  activated_balancing_power:
+ceps/source.yaml:    schedule: "*/15 * * * *"
+ceps/source.yaml:    timezone: Europe/Prague
+ceps/source.yaml:  imbalance_price_estimate:
+ceps/source.yaml:    schedule: "*/15 * * * *"
+ceps/source.yaml:    timezone: Europe/Prague
+energy_charts/source.yaml:  dayahead_prices:
+energy_charts/source.yaml:    schedule: "15 * * * *"
+energy_charts/source.yaml:    timezone: Europe/Berlin
+ote/source.yaml:  ida_prices:
+ote/source.yaml:    schedule: "*/10 * * * *"
+ote/source.yaml:    timezone: Europe/Prague
+ote/source.yaml:  intraday_continuous:
+ote/source.yaml:    schedule: "*/5 * * * *"
+ote/source.yaml:    timezone: Europe/Prague
+ote/source.yaml:  dayahead_prices:
+ote/source.yaml:    schedule: "*/15 * * * *"
+ote/source.yaml:    timezone: Europe/Prague
+ote/source.yaml:  imbalance_settlement:
+ote/source.yaml:    schedule: "0 * * * *"
+ote/source.yaml:    timezone: Europe/Prague
+smard/source.yaml:  dayahead_generation_forecast:
+smard/source.yaml:    schedule: "30 19,22 * * *"
+smard/source.yaml:    timezone: Europe/Berlin
+
+$ git grep -n '^enabled' afc5123 -- sources/example/source.yaml
+afc5123:sources/example/source.yaml:6:enabled: false
+
+Each CronJob's schedule and time zone equal its manifest's above, and SUSPEND is false for all 9.
+Per dataset (ingest list prints 9; 9 matching CronJobs):
   ceps/system_imbalance                 CronJob ceps-system-imbalance                yes
   ceps/activated_balancing_power        CronJob ceps-activated-balancing-power       yes
   ceps/imbalance_price_estimate         CronJob ceps-imbalance-price-estimate        yes
@@ -91,28 +134,35 @@ Per dataset (ingest list prints 9; 9 matching CronJobs, schedules equal, none su
   ote/dayahead_prices                   CronJob ote-dayahead-prices                  yes
   ote/imbalance_settlement              CronJob ote-imbalance-settlement             yes
   smard/dayahead_generation_forecast    CronJob smard-dayahead-generation-forecast   yes
-The example source has `enabled: false` (sources/example/source.yaml), so ingest list leaves
-it out; its only CronJob is the suspended smoke probe probe-example-prices, which the smoke
-test above ran once as a Job. 10 CronJobs = 9 datasets + the probe. No mismatch.
+The example source has `enabled: false` (shown above), so ingest list leaves it out; its only
+CronJob is the suspended smoke probe probe-example-prices, which the smoke test above ran once
+as a Job. 10 CronJobs = 9 datasets + the probe. No mismatch.
 
 
 4. No source pull request changed deployment or CI
 
 d20ef09 is the merge of part 2 (pull request 1).
 
-$ git log --oneline d20ef09..HEAD -- deploy .github
+$ git log --oneline d20ef09..afc5123 -- deploy .github
 564a6e9 fix(ci): the secrets job judges the checked-out history, not every branch
 911b2c3 fix: paved-road gaps found by proof-run round 1
 f269d92 fix: review findings on the paved-road fixes
 fa6f5a3 fix: items parked by the part 2 review
 
-Each is a shared change; the pull request it came in by (first merge containing it):
-  564a6e9  pull request 17 (part3-docs, open; not in main)
-  911b2c3  pull request 5  (f183302, part3-friction-2)
-  f269d92  pull request 4  (df0f97c, part3-friction)
-  fa6f5a3  pull request 2  (a8e8c09, part3-prep)
+Each is a shared change; the pull request it came in by is the first merge containing it:
 
-$ git log --merges --oneline d20ef09^..HEAD
+$ git log --merges --ancestry-path --oneline 564a6e9..4f73faf | tail -1
+4f73faf Merge pull request #17 from zuzukobaladze/part3-docs
+$ git log --merges --ancestry-path --oneline 911b2c3..4f73faf | tail -1
+f183302 Merge pull request #5 from zuzukobaladze/part3-friction-2
+$ git log --merges --ancestry-path --oneline f269d92..4f73faf | tail -1
+df0f97c Merge pull request #4 from zuzukobaladze/part3-friction
+$ git log --merges --ancestry-path --oneline fa6f5a3..4f73faf | tail -1
+a8e8c09 Merge pull request #2 from zuzukobaladze/part3-prep
+
+564a6e9 was deployed from branch part3-docs and merged later as 4f73faf.
+
+$ git log --merges --oneline d20ef09^..afc5123
 61528e4 Merge pull request #7 from zuzukobaladze/proof/smard-2
 c33b2d7 Merge pull request #6 from zuzukobaladze/proof/energy-charts-2
 f183302 Merge pull request #5 from zuzukobaladze/part3-friction-2
@@ -144,7 +194,7 @@ printed nothing, and every changed path is under the one source folder:
 
 OTE has no source merge of its own: it came by its own commits, all before or in the part 2
 merge d20ef09, so it was already in the earlier deployment. Its commits touch only sources/ote/:
-  $ git log --oneline -- sources/ote
+  $ git log --oneline afc5123 -- sources/ote
   fa8d777 fix(ote): freshness is the longest gap between new values of one series
   8a91e28 fix(ote): imbalance bounds are a sanity guard until OTE's definitions are confirmed
   db9843d fix(ote): series names follow the naming rule (group D)
