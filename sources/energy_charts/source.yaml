@@ -20,7 +20,8 @@ http:
   not_published_status: [404]
 datasets:
   dayahead_prices:
-    # The SDAC auction result for tomorrow is published around 12:45 CET; Energy-Charts
+    # The SDAC auction result for tomorrow is published around 13:00 CET; the auction's
+    # gate closes at 12:00. Energy-Charts
     # takes it from SMARD, so the exact arrival time is not stated: try every hour.
     # One run is 3 areas x 3 local days = 9 requests, 4.5 minutes at 2 per minute.
     schedule: "15 * * * *"
