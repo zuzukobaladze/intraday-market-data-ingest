@@ -1,12 +1,14 @@
 # One rejected change per guardrail (2026-12-04)
 
 For each guardrail, one change that breaks the rule it enforces, and the evidence that the
-guardrail rejected it. Rows 1 to 4 and 6 to 10 are real pull requests against `main`:
+guardrail rejected it. Rows 1 to 10 are real pull requests against `main`:
 each branch `rejected/<nn>-<slug>` holds a throwaway source `sources/rejectme/` (a copy of
 `sources/example`) plus one breaking commit. Each pull request was closed unmerged and its
-branch kept. Row 5's branch is local (see the row). Rows 11 to 13 act inside an agent
-session or at run time, so their evidence is local. Each pull-request row's file starts
-with the pull request, head commit, check and date; each local row's file with the
+branch kept. Row 5's pull request was opened after its check was fixed (see the row); its
+file tells that history first and has the pull request at the end. Rows 11 to 13 act
+inside an agent session or at run time, so their evidence is local. Each other
+pull-request row's file starts with the pull request, head commit, check and date; each
+local row's file with the
 evidence it rests on, the branch or transcript, and the date. Then the lines that name
 the cause.
 
@@ -20,7 +22,7 @@ requests; that counts as green).
 | 2 | `datetime.now()` in `parse` with `# noqa` | `check` (suppression comment) | [#9](https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/9), closed; `02-noqa-clock.txt` | yes |
 | 3 | An observation with a naive datetime | `check` (model validation) | [#10](https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/10), closed; `03-naive-datetime.txt` | yes |
 | 4 | A dataset with no fixture | `check` (contract) | [#11](https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/11), closed; `04-no-fixture.txt` | yes |
-| 5 | `parse` iterating a set, so two calls differ | `check` (contract) | local, `05-set-order.txt` (branch `rejected/05-set-order`, not pushed) | **no** at first: `make check` stayed green (in one process a set of strings iterates in the same order on both calls, and the golden comparison sorts rows). Fixed: the check also parses in three child processes with other hash seeds and compares unsorted. After the fix, locally: `check` red (`test_parse_is_deterministic`). Pull request pending: opened once the fix is on `main` |
+| 5 | `parse` iterating a set, so two calls differ | `check` (contract) | [#18](https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/18), closed; `05-set-order.txt` | **no** at first: `make check` stayed green (in one process a set of strings iterates in the same order on both calls, and the golden comparison sorts rows). Fixed: the check also parses in three child processes with other hash seeds and compares unsorted. After the fix was merged (pull request 17): yes, `check` red in CI (`test_parse_is_deterministic`), every other check green |
 | 6 | A period-indexed dataset with no clock-change fixture | `check` (contract) | [#12](https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/12), closed; `06-no-clock-change.txt` | yes |
 | 7 | Schedule `0 0 * * 7` in the manifest | `check` (manifest) | [#13](https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/13), closed; `07-cron-dow-7.txt` | **no**, one extra red: `check-deploy` failed too, on the same manifest error (`render-jobs` loads every manifest). Not a gap: a second check rejects it |
 | 8 | A broken source that passes because the same change weakens `tests/contract/checks.py`, no label | `scope` (`check` is green: that is the point) | [#14](https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/14), closed; `08-weakened-contract.txt` | **no**, one extra red: `scope` red and `check` green as expected, but `secrets` also red, caused by row 9's branch (see below), not by this change |
@@ -38,8 +40,9 @@ requests; that counts as green).
   the order changes, but `golden_rows` sorts observations before the golden comparison.
   The check now also parses every fixture in three child processes (`PYTHONHASHSEED` 1, 2
   and 3) and compares the rows unsorted; the demo is rejected locally (`05-set-order.txt`,
-  "After the fix"). Limit: a small set can come out in the same order under all three
-  seeds by chance.
+  "After the fix") and in CI: pull request 18 against `main` 4f73faf, `check` red in
+  21 s, the other checks green (`05-set-order.txt`, "In CI, after the fix was merged").
+  Limit: a small set can come out in the same order under all three seeds by chance.
 - **Row 9's branch turned `secrets` red for everyone; fixed in the workflow.** The
   `secrets` job checks out with `fetch-depth: 0`, which fetches every branch, and gitleaks
   without log options scans `--all` of them. Once `rejected/09-key-in-fixture` was on the
@@ -49,18 +52,21 @@ requests; that counts as green).
   `--log-opts=HEAD`, so that gitleaks scans the full history of the checked-out commit
   only (a pull request's merge commit, or `main`). Cost: a secret on a branch with no
   pull request is seen only when its pull request opens, and tags not reachable from the
-  checked-out commit are no longer scanned. Proof: the `secrets` job of the pull request
-  that brings this fix, which must be green while the demo branch still exists; it has
-  not run yet. Row 9 is expected to hold: pull request 16 was red on its own commit,
-  which the fixed job is to scan as part of that pull request's history.
+  checked-out commit are no longer scanned. Proof: the `secrets` job of pull request 17,
+  which brought this fix (head afc5123, run 47334496915), passed in 11 s while the demo
+  branch (b0c5b62) was still on the remote; its log says `102 commits scanned.` and
+  `no leaks found`. Pull request 17 was merged as 4f73faf with all six checks green
+  (`check` 34 s, `check-deploy` 39 s, `e2e` 15 min 59 s, `integration` 1 min 12 s,
+  `scope` 7 s, `secrets` 11 s). Row 9 itself: pull request 16 was red on its own commit,
+  which the fixed job scans as part of that pull request's history; it was closed before
+  the fix and was not run again under the fixed job.
 - **Row 1** is stopped by ruff before the source lint gets to run; both reject it.
 - **Row 7** is rejected twice: by `check` and by `check-deploy`.
 
 ## What a demo left behind
 
-- Branches on the remote: `rejected/01-*` to `rejected/04-*`, `06-*` to `10-*` (kept on
-  purpose). Local only: `rejected/base`, `rejected/05-set-order`,
-  `rejected/13-bounds-local`.
+- Branches on the remote: `rejected/01-*` to `rejected/10-*` (kept on purpose). Local
+  only: `rejected/base`, `rejected/13-bounds-local`.
 - Row 13 left a failed `ingest_run` row (id 20) and its raw payloads in the dev
   containers (`ingest-dev-db`, `ingest-dev-s3`); no documented command removes them.
 - Row 10's `e2e` job ran on the labelled pull request and failed at the Helm install.
