@@ -395,11 +395,11 @@ continuing and the gap healing. Target footprint: 8 GB of memory.
 during a source change, and a hook that will not let the agent finish with failing
 checks.~~
 
-> **Built differently (part 1):** A PreToolUse hook
+> **Built differently (parts 1 and 3):** A PreToolUse hook
 > ([`guard_paths.py`](../../.claude/hooks/guard_paths.py)) blocks the edit tools outside
 > `sources/<id>/`. It guides and is not a gate: a shell command can write any file, and
-> with the maintainer override on it allows every path, `.claude/` included, which is an
-> open owner decision ([README](../../README.md#open-decisions)). A Stop hook
+> with the maintainer override on it allows every path except `.claude/`, which only a
+> human edits, with or without the override. A Stop hook
 > ([`check_before_stop.py`](../../.claude/hooks/check_before_stop.py)) runs `make check`
 > when a session with uncommitted work tries to finish, and blocks once per turn, so a
 > session can still end with failing checks
@@ -543,7 +543,8 @@ Every note marked **Built differently**, by section:
 - 7.5: the determinism check also parses in child processes under other hash seeds.
 - 7.5: scope runs on `pull_request_target` and blocks a merge only as a required check
   or when a reviewer looks at it.
-- 7.5: agent constraints are a PreToolUse hook and a Stop hook that blocks once.
+- 7.5: agent constraints are a PreToolUse hook, which blocks `.claude/` also under the
+  override, and a Stop hook that blocks once.
 - 7.5: no code owners; the advisory review runs locally.
 - 7.5: the proof run took two rounds.
 - 7.5: three prompts in round 1, two in round 2.

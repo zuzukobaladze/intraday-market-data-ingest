@@ -12,7 +12,7 @@ HOOKS = Path(__file__).resolve().parents[2] / ".claude" / "hooks"
 
 
 def run(
-    script: str, payload: dict[str, object], cwd: Path, **env: str
+    script: str, payload: dict[str, object] | str, cwd: Path, **env: str
 ) -> subprocess.CompletedProcess[str]:
     base = {
         k: v
@@ -22,7 +22,7 @@ def run(
     base["CLAUDE_PROJECT_DIR"] = str(cwd)
     return subprocess.run(
         [sys.executable, str(HOOKS / script)],
-        input=json.dumps(payload),
+        input=payload if isinstance(payload, str) else json.dumps(payload),
         capture_output=True,
         text=True,
         cwd=cwd,
@@ -184,3 +184,64 @@ def test_guard_dot_claude_is_case_insensitive_and_root_is_blocked(
 ) -> None:
     (repo / ".gitignore").write_text(".CLAUDE/\n.Claude/\n")
     assert guard(repo, rel).returncode == 2
+
+
+def assert_dot_claude_message(r: subprocess.CompletedProcess[str]) -> None:
+    assert r.returncode == 2
+    assert "Only a human edits .claude/" in r.stderr
+    assert "to the human as a patch" in r.stderr
+
+
+@pytest.mark.parametrize(
+    "rel",
+    [
+        ".claude/settings.local.json",
+        ".claude/hooks/guard_paths.py",
+        ".claude/skills/add-source/SKILL.md",
+        ".CLAUDE/settings.json",
+    ],
+)
+def test_guard_blocks_dot_claude_also_under_the_override(repo: Path, rel: str) -> None:
+    # Only a human edits .claude/: the hooks, the override's settings, the skill.
+    assert_dot_claude_message(guard(repo, rel, INGEST_SHARED_CHANGE="1"))
+
+
+def test_guard_dot_claude_message_without_the_override(repo: Path) -> None:
+    assert_dot_claude_message(guard(repo, ".claude/settings.json"))
+
+
+@pytest.mark.parametrize("rel", ["src/x.py", "docs/x.md", "sources/a/source.yaml"])
+def test_guard_override_still_allows_shared_paths(repo: Path, rel: str) -> None:
+    assert guard(repo, rel, INGEST_SHARED_CHANGE="1").returncode == 0
+
+
+def test_guard_override_still_fails_open(
+    repo: Path, tmp_path_factory: pytest.TempPathFactory
+) -> None:
+    outside = tmp_path_factory.mktemp("elsewhere") / ".claude" / "settings.json"
+    assert guard(repo, outside, INGEST_SHARED_CHANGE="1").returncode == 0
+    for malformed in ("not json", "[]"):
+        r = run("guard_paths.py", malformed, repo, INGEST_SHARED_CHANGE="1")
+        assert r.returncode == 0
+
+
+@pytest.mark.parametrize("key", ["file_path", "notebook_path"])
+def test_guard_blocks_dot_claude_for_both_path_keys_under_the_override(
+    repo: Path, key: str
+) -> None:
+    payload: dict[str, object] = {
+        "cwd": str(repo),
+        "tool_input": {key: str(repo / ".claude" / "x.ipynb")},
+    }
+    assert_dot_claude_message(
+        run("guard_paths.py", payload, repo, INGEST_SHARED_CHANGE="1")
+    )
+
+
+def test_guard_override_resolves_into_dot_claude(repo: Path) -> None:
+    (repo / ".claude").mkdir()
+    (repo / "sources" / "a" / "link").symlink_to(Path("../../.claude"))
+    for rel in ("sources/a/link/settings.json", "sources/a/../../.claude/x.json"):
+        assert_dot_claude_message(guard(repo, rel, INGEST_SHARED_CHANGE="1"))
+    # The project root itself is not under .claude/: unchanged, allowed.
+    assert guard(repo, ".", INGEST_SHARED_CHANGE="1").returncode == 0

@@ -39,7 +39,9 @@ uncommitted and untracked files.
 NotebookEdit tools. It blocks an edit outside `sources/<id>/` with a message that says
 what to do instead. It allows paths that git ignores, except anything under `.claude/`.
 A maintainer starts a session with `INGEST_SHARED_CHANGE=1` for shared work; the hook
-checks that first and then allows every path. A Stop hook
+then allows every path except `.claude/`, which it blocks with or without the override:
+only a human edits `.claude/`, and an agent gives such a change to the human as a patch.
+A Stop hook
 ([`check_before_stop.py`](../../.claude/hooks/check_before_stop.py)) runs `make check`
 once when a session tries to end with uncommitted work.
 
@@ -60,15 +62,13 @@ brand-new worktree).
 - The label is a standing approval: later pushes to a labelled pull request run `e2e`
   without a new review.
 - The hook sees only the edit tools; a shell command can write any file, and two proof
-  sessions did. With the override on, it allows every path, `.claude/` included. It
+  sessions did. With the override on, it allows every path except `.claude/`. It
   also allows git-ignored paths and paths outside the project directory, and fails open
   on malformed input. The Stop hook blocks only once per turn. CI is the gate
   ([known limits](../known-limits.md), Harness, CI).
 
 ## When to revisit
 
-- **Open owner decision:** whether the hook should always block `.claude/`, also with
-  the override on (README, Open decisions).
 - The repository moves to a plan or host where `scope` can be a required check: make it
   one.
 - More than one maintainer: add code owners for `src/`, `tests/`, `deploy/`, `.github/`

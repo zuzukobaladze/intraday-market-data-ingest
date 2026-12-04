@@ -2,13 +2,16 @@
 
 Reads the hook JSON on stdin; exits 2 with a message on stderr to block the edit. It
 mirrors the CI scope check (`src/ingest/devtools/scope.py`): only `sources/<id>/...`
-is allowed, plus paths git ignores (they cannot enter a pull request), except
-anything under .claude/.
+is allowed, plus paths git ignores (they cannot enter a pull request). A maintainer
+session with INGEST_SHARED_CHANGE=1 may edit any path. Nothing under .claude/ is ever
+allowed, with or without the override: only a human edits the hooks, the settings and
+the skill.
 
 Honest limits: this guides an agent and stops accidents. It only sees the file-editing
-tools; a shell command can still write any file. It fails open on malformed input by
-design. The gate is the scope workflow in CI, which reports on every pull request; it
-blocks a merge only if the repository marks it a required status check.
+tools; a shell command can still write any file, also under .claude/. It fails open on
+malformed input and on paths outside the project directory by design. The gate is the
+scope workflow in CI, which reports on every pull request; it blocks a merge only if
+the repository marks it a required status check.
 """
 
 import json
@@ -28,6 +31,12 @@ INGEST_SHARED_CHANGE=1). Do not edit shared code, tests, CI or config to get a c
 green. If the shared contract seems wrong, stop and tell the human what you tried.
 """
 
+DOT_CLAUDE_MESSAGE = """\
+Blocked: {path} is under .claude/ (hooks, settings, skills).
+Only a human edits .claude/, also in a session with INGEST_SHARED_CHANGE=1. Give the
+change to the human as a patch file to apply.
+"""
+
 
 def is_ignored(root: Path, path: Path) -> bool:
     try:
@@ -42,8 +51,7 @@ def is_ignored(root: Path, path: Path) -> bool:
 
 
 def main() -> int:
-    if os.environ.get("INGEST_SHARED_CHANGE") == "1":
-        return 0
+    shared_change = os.environ.get("INGEST_SHARED_CHANGE") == "1"
     try:
         data = json.load(sys.stdin)
         tool_input = data.get("tool_input") or {}
@@ -58,15 +66,19 @@ def main() -> int:
     if not path.is_relative_to(root):
         return 0
     rel = path.relative_to(root)
+    # Also under the override: .claude/ holds the hooks and the override itself.
+    if rel.parts and rel.parts[0].casefold() == ".claude":
+        print(DOT_CLAUDE_MESSAGE.format(path=rel), file=sys.stderr)
+        return 2
+    if shared_change:
+        return 0
     if (
         len(rel.parts) >= 3
         and rel.parts[0] == "sources"
         and SOURCE_ID.fullmatch(rel.parts[1])
     ):
         return 0
-    # Never under .claude/: settings.local.json is often git-ignored and holds the
-    # override.
-    if rel.parts and rel.parts[0].casefold() != ".claude" and is_ignored(root, path):
+    if rel.parts and is_ignored(root, path):
         return 0
     print(MESSAGE.format(path=rel), file=sys.stderr)
     return 2

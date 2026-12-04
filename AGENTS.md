@@ -60,7 +60,7 @@ Each rule has a reason and the check that enforces it.
 
 For maintainers only. Anything outside `sources/<id>/`, including `docs/` and this file, is a shared change. Put the label `shared-change` on the pull request, or the scope workflow fails. Run `make test-integration` too (needs `make db`); CI runs it.
 
-The edit hook (`.claude/hooks/guard_paths.py`) blocks edits outside `sources/<id>/` unless the session has `INGEST_SHARED_CHANGE=1`, set by a maintainer in the git-ignored `.claude/settings.local.json` (the hook never lets an agent write under `.claude/`). The hooks guide an agent and stop accidents; shell commands can still write files, and project hooks run only after you accept Claude Code's workspace trust prompt.
+The edit hook (`.claude/hooks/guard_paths.py`) blocks edits outside `sources/<id>/` unless the session has `INGEST_SHARED_CHANGE=1`, set by a maintainer in the git-ignored `.claude/settings.local.json` (the hook never lets an agent write under `.claude/`, also with the override; a change there goes to the human as a patch). The hooks guide an agent and stop accidents; shell commands can still write files, and project hooks run only after you accept Claude Code's workspace trust prompt.
 
 The gate is `.github/workflows/scope.yml`, run from the base branch so a pull request cannot edit its own judge. It always reports; it blocks a merge only if the repository marks it a required status check (depends on the hosting plan) or a reviewer looks at it.
 

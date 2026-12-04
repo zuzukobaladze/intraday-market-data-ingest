@@ -82,7 +82,7 @@ folder, and no source pull request changed `deploy/` or `.github/`
 | Layer | What it does | Its limit |
 |---|---|---|
 | [`AGENTS.md`](AGENTS.md) and the `add-source` skill | The path, the rules with their reasons, and when to stop and ask. | Written rules. The layers below do not depend on them being read. |
-| Edit hook ([`guard_paths.py`](.claude/hooks/guard_paths.py)) | Blocks an edit outside `sources/<id>/` in an agent session ([canary record][canary]). A maintainer turns it off for shared work. | It guides. A shell command can still write any file. With the override on it allows every path. |
+| Edit hook ([`guard_paths.py`](.claude/hooks/guard_paths.py)) | Blocks an edit outside `sources/<id>/` in an agent session ([canary record][canary]). A maintainer turns it off for shared work. | It guides. A shell command can still write any file. With the override on it allows every path except `.claude/`. |
 | Stop hook ([`check_before_stop.py`](.claude/hooks/check_before_stop.py)) | Runs `make check` when a session tries to finish with uncommitted work, and sends the failure back to the agent. | It blocks once. A session can still end with failing checks. |
 | `make check` | Import allowlist for sources, no suppression comments, banned network and clock calls, contract tests with sockets disabled. | Static checks raise the bar; they are not a sandbox. |
 | CI | `check`, `integration`, `secrets`, `check-deploy`, and `scope`, which runs from the base branch so a pull request cannot edit its own judge. A change outside one source folder needs the `shared-change` label, which also starts `e2e` (the whole system on `kind`, with the chaos test). | `scope` always reports. It blocks a merge only if the repository makes it a required check, or a reviewer looks at it. |
@@ -335,8 +335,9 @@ four groups (harness 22, data 17, platform 21, CI 9). The ones that matter most:
 
 - **A shell command gets past the edit hook.** The hook sees only the edit tools; two
   proof sessions wrote files through the shell. The `scope` check in CI is the gate.
-- **With the maintainer override on, the hook allows every path**, `.claude/` included
-  (see Open decisions).
+- **`.claude/` is protected from the edit tools only.** The hook blocks an agent's edits
+  there also with the maintainer override on; a shell command can still write under
+  `.claude/`.
 - **The source lint is static.** Deliberate effort can evade it; review and `scope` remain.
 - **Source code runs with the database owner role** and the object-store credentials in
   its environment. The lint and review are the only wall.
@@ -377,10 +378,6 @@ These wait for the owner. Each has a safe default in place.
   week ended; the advisory review suggests about sixteen days.
 - **Energy-Charts empty arrays.** Whether such a 200 answer should fail the run.
   Closing it is a source change of its own.
-- **The edit hook and `.claude/`.** Without the override the hook never lets an agent
-  write there. With the override on it allows every path; then only a working rule
-  protects the skill and the hooks (agents prepare a patch, the owner applies it).
-  Whether the hook should always block `.claude/` is open.
 
 ## Production gap
 

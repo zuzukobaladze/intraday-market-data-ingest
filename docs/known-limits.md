@@ -10,10 +10,9 @@ in the README.
   command can write any file. Seen in the proof runs: research files under `/tmp`, and
   one session that edited its own source through the shell. The `scope` check in CI is
   the gate.
-- The edit hook allows every path, `.claude/` included, when the maintainer override is
-  on: the override is checked first. Without the override it never lets an agent write
-  under `.claude/`. Whether the hook should protect `.claude/` in a maintainer session
-  too is an open decision (README).
+- The edit hook blocks an agent's edits under `.claude/` also with the maintainer
+  override on, but it covers the edit tools only: a shell command can still write under
+  `.claude/`, the hooks and the override's settings file included.
 - The edit hook allows paths that git ignores (not `.claude/`), so an agent can change
   `.venv/` or `.env` and falsify a local `make check`. CI is the gate.
 - The maintainer override is an environment variable. A user-level
