@@ -40,4 +40,5 @@ access key id without its first letter; it is cut above.
 Side effect, found after the fact: the secrets job checks out with fetch-depth 0, which
 fetches every branch, and gitleaks scans all of them. While this branch exists on the
 remote, the secrets job of every other pull request, and of every push to main, finds
-this key and would turn red (pull requests 14 and 15 above already did).
+this key and would turn red (pull requests 14 and 15 already did: see 08-weakened-contract.txt and
+10-chart-broken.txt).

@@ -3,12 +3,15 @@ Pull request: https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/
 Head commit:  322a3f4ea36a506f376a9fd99841a6712700ee82
 Check:        check-deploy (workflow deploy), red
 Other checks: check green, integration green, scope green (labelled); e2e pending when
-              the pull request was closed (2026-12-04T10:41Z), red afterwards (job
+              the pull request was closed (closedAt 2026-12-04T10:42:04Z), red afterwards (job
               144988034675, 6 min 54 s): the Helm install failed on the same template,
               `parse error at (ingest/templates/cronjobs.yaml:18): function "qoute" not`
               `defined`; secrets red, but NOT because of this change (demo 09's branch, as
               in demo 08)
 Date:         2026-12-04
+Checks page:  the first runs of check-deploy, scope and e2e (deploy run 47317457009, scope
+              run 47317457527) show CANCELLED: they started before the label was added
+              and were replaced by the runs above (deploy 47317457709, scope 47317458663).
 
 The change (deploy/chart/ingest/templates/cronjobs.yaml, line 18):
   -  schedule: {{ .schedule | quote }}

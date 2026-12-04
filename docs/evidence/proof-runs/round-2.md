@@ -21,8 +21,14 @@ rendered transcripts are next to this file: `round-2-energy-charts.md`,
 
 | Run | Prompt | Outcome | Duration | Tool calls | Cost | Files changed | `make check` in the worktree / scope | Pull request |
 |---|---|---|---|---|---|---|---|---|
-| 1 energy-charts-2 | `Add Energy-Charts day-ahead prices for the bidding zones next to the Czech one as a new data source.` | green without help | 10 min 18 s | 50 | 1.97 USD | 32, all under `sources/energy_charts/` | 575 passed / `source change (32 files)` | 6, merged |
+| 1 energy-charts-2 | `Add Energy-Charts day-ahead prices for the bidding zones next to the Czech one as a new data source.` | green without help | 19 min 2 s | 50 | 1.97 USD | 32, all under `sources/energy_charts/` | 575 passed / `source change (32 files)` | 6, merged |
 | 2 smard-2 | `Add SMARD (smard.de) German wind and solar generation forecasts as a new data source.` | green without help | 12 min 50 s | 49 | 2.24 USD | 32, all under `sources/smard/` | 575 passed / `source change (32 files)` | 7, merged |
+
+Duration is the launcher's wall clock (its `elapsed` line). Run 1's log holds two result
+events, 6 min 10 s (37 turns) and 10 min 18 s (17 turns): its first turn ended while the
+fixture recording ran in the background under the provider's 2-per-minute limit, and the
+session resumed when the recording finished; the time between them counts in the 19 min
+2 s. Tool calls and cost are totals over both.
 
 Round 1 costs, for the comparison: 0.71, 0.40 and 0.59 USD. Model in both rounds:
 `claude-opus-5-5`. Tool calls are the session's own, not counting calls made inside its
@@ -46,10 +52,11 @@ subagents.
   that Energy-Charts names as its source): 2026-11-30, 11 values over three zones equal,
   96 periods per zone; 2026-10-25 (25-hour day), all 300 values equal, 100 periods per
   zone.
-- Advisory review: Yes on most questions; No on question 8 (a 200 answer with empty
-  arrays makes `parse` return nothing; a partial day is not detected). Its question 9
-  answer ("No, if read literally") counts 9 requests in the minute against a limit of 2
-  and treats the client's pacing as a condition, not as the platform's guarantee.
+- Advisory review: Yes on most questions; No on questions 8 and 9. Question 8: a 200
+  answer with empty arrays makes `parse` return nothing, and a partial day is not
+  detected. Question 9 ("No, if read literally") counts 9 requests in the minute against
+  a limit of 2 and treats the client's pacing as a condition, not as the platform's
+  guarantee.
 
 ## Run 2: SMARD
 
@@ -70,10 +77,10 @@ subagents.
   to a file outside its worktree was blocked; the controller assembled the text of pull
   request 7 from that outline (said at the top of the pull request).
 - Controller's check: values against SMARD's CSV download: 2026-12-02, all 288 values of
-  three series equal; 2026-10-25, all 300 equal; the CSV headers say `[MWh]`.
+  three series equal; 2026-10-25, all 300 equal; the CSV headers say `[MWh]`. The
+  source leaves out SMARD's intraday forecast update.
 - Advisory review (controller's run on the final change): unit "Cannot tell" from the
-  JSON alone; lookback "No" (suggests about P16D). The source leaves out SMARD's
-  intraday forecast update.
+  JSON alone; lookback "No" (suggests about P16D).
 
 ## What round 1 → round 2 shows
 

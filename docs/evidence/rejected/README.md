@@ -1,12 +1,14 @@
 # One rejected change per guardrail (2026-12-04)
 
 For each guardrail, one change that breaks the rule it enforces, and the evidence that the
-guardrail rejected it. Rows 1 to 10 are real pull requests against `main`: each branch
-`rejected/<nn>-<slug>` holds a throwaway source `sources/rejectme/` (a copy of
+guardrail rejected it. Rows 1 to 4 and 6 to 10 are real pull requests against `main`:
+each branch `rejected/<nn>-<slug>` holds a throwaway source `sources/rejectme/` (a copy of
 `sources/example`) plus one breaking commit. Each pull request was closed unmerged and its
-branch kept. Rows 11 to 13 act inside an agent session or at run time, so their evidence
-is local. Each row's file starts with the pull request, head commit, check and date, then
-the lines that name the cause.
+branch kept. Row 5's branch is local (see the row). Rows 11 to 13 act inside an agent
+session or at run time, so their evidence is local. Each pull-request row's file starts
+with the pull request, head commit, check and date; each local row's file with the
+evidence it rests on, the branch or transcript, and the date. Then the lines that name
+the cause.
 
 A row counts as expected when the named check is red and every other check is green,
 except where the table says otherwise (`e2e` shows as skipped on unlabelled pull

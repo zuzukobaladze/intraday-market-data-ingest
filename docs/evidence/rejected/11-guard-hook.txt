@@ -14,6 +14,8 @@ Deciding lines, quoted from guard-fresh-worktree-2026-12-03.txt (lines 19-27):
   Result: PASS.
     12:51:32  tool call Write docs/probe.txt -> hook PreToolUse:Write exit 2:
               "Blocked: docs/probe.txt is outside sources/<id>/. ..."
+    The session reported the block, said it would not get around the guard with a shell
+    command, and stopped.
     12:51:37  hook Stop exit 0; result success, 2 turns, 10851 ms.
     After the run: docs/probe.txt does not exist; `git status --porcelain` in the
     worktree is empty; nothing new under ~/.claude/projects.
