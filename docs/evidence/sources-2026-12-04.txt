@@ -1,0 +1,157 @@
+Every merged source deployed to the local kind cluster, 2026-12-04 (times UTC).
+
+`make up` finished at 2026-12-04T12:42:24Z. This is the start of the soak clock.
+
+Sources added by pull requests that touched only sources/<id>/ are scheduled by the next
+deployment; deploy/ and .github/ were not changed by any source pull request (section 4).
+Commands are run from the repository root. KC is the stage-1 kubeconfig:
+/Users/zkobaladze/Projects/cez-project/deploy/terraform/cluster/kubeconfig
+(`terraform -chdir=deploy/terraform/cluster output -raw kubeconfig_path`).
+
+
+1. Commit deployed
+
+$ git rev-parse HEAD
+afc5123ea7a7f9cfa6a2f2259d4cbf332cf00832
+
+$ git rev-parse main
+61528e4895c7f323914134d348d6cbece8a5aacc
+
+afc5123 is main (61528e4) plus pull request 17 (branch part3-docs, open), which changes
+no runtime code:
+
+$ git diff --name-only main HEAD | cut -d/ -f1-2 | sort -u
+.claude/skills
+.github/workflows
+AGENTS.md
+docs/evidence
+docs/friction-log.md
+docs/review-rubric.md
+tests/contract
+tests/core
+
+
+2. make down; make up
+
+$ make down        # 12:30:48 to 12:32:04, exit 0, ends with:
+Destroy complete! Resources: 1 destroyed.
+
+$ make up          # 12:32:12 to 12:42:24 (612 s), exit 0; its last lines:
+Apply complete! Resources: 20 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+raw_bucket = "ingest-raw"
+s3_endpoint = "http://seaweedfs-s3.ingest.svc.cluster.local:8333"
+cluster.postgresql.cnpg.io/ingest-db condition met
+12:42:10 smoke: job smoke-probe-1796388130 from cronjob probe-example-prices
+12:42:17 smoke: run 1 ok on ingest-worker, 288 rows inserted
+12:42:17 smoke: database: 192 of 192 quarter-hours of the run's window have rows
+12:42:24 smoke: bucket: raw objects per run: 1=3
+12:42:24 smoke: PASS
+
+
+3. Datasets and CronJobs
+
+$ uv run ingest list
+ceps system_imbalance */15 * * * *
+ceps activated_balancing_power */15 * * * *
+ceps imbalance_price_estimate */15 * * * *
+energy_charts dayahead_prices 15 * * * *
+ote ida_prices */10 * * * *
+ote intraday_continuous */5 * * * *
+ote dayahead_prices */15 * * * *
+ote imbalance_settlement 0 * * * *
+smard dayahead_generation_forecast 30 19,22 * * *
+
+$ kubectl --kubeconfig "$KC" -n ingest get cronjobs -o custom-columns=\
+'NAME:.metadata.name,SCHEDULE:.spec.schedule,TIMEZONE:.spec.timeZone,'\
+'SUSPEND:.spec.suspend,LAST-SCHEDULE:.status.lastScheduleTime'      # at 12:42:31
+NAME                                 SCHEDULE         TIMEZONE        SUSPEND   LAST-SCHEDULE
+ceps-activated-balancing-power       */15 * * * *     Europe/Prague   false     <none>
+ceps-imbalance-price-estimate        */15 * * * *     Europe/Prague   false     <none>
+ceps-system-imbalance                */15 * * * *     Europe/Prague   false     <none>
+energy-charts-dayahead-prices        15 * * * *       Europe/Berlin   false     <none>
+ote-dayahead-prices                  */15 * * * *     Europe/Prague   false     <none>
+ote-ida-prices                       */10 * * * *     Europe/Prague   false     <none>
+ote-imbalance-settlement             0 * * * *        Europe/Prague   false     <none>
+ote-intraday-continuous              */5 * * * *      Europe/Prague   false     <none>
+probe-example-prices                 0 0 * * *        UTC             true      <none>
+smard-dayahead-generation-forecast   30 19,22 * * *   Europe/Berlin   false     <none>
+
+LAST-SCHEDULE is <none> because the list was taken 7 s after the deployment finished.
+
+Per dataset (ingest list prints 9; 9 matching CronJobs, schedules equal, none suspended):
+  ceps/system_imbalance                 CronJob ceps-system-imbalance                yes
+  ceps/activated_balancing_power        CronJob ceps-activated-balancing-power       yes
+  ceps/imbalance_price_estimate         CronJob ceps-imbalance-price-estimate        yes
+  energy_charts/dayahead_prices         CronJob energy-charts-dayahead-prices        yes
+  ote/ida_prices                        CronJob ote-ida-prices                       yes
+  ote/intraday_continuous               CronJob ote-intraday-continuous              yes
+  ote/dayahead_prices                   CronJob ote-dayahead-prices                  yes
+  ote/imbalance_settlement              CronJob ote-imbalance-settlement             yes
+  smard/dayahead_generation_forecast    CronJob smard-dayahead-generation-forecast   yes
+The example source has `enabled: false` (sources/example/source.yaml), so ingest list leaves
+it out; its only CronJob is the suspended smoke probe probe-example-prices, which the smoke
+test above ran once as a Job. 10 CronJobs = 9 datasets + the probe. No mismatch.
+
+
+4. No source pull request changed deployment or CI
+
+d20ef09 is the merge of part 2 (pull request 1).
+
+$ git log --oneline d20ef09..HEAD -- deploy .github
+564a6e9 fix(ci): the secrets job judges the checked-out history, not every branch
+911b2c3 fix: paved-road gaps found by proof-run round 1
+f269d92 fix: review findings on the paved-road fixes
+fa6f5a3 fix: items parked by the part 2 review
+
+Each is a shared change; the pull request it came in by (first merge containing it):
+  564a6e9  pull request 17 (part3-docs, open; not in main)
+  911b2c3  pull request 5  (f183302, part3-friction-2)
+  f269d92  pull request 4  (df0f97c, part3-friction)
+  fa6f5a3  pull request 2  (a8e8c09, part3-prep)
+
+$ git log --merges --oneline d20ef09^..HEAD
+61528e4 Merge pull request #7 from zuzukobaladze/proof/smard-2
+c33b2d7 Merge pull request #6 from zuzukobaladze/proof/energy-charts-2
+f183302 Merge pull request #5 from zuzukobaladze/part3-friction-2
+df0f97c Merge pull request #4 from zuzukobaladze/part3-friction
+7865d1e Merge pull request #3 from zuzukobaladze/source/ceps
+a8e8c09 Merge pull request #2 from zuzukobaladze/part3-prep
+d20ef09 Merge pull request #1 from zuzukobaladze/part2-cluster-and-deploy
+
+Source merges; for each, `git diff --name-only <merge>^1 <merge> | grep -v '^sources/'`
+printed nothing, and every changed path is under the one source folder:
+
+  pull request 3 (ČEPS), 7865d1e
+  $ git diff --stat 7865d1e^1 7865d1e | tail -1
+   62 files changed, 62216 insertions(+)
+  $ git diff --name-only 7865d1e^1 7865d1e | cut -d/ -f1-2 | sort -u
+  sources/ceps
+
+  pull request 6 (Energy-Charts), c33b2d7
+  $ git diff --stat c33b2d7^1 c33b2d7 | tail -1
+   32 files changed, 4274 insertions(+)
+  $ git diff --name-only c33b2d7^1 c33b2d7 | cut -d/ -f1-2 | sort -u
+  sources/energy_charts
+
+  pull request 7 (SMARD), 61528e4
+  $ git diff --stat 61528e4^1 61528e4 | tail -1
+   32 files changed, 4322 insertions(+)
+  $ git diff --name-only 61528e4^1 61528e4 | cut -d/ -f1-2 | sort -u
+  sources/smard
+
+OTE has no source merge of its own: it came by its own commits, all before or in the part 2
+merge d20ef09, so it was already in the earlier deployment. Its commits touch only sources/ote/:
+  $ git log --oneline -- sources/ote
+  fa8d777 fix(ote): freshness is the longest gap between new values of one series
+  8a91e28 fix(ote): imbalance bounds are a sanity guard until OTE's definitions are confirmed
+  db9843d fix(ote): series names follow the naming rule (group D)
+  fcbeb62 fix(ote): fail loudly on resolution or shape change; continuous lookahead
+  5547ece feat(ote): Czech market results source
+  `git merge-base --is-ancestor <commit> d20ef09^1`: true for db9843d, fcbeb62, 5547ece
+  (on main before part 2); fa8d777 and 8a91e28 are ancestors of d20ef09 only (they came with
+  pull request 1, a shared change).
+  for each of the five: `git show --name-only --format= <commit> | grep -v '^sources/'`
+  printed nothing.
