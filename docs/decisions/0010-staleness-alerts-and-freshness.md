@@ -1,0 +1,71 @@
+# 10. Staleness alerts per job, and what freshness means
+
+## Context
+
+Without a workflow engine, the alerts are the run history an operator sees
+([record 1](0001-cronjobs-not-airflow-or-kafka.md)). Two different things can go wrong.
+Runs can fail. Or runs can succeed while nothing new arrives: the provider stopped
+publishing, or `empty` goes on for longer than it should. The design treats `empty` as
+normal "until the freshness target is missed" (7.2), so the second case needs its own
+measure.
+
+Alternatives:
+
+- **Only a "job failing" alert.** Rejected: a dataset whose runs are all `empty` or `ok`
+  with nothing new would never alert.
+- **One staleness rule for all series**, as the part 2 plan said. Rejected after the
+  final review of part 2: it fired every day on a healthy system. The probe's example
+  series alerted about three hours after any `make up`, and a dataset removed from the
+  manifests would alert forever, because its series keep their target.
+
+## Decision
+
+**Freshness** is the time since the system last stored a row for a series: a new
+delivery period or a changed value. It is `now()` minus the newest `known_at` of the
+series, in the view `series_staleness`
+([`db/migrations/0004_series_freshness.sql`](../../db/migrations/0004_series_freshness.sql)).
+The target is the dataset's `freshness` in its manifest, applied to every series of the
+dataset and kept current by `sync_series` ([`src/ingest/db.py`](../../src/ingest/db.py)).
+The manifest rule (AGENTS.md, step 3): the longest normal gap between new values of any
+one series of the dataset, plus a margin; a once-a-day auction needs more than a day.
+
+An off-the-shelf SQL exporter reads the view through the replicas-only service as a
+read-only role and exports `ingest_series_age_seconds` and
+`ingest_series_freshness_target_seconds`
+([`deploy/terraform/platform/monitoring.tf`](../../deploy/terraform/platform/monitoring.tf)).
+
+**Two alerts**, rendered per job from the same list as the CronJobs
+([`deploy/chart/ingest/templates/alerts.yaml`](../../deploy/chart/ingest/templates/alerts.yaml)):
+
+- `IngestCronJobNotSucceeding`: no success for three intervals of the schedule, at least
+  15 minutes; 26 hours when the schedule has no fixed interval. A CronJob that never
+  succeeded counts from its creation.
+- `IngestSeriesStale`: a series' age is above its target for 10 minutes. One rule per
+  job, selecting its source and dataset, so the probe and removed datasets have no rule.
+  One more rule fires when there are no freshness metrics at all, so the alert does not
+  go silent when the exporter or its database target is down.
+
+Evidence: both alerts fired and resolved in the cluster; the first 926 s after the last
+success, the second after its 10-minute wait, with one series' target set to 1 second by
+hand ([alert record](../evidence/alerts-2026-12-02.txt)).
+
+## What it costs
+
+- One target per dataset: a series that updates more often than the slowest in its
+  dataset is checked against the slow one's target.
+- The age is overstated when the newest thing learned was a revision of a delivery more
+  than 31 days old: a false alert, never a missed one.
+- The 26-hour threshold is flat. A weekday-only schedule would alert at weekends.
+- A series with no rows has no age and cannot fire; the CronJob alert covers it.
+- The "no metrics" rule also fires when the exporter is up but every query fails.
+- Alertmanager has no receiver: alerts fire in Prometheus and go nowhere.
+- The targets of `ote/intraday_continuous` and `ote/imbalance_settlement` are not yet
+  confirmed by a long idle run ([known limits](../known-limits.md), Platform, Data).
+
+## When to revisit
+
+- Before production: an alert receiver, and a Watchdog alert so that a silent
+  Prometheus is noticed.
+- A dataset mixes fast and slow series: freshness per series in the manifest.
+- Many sources or long history: a per-series last-known column instead of the view's
+  scan (a `shortcut:` comment in the migration).

@@ -400,19 +400,18 @@ What a production deployment needs and this one does not have:
 ## Decisions
 
 One page each, under `docs/decisions/`: context, decision, what it costs, when to revisit.
-<!-- 8b: link each line below to its file under docs/decisions/ -->
 
-- CronJobs, and not Airflow or Kafka.
-- One narrow bitemporal table, with `known_at` as the fetch time; the as-of function,
-  its gap-fill and its tie rule.
-- Insert-if-changed, and reparse.
-- The split between `fetch` and `parse`, and the rule that a source imports only the SDK.
-- The scope check on `pull_request_target`, with the hook as guidance.
-- CloudNativePG with the open-source edition of TimescaleDB, and a quorum of one.
-- SeaweedFS behind the plain S3 API, with write-once keys.
-- Terraform in two stages, and a job list rendered at deploy.
-- Failure classes, exit codes, and closing dead runs by age.
-- Staleness alerts per job, and what freshness means.
+- [CronJobs, and not Airflow or Kafka.](docs/decisions/0001-cronjobs-not-airflow-or-kafka.md)
+- [One narrow bitemporal table, with `known_at` as the fetch time; the as-of function,
+  its gap-fill and its tie rule.](docs/decisions/0002-bitemporal-observation-table.md)
+- [Insert-if-changed, and reparse.](docs/decisions/0003-insert-if-changed-and-reparse.md)
+- [The split between `fetch` and `parse`, and the rule that a source imports only the SDK.](docs/decisions/0004-fetch-parse-split-and-sdk-only-imports.md)
+- [The scope check on `pull_request_target`, with the hook as guidance.](docs/decisions/0005-scope-check-and-edit-hook.md)
+- [CloudNativePG with the open-source edition of TimescaleDB, and a quorum of one.](docs/decisions/0006-cloudnativepg-timescaledb-quorum-of-one.md)
+- [SeaweedFS behind the plain S3 API, with write-once keys.](docs/decisions/0007-seaweedfs-s3-write-once.md)
+- [Terraform in two stages, and a job list rendered at deploy.](docs/decisions/0008-terraform-two-stages-and-rendered-jobs.md)
+- [Failure classes, exit codes, and closing dead runs by age.](docs/decisions/0009-failure-classes-exit-codes-dead-runs.md)
+- [Staleness alerts per job, and what freshness means.](docs/decisions/0010-staleness-alerts-and-freshness.md)
 
 The first design is
 [`docs/design/2026-11-30-intraday-ingest-design.md`](docs/design/2026-11-30-intraday-ingest-design.md).
