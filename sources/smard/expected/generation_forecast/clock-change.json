@@ -1,0 +1,702 @@
+[
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-24T22:00:00Z",
+  "source_published_at": null,
+  "value": 935.1,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-24T22:15:00Z",
+  "source_published_at": null,
+  "value": 888.86,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-24T22:30:00Z",
+  "source_published_at": null,
+  "value": 832.61,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-24T22:45:00Z",
+  "source_published_at": null,
+  "value": 783.88,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-24T23:00:00Z",
+  "source_published_at": null,
+  "value": 744.77,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-24T23:15:00Z",
+  "source_published_at": null,
+  "value": 762.72,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-24T23:30:00Z",
+  "source_published_at": null,
+  "value": 781.9,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-24T23:45:00Z",
+  "source_published_at": null,
+  "value": 798.56,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T00:00:00Z",
+  "source_published_at": null,
+  "value": 816.05,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T00:15:00Z",
+  "source_published_at": null,
+  "value": 916.96,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T00:30:00Z",
+  "source_published_at": null,
+  "value": 989.69,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T00:45:00Z",
+  "source_published_at": null,
+  "value": 1047.09,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T01:00:00Z",
+  "source_published_at": null,
+  "value": 1094.56,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T01:15:00Z",
+  "source_published_at": null,
+  "value": 1213.36,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T01:30:00Z",
+  "source_published_at": null,
+  "value": 1306.57,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T01:45:00Z",
+  "source_published_at": null,
+  "value": 1383.17,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T02:00:00Z",
+  "source_published_at": null,
+  "value": 1429.67,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T02:15:00Z",
+  "source_published_at": null,
+  "value": 1468.93,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T02:30:00Z",
+  "source_published_at": null,
+  "value": 1506.45,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T02:45:00Z",
+  "source_published_at": null,
+  "value": 1532.69,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T03:00:00Z",
+  "source_published_at": null,
+  "value": 1553.7,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T03:15:00Z",
+  "source_published_at": null,
+  "value": 1564.0,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T03:30:00Z",
+  "source_published_at": null,
+  "value": 1571.78,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T03:45:00Z",
+  "source_published_at": null,
+  "value": 1580.28,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T04:00:00Z",
+  "source_published_at": null,
+  "value": 1587.83,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T04:15:00Z",
+  "source_published_at": null,
+  "value": 1591.87,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T04:30:00Z",
+  "source_published_at": null,
+  "value": 1595.41,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T04:45:00Z",
+  "source_published_at": null,
+  "value": 1599.69,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T05:00:00Z",
+  "source_published_at": null,
+  "value": 1605.81,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T05:15:00Z",
+  "source_published_at": null,
+  "value": 1598.91,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T05:30:00Z",
+  "source_published_at": null,
+  "value": 1590.7,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T05:45:00Z",
+  "source_published_at": null,
+  "value": 1584.19,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T06:00:00Z",
+  "source_published_at": null,
+  "value": 1573.34,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T06:15:00Z",
+  "source_published_at": null,
+  "value": 1563.57,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T06:30:00Z",
+  "source_published_at": null,
+  "value": 1550.73,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T06:45:00Z",
+  "source_published_at": null,
+  "value": 1531.56,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T07:00:00Z",
+  "source_published_at": null,
+  "value": 1533.64,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T07:15:00Z",
+  "source_published_at": null,
+  "value": 1513.76,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T07:30:00Z",
+  "source_published_at": null,
+  "value": 1493.39,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T07:45:00Z",
+  "source_published_at": null,
+  "value": 1473.38,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T08:00:00Z",
+  "source_published_at": null,
+  "value": 1454.27,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T08:15:00Z",
+  "source_published_at": null,
+  "value": 1445.68,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T08:30:00Z",
+  "source_published_at": null,
+  "value": 1428.75,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T08:45:00Z",
+  "source_published_at": null,
+  "value": 1409.21,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T09:00:00Z",
+  "source_published_at": null,
+  "value": 1390.18,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T09:15:00Z",
+  "source_published_at": null,
+  "value": 1385.01,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T09:30:00Z",
+  "source_published_at": null,
+  "value": 1376.22,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T09:45:00Z",
+  "source_published_at": null,
+  "value": 1364.73,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T10:00:00Z",
+  "source_published_at": null,
+  "value": 1356.97,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T10:15:00Z",
+  "source_published_at": null,
+  "value": 1350.77,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T10:30:00Z",
+  "source_published_at": null,
+  "value": 1338.61,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T10:45:00Z",
+  "source_published_at": null,
+  "value": 1337.18,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T11:00:00Z",
+  "source_published_at": null,
+  "value": 1330.79,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T11:15:00Z",
+  "source_published_at": null,
+  "value": 1314.38,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T11:30:00Z",
+  "source_published_at": null,
+  "value": 1298.49,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T11:45:00Z",
+  "source_published_at": null,
+  "value": 1278.4,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T12:00:00Z",
+  "source_published_at": null,
+  "value": 1254.05,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T12:15:00Z",
+  "source_published_at": null,
+  "value": 1245.34,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T12:30:00Z",
+  "source_published_at": null,
+  "value": 1232.76,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T12:45:00Z",
+  "source_published_at": null,
+  "value": 1218.69,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T13:00:00Z",
+  "source_published_at": null,
+  "value": 1199.51,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T13:15:00Z",
+  "source_published_at": null,
+  "value": 1187.4,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T13:30:00Z",
+  "source_published_at": null,
+  "value": 1174.54,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T13:45:00Z",
+  "source_published_at": null,
+  "value": 1164.35,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T14:00:00Z",
+  "source_published_at": null,
+  "value": 1152.89,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T14:15:00Z",
+  "source_published_at": null,
+  "value": 1156.34,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T14:30:00Z",
+  "source_published_at": null,
+  "value": 1147.18,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T14:45:00Z",
+  "source_published_at": null,
+  "value": 1134.64,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T15:00:00Z",
+  "source_published_at": null,
+  "value": 1124.55,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T15:15:00Z",
+  "source_published_at": null,
+  "value": 1122.89,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T15:30:00Z",
+  "source_published_at": null,
+  "value": 1119.9,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T15:45:00Z",
+  "source_published_at": null,
+  "value": 1110.99,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T16:00:00Z",
+  "source_published_at": null,
+  "value": 1086.41,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T16:15:00Z",
+  "source_published_at": null,
+  "value": 1106.2,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T16:30:00Z",
+  "source_published_at": null,
+  "value": 1121.8,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T16:45:00Z",
+  "source_published_at": null,
+  "value": 1131.9,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T17:00:00Z",
+  "source_published_at": null,
+  "value": 1140.89,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T17:15:00Z",
+  "source_published_at": null,
+  "value": 1144.34,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T17:30:00Z",
+  "source_published_at": null,
+  "value": 1146.78,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T17:45:00Z",
+  "source_published_at": null,
+  "value": 1147.96,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T18:00:00Z",
+  "source_published_at": null,
+  "value": 1155.37,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T18:15:00Z",
+  "source_published_at": null,
+  "value": 1162.31,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T18:30:00Z",
+  "source_published_at": null,
+  "value": 1165.0,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T18:45:00Z",
+  "source_published_at": null,
+  "value": 1164.41,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T19:00:00Z",
+  "source_published_at": null,
+  "value": 1161.77,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T19:15:00Z",
+  "source_published_at": null,
+  "value": 1171.98,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T19:30:00Z",
+  "source_published_at": null,
+  "value": 1181.93,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T19:45:00Z",
+  "source_published_at": null,
+  "value": 1191.11,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T20:00:00Z",
+  "source_published_at": null,
+  "value": 1199.37,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T20:15:00Z",
+  "source_published_at": null,
+  "value": 1223.48,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T20:30:00Z",
+  "source_published_at": null,
+  "value": 1244.32,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T20:45:00Z",
+  "source_published_at": null,
+  "value": 1263.38,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T21:00:00Z",
+  "source_published_at": null,
+  "value": 1273.2,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T21:15:00Z",
+  "source_published_at": null,
+  "value": 1266.82,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T21:30:00Z",
+  "source_published_at": null,
+  "value": 1256.19,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T21:45:00Z",
+  "source_published_at": null,
+  "value": 1246.57,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T22:00:00Z",
+  "source_published_at": null,
+  "value": 1242.53,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T22:15:00Z",
+  "source_published_at": null,
+  "value": 1255.58,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T22:30:00Z",
+  "source_published_at": null,
+  "value": 1266.88,
+  "variable": "wind_offshore_generation_forecast"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-10-25T22:45:00Z",
+  "source_published_at": null,
+  "value": 1277.69,
+  "variable": "wind_offshore_generation_forecast"
+ }
+]
