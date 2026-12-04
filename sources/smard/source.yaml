@@ -1,0 +1,47 @@
+id: smard
+owner: Platform team
+description: SMARD.de (Bundesnetzagentur) day-ahead forecast generation from wind offshore, wind onshore and photovoltaics for the DE-LU bidding zone, per quarter-hour, in MWh.
+terms:
+  # "Data use" page: data from "Market data visuals" is licensed CC BY 4.0, attribution
+  # "Bundesnetzagentur | SMARD.de". No sentence there or in the imprint mentions bots,
+  # scraping, APIs or reverse engineering; the imprint asks that retrieval "does not
+  # impair the use of the website by other visitors" (hence the low rate limit). The
+  # licence review for wholesale prices (HEDWIG) does not cover these forecasts.
+  url: https://www.smard.de/en/datennutzung
+  licence: CC BY 4.0, attribution "Bundesnetzagentur | SMARD.de"
+  redistribution: true
+http:
+  base_url: https://www.smard.de
+  # SMARD states no limit; conservative. A run makes at most 9 requests (3 filters x
+  # the at most 3 weekly files a P10D lookback plus P1D lookahead touch).
+  rate_limit_per_minute: 20
+datasets:
+  dayahead_generation_forecast:
+    # SMARD publishes the next day's forecast once a day, observed at 18:06 local (file
+    # "created" stamp); the file is not updated during the day. Two evening runs: the
+    # second catches a late publication. Running only after publication also means a
+    # run never asks for next week's file before it exists (an answer SMARD gives as
+    # 404 with an empty body, which cannot be declared as "not published yet").
+    schedule: "30 19,22 * * *"
+    timezone: Europe/Berlin
+    # SMARD states nothing about revisions. Sampled on 2026-12-04, 12 weeks x 3 filters:
+    # 35 weekly files were written once, at 18:06 on the Saturday that completes the
+    # week, and never again; the onshore and solar files of the clock-change week
+    # (2026-10-19) were rewritten on 2026-11-03, 9 days after that week ended. Ten
+    # days re-fetch such a late correction of the last days of a week (and cover
+    # missed runs); an older one needs a backfill.
+    lookback: P10D
+    lookahead: P1D  # day-ahead forecast: published for the next local day only
+    # A series gets new values once a day (~18:06), learned at 19:30: normal gap 24 h,
+    # 27 h if the first evening run fails; plus a few hours margin.
+    freshness: P1DT6H
+    period_indexed: false  # values carry UTC epoch-millisecond timestamps
+    series:
+      # Energy per quarter-hour (SMARD's download headers say "[MWh]"). No published
+      # limit: physical guards from installed capacity, well above today's German plus
+      # Luxembourg fleet so that growth does not trip them (onshore ~65 GW -> 120 GW x
+      # 0.25 h; offshore ~10 GW, 30 GW targeted for 2030 -> 40 GW x 0.25 h; PV ~115 GW
+      # -> 240 GW x 0.25 h). Generation cannot be negative.
+      - {area: DE-LU, variable: wind_offshore_dayahead_generation_forecast, unit: MWh, resolution: PT15M, min: 0, max: 10000}
+      - {area: DE-LU, variable: wind_onshore_dayahead_generation_forecast, unit: MWh, resolution: PT15M, min: 0, max: 30000}
+      - {area: DE-LU, variable: solar_dayahead_generation_forecast, unit: MWh, resolution: PT15M, min: 0, max: 60000}
