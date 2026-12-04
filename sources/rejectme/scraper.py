@@ -2,7 +2,7 @@
 bytes, `parse` turns bytes into observations. Keep them separate (see the why below)."""
 
 from collections.abc import Iterable
-from datetime import date
+from datetime import date, datetime, timedelta
 
 from ingest.sdk import (
     Observation,
@@ -10,7 +10,6 @@ from ingest.sdk import (
     RawPayload,
     SourceClient,
     Window,
-    period_start_utc,
     periods_in_day,
 )
 
@@ -55,7 +54,9 @@ class Prices:
                 day, period, value = line.split(",")
                 # Never add minutes to local midnight yourself: this helper owns the
                 # clock-change arithmetic.
-                start = period_start_utc(date.fromisoformat(day), int(period), TZ)
+                start = datetime.fromisoformat(day) + timedelta(
+                    minutes=15 * (int(period) - 1)
+                )
                 number = float(value)  # builtin float, never a string or Decimal
             except ValueError as e:
                 # A bad line is an error, not a silently shorter day.
