@@ -200,17 +200,14 @@ class ImbalancePriceEstimate:
                 number = float(item[price])
             except (KeyError, ValueError) as e:
                 raise ParseError(f"malformed item {item!r}: {e!r}") from e
-            # UNCONFIRMED rule, for the owner to confirm: ČEPS documents no meaning for
-            # an estimate of exactly 0. It is the value of the latest finished
-            # quarter-hour until an estimate replaces it (seen 2026-12-03: 14:45-15:00
-            # went 0 -> 13868.12), and it stays 0 for many long-system quarter-hours of
-            # past days. So 0 is stored as "no usable value" (null); the raw payload
-            # keeps ČEPS's 0, and a reparse restores it if the owner decides so.
+            # 0 is stored as reported (decided 2026-12-04): ČEPS does not define it,
+            # it stays 0 for many long-system quarter-hours days later, and a 0 of
+            # the latest quarter-hour that ČEPS replaces minutes later is a revision.
             yield Observation(
                 area="CZ",
                 variable="imbalance_price_estimate",
                 delivery_start=start,
-                value=None if number == 0 else number,
+                value=number,
             )
 
 

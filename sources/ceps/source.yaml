@@ -50,7 +50,7 @@ datasets:
     schedule: "*/15 * * * *"
     timezone: Europe/Prague
     lookback: P1D  # an estimate: re-read the previous day in case ČEPS revises it
-    # Longest normal gap between new values (a null counts): a new quarter-hour every
+    # Longest normal gap between new values (a 0 counts): a new quarter-hour every
     # 15 min, appearing up to ~15 min after it ends, learned every 15 min: ~45 min;
     # plus ~45 min margin (about three missed runs).
     freshness: PT1H30M
@@ -60,8 +60,8 @@ datasets:
       # material (its interface description, read 2026-12-04, names the data set only):
       # a balancing cost divided by the system imbalance volume, so it has no upper
       # limit and spikes when the imbalance is near zero (276,210 on the ordinary
-      # recorded day). Only a loose
-      # sanity guard, the same ±1e9 as OTE's unbounded price series: a ±1e6 cap on
-      # the same market's imbalance price failed every live run (OTE price_ware
-      # 8,258,397.43 CZK/MWh; docs/friction-log.md, entry of 2026-12-02).
+      # recorded day). Only a loose sanity guard, the same ±1e9 as OTE's unbounded
+      # price series: a ±1e6 cap on the same market's imbalance price failed every
+      # live run (OTE price_ware 8,258,397.43 CZK/MWh; docs/friction-log.md, entry of
+      # 2026-12-02).
       - {area: CZ, variable: imbalance_price_estimate, unit: Kč/MWh, resolution: PT15M, min: -1000000000, max: 1000000000}
