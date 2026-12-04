@@ -1,0 +1,674 @@
+[
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-29T23:00:00Z",
+  "source_published_at": null,
+  "value": 200.29,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-29T23:15:00Z",
+  "source_published_at": null,
+  "value": 199.08,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-29T23:30:00Z",
+  "source_published_at": null,
+  "value": 192.78,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-29T23:45:00Z",
+  "source_published_at": null,
+  "value": 193.19,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T00:00:00Z",
+  "source_published_at": null,
+  "value": 193.62,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T00:15:00Z",
+  "source_published_at": null,
+  "value": 189.4,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T00:30:00Z",
+  "source_published_at": null,
+  "value": 188.69,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T00:45:00Z",
+  "source_published_at": null,
+  "value": 184.01,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T01:00:00Z",
+  "source_published_at": null,
+  "value": 186.81,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T01:15:00Z",
+  "source_published_at": null,
+  "value": 182.91,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T01:30:00Z",
+  "source_published_at": null,
+  "value": 181.0,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T01:45:00Z",
+  "source_published_at": null,
+  "value": 180.87,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T02:00:00Z",
+  "source_published_at": null,
+  "value": 181.63,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T02:15:00Z",
+  "source_published_at": null,
+  "value": 179.8,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T02:30:00Z",
+  "source_published_at": null,
+  "value": 180.17,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T02:45:00Z",
+  "source_published_at": null,
+  "value": 181.07,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T03:00:00Z",
+  "source_published_at": null,
+  "value": 181.14,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T03:15:00Z",
+  "source_published_at": null,
+  "value": 180.09,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T03:30:00Z",
+  "source_published_at": null,
+  "value": 181.08,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T03:45:00Z",
+  "source_published_at": null,
+  "value": 179.8,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T04:00:00Z",
+  "source_published_at": null,
+  "value": 182.22,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T04:15:00Z",
+  "source_published_at": null,
+  "value": 186.81,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T04:30:00Z",
+  "source_published_at": null,
+  "value": 198.83,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T04:45:00Z",
+  "source_published_at": null,
+  "value": 221.5,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T05:00:00Z",
+  "source_published_at": null,
+  "value": 202.42,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T05:15:00Z",
+  "source_published_at": null,
+  "value": 246.7,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T05:30:00Z",
+  "source_published_at": null,
+  "value": 275.36,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T05:45:00Z",
+  "source_published_at": null,
+  "value": 288.52,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T06:00:00Z",
+  "source_published_at": null,
+  "value": 283.45,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T06:15:00Z",
+  "source_published_at": null,
+  "value": 298.95,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T06:30:00Z",
+  "source_published_at": null,
+  "value": 294.65,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T06:45:00Z",
+  "source_published_at": null,
+  "value": 304.41,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T07:00:00Z",
+  "source_published_at": null,
+  "value": 303.38,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T07:15:00Z",
+  "source_published_at": null,
+  "value": 312.05,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T07:30:00Z",
+  "source_published_at": null,
+  "value": 303.94,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T07:45:00Z",
+  "source_published_at": null,
+  "value": 299.04,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T08:00:00Z",
+  "source_published_at": null,
+  "value": 308.18,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T08:15:00Z",
+  "source_published_at": null,
+  "value": 299.91,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T08:30:00Z",
+  "source_published_at": null,
+  "value": 294.22,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T08:45:00Z",
+  "source_published_at": null,
+  "value": 287.22,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T09:00:00Z",
+  "source_published_at": null,
+  "value": 298.23,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T09:15:00Z",
+  "source_published_at": null,
+  "value": 294.66,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T09:30:00Z",
+  "source_published_at": null,
+  "value": 286.0,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T09:45:00Z",
+  "source_published_at": null,
+  "value": 285.99,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T10:00:00Z",
+  "source_published_at": null,
+  "value": 280.86,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T10:15:00Z",
+  "source_published_at": null,
+  "value": 282.36,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T10:30:00Z",
+  "source_published_at": null,
+  "value": 282.82,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T10:45:00Z",
+  "source_published_at": null,
+  "value": 287.0,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T11:00:00Z",
+  "source_published_at": null,
+  "value": 266.07,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T11:15:00Z",
+  "source_published_at": null,
+  "value": 271.39,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T11:30:00Z",
+  "source_published_at": null,
+  "value": 280.67,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T11:45:00Z",
+  "source_published_at": null,
+  "value": 283.65,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T12:00:00Z",
+  "source_published_at": null,
+  "value": 286.0,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T12:15:00Z",
+  "source_published_at": null,
+  "value": 287.23,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T12:30:00Z",
+  "source_published_at": null,
+  "value": 292.67,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T12:45:00Z",
+  "source_published_at": null,
+  "value": 297.99,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T13:00:00Z",
+  "source_published_at": null,
+  "value": 291.93,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T13:15:00Z",
+  "source_published_at": null,
+  "value": 311.82,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T13:30:00Z",
+  "source_published_at": null,
+  "value": 315.69,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T13:45:00Z",
+  "source_published_at": null,
+  "value": 319.93,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T14:00:00Z",
+  "source_published_at": null,
+  "value": 315.49,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T14:15:00Z",
+  "source_published_at": null,
+  "value": 318.12,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T14:30:00Z",
+  "source_published_at": null,
+  "value": 301.17,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T14:45:00Z",
+  "source_published_at": null,
+  "value": 287.26,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T15:00:00Z",
+  "source_published_at": null,
+  "value": 290.91,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T15:15:00Z",
+  "source_published_at": null,
+  "value": 286.74,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T15:30:00Z",
+  "source_published_at": null,
+  "value": 291.49,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T15:45:00Z",
+  "source_published_at": null,
+  "value": 292.49,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T16:00:00Z",
+  "source_published_at": null,
+  "value": 291.66,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T16:15:00Z",
+  "source_published_at": null,
+  "value": 289.27,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T16:30:00Z",
+  "source_published_at": null,
+  "value": 284.97,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T16:45:00Z",
+  "source_published_at": null,
+  "value": 286.0,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T17:00:00Z",
+  "source_published_at": null,
+  "value": 298.44,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T17:15:00Z",
+  "source_published_at": null,
+  "value": 286.35,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T17:30:00Z",
+  "source_published_at": null,
+  "value": 286.57,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T17:45:00Z",
+  "source_published_at": null,
+  "value": 289.99,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T18:00:00Z",
+  "source_published_at": null,
+  "value": 294.8,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T18:15:00Z",
+  "source_published_at": null,
+  "value": 287.29,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T18:30:00Z",
+  "source_published_at": null,
+  "value": 287.28,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T18:45:00Z",
+  "source_published_at": null,
+  "value": 280.77,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T19:00:00Z",
+  "source_published_at": null,
+  "value": 250.45,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T19:15:00Z",
+  "source_published_at": null,
+  "value": 264.11,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T19:30:00Z",
+  "source_published_at": null,
+  "value": 250.13,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T19:45:00Z",
+  "source_published_at": null,
+  "value": 227.31,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T20:00:00Z",
+  "source_published_at": null,
+  "value": 249.06,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T20:15:00Z",
+  "source_published_at": null,
+  "value": 215.71,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T20:30:00Z",
+  "source_published_at": null,
+  "value": 208.93,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T20:45:00Z",
+  "source_published_at": null,
+  "value": 199.18,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T21:00:00Z",
+  "source_published_at": null,
+  "value": 218.25,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T21:15:00Z",
+  "source_published_at": null,
+  "value": 208.62,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T21:30:00Z",
+  "source_published_at": null,
+  "value": 205.54,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T21:45:00Z",
+  "source_published_at": null,
+  "value": 196.98,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T22:00:00Z",
+  "source_published_at": null,
+  "value": 206.39,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T22:15:00Z",
+  "source_published_at": null,
+  "value": 188.52,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T22:30:00Z",
+  "source_published_at": null,
+  "value": 188.25,
+  "variable": "dayahead_price"
+ },
+ {
+  "area": "DE-LU",
+  "delivery_start": "2026-11-30T22:45:00Z",
+  "source_published_at": null,
+  "value": 181.16,
+  "variable": "dayahead_price"
+ }
+]
