@@ -137,6 +137,10 @@ in the README.
 - Each chaos round adds about 70,000 example rows to the local database
   ([chaos record](evidence/chaos-2026-12-03.txt)), so later rounds take longer.
 - A backfill Job has the same deadline and memory limit as a scheduled run.
+- A Job, retries included, is stopped after 10 minutes. The contract checks that one
+  run's requests fit in that time at the declared rate, but not the retries:
+  Energy-Charts needs 270 s of the 600, so a run that fails late leaves no time for a
+  retry, and a backfill of more than about six days of it cannot finish in one Job.
 - The "CronJob not succeeding" threshold is a flat 26 hours for a schedule that is
   neither `*/N` nor hourly (SMARD's is one). A weekday-only schedule would alert at
   weekends.
