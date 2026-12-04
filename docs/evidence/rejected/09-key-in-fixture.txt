@@ -42,10 +42,10 @@ fetches every branch, and gitleaks scanned all of them. While this branch was on
 remote, the secrets job of other pull requests found this key and turned red (pull
 requests 14 and 15: see 08-weakened-contract.txt and 10-chart-broken.txt).
 
-The fix (--log-opts=HEAD, see README.md): the job scans only the history of the
-checked-out commit. It is proven: on pull request 17, which brought the fix (head
-afc5123, run 47334496915), the secrets job passed in 11 s while this branch (b0c5b62) was
-still on the remote. Its log says `102 commits scanned.` and `no leaks found`. Pull
+The fix (--log-opts=HEAD, see docs/evidence/rejected/README.md): the job scans only the
+history of the checked-out commit. It is proven: on pull request 17, which brought the
+fix (head afc5123, run 47334496915), the secrets job passed in 11 s while this branch
+(b0c5b62) was still on the remote. Its log says `102 commits scanned.` and `no leaks found`. Pull
 request 17 was merged as 4f73faf with all six checks green.
 
 This row under the fixed job: the leak is in this pull request's own commit b0c5b62,
