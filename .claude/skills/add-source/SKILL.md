@@ -32,7 +32,7 @@ Open the provider's website for the recorded day. Compare two or three values an
 
 ## 4. Finish
 
-`make check` must pass. Run `make run-dev SOURCE=<id> DATASET=<dataset>` twice (needs `make db s3`; it runs `ingest migrate` and `ingest run` against the dev containers): the second run must log `rows_inserted=0`, unless the provider published new values in between; paste both log lines into the pull request. `uv run ingest check-scope --base origin/main` must say `source change` (`--base` takes any ref or commit, e.g. the commit you started from; without `--head` it also counts uncommitted and untracked files). Read `docs/review-rubric.md`: it is what a reviewer will ask; `make ai-review BASE=origin/main` runs an advisory model review against it (never a gate). Then open a pull request using `.github/pull_request_template.md`: terms link, schedule reasoning, which values you compared and for which day, and under `## Decisions for the reviewer` every choice you made with a default (series left out, names, an undocumented endpoint).
+`make check` must pass. Run `make run-dev SOURCE=<id> DATASET=<dataset>` twice (needs `make db s3`; it runs `ingest migrate` and `ingest run` against the dev containers): the second run must log `rows_inserted=0`, unless the provider published new values in between; paste both log lines into the pull request. `uv run ingest check-scope --base origin/main` must say `source change` (`--base` takes any ref or commit, e.g. the commit you started from; without `--head` it also counts uncommitted and untracked files). Read `docs/review-rubric.md`: it is what a reviewer will ask; `make ai-review BASE=origin/main` runs an advisory model review against it (never a gate). Then open a pull request using `.github/pull_request_template.md`: terms link, schedule reasoning, which values you compared and for which day, and under `## Decisions for the reviewer` every choice you made with a default (series left out, names, an undocumented endpoint). When you cannot push, give the filled pull request template in your final message.
 
 ## Stop and ask the human when
 
@@ -54,7 +54,8 @@ Never edit shared code or weaken a check to get green. Say what you tried and th
 - `still contains CHANGE-ME or the dataset id change_me`: manifest or `DATASETS` key not finished.
 - `has no fixture. Run: ingest record ...`: record one.
 - `over the 65536 byte limit`: record a narrower request; split the day by local time range inside `fetch`.
-- `parse gave different results ... on two calls`: parse is not pure; remove clock, randomness, set or dict ordering.
+- `parse gave different results ... on two calls`: parse is not pure; remove clock, randomness or state kept between calls.
+- `parse gave other rows, or the same rows in another order, for fixture '...' in another process (PYTHONHASHSEED=...)`: "parse must give the same rows in the same order in every process. The usual cause is iterating a set, or relying on hash order; sort, or keep a list or dict instead."
 - `clock-change day (23 or 25 hours ...)`: record the clock-change fixture.
 - `fetch makes several requests per day (fixture 'normal-2'), but no fixture was recorded for a clock-change day`: record one, `--name clock-change`.
 - `on clock-change day <day>, fixtures ... together give ... periods twice` or `... N of M`: the requests overlap or leave a gap on a 23- or 25-hour day; put slot edges in local time, read the repeated hour by its offset (or `period_start_utc`), or re-record a day that was recorded too early.
