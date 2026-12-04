@@ -37,7 +37,11 @@ ran with --redact; the Author and Email lines are left out here):
 Note: --redact did not hide everything. The context of the second finding showed the
 access key id without its first letter; it is cut above.
 
-Side effect, found after the fact: the secrets job checks out with fetch-depth 0, which
+Under the fixed job (--log-opts=HEAD, see README.md) this row still holds: the leak is in
+this pull request's own commit b0c5b62, so the merge commit's history contains it and the
+secrets job still finds it. The red run above found exactly that commit.
+
+Side effect, found after the fact (fixed since, see README.md): the secrets job checks out with fetch-depth 0, which
 fetches every branch, and gitleaks scans all of them. While this branch exists on the
 remote, the secrets job of every other pull request, and of every push to main, finds
 this key and would turn red (pull requests 14 and 15 already did: see 08-weakened-contract.txt and
