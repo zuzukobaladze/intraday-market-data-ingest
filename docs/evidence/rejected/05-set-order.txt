@@ -50,7 +50,8 @@ are passed to the child, which loads the source with load_source as discover() d
 compares the rows in parse order, unsorted, with the in-process result.
 
 The same demo commit, rebased locally onto that fix (branch rejected/05-set-order, head
-5de2869, still not pushed), `make check`, relevant lines:
+2f37b8b on top of e48fc98, whose tests/contract/checks.py is the one on part3-docs; still
+not pushed), `make check`, relevant lines:
 
   uv run ruff check
   All checks passed!
@@ -58,7 +59,7 @@ The same demo commit, rebased locally onto that fix (branch rejected/05-set-orde
   uv run pytest -m "not integration and not deploy"
   E               AssertionError: sources/rejectme/prices: parse gave other rows, or the same rows in another order, for fixture 'clock-change-autumn' in another process (PYTHONHASHSEED=1). parse must give the same rows in the same order in every process. The usual cause is iterating a set, or relying on hash order; sort, or keep a list or dict instead.
   FAILED tests/contract/test_sources.py::test_parse_is_deterministic[rejectme/prices]
-  ========== 1 failed, 609 passed, 2 skipped, 173 deselected in 12.81s ===========
+  ========== 1 failed, 610 passed, 2 skipped, 173 deselected in 13.90s ===========
   make: *** [check] Error 1
 
 Pull request pending: it is opened once the fix is on `main`, because CI runs the

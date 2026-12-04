@@ -45,12 +45,14 @@ requests; that counts as green).
   without log options scans `--all` of them. Once `rejected/09-key-in-fixture` was on the
   remote, the `secrets` jobs of pull requests 14 and 15 (rows 8 and 10) found its key
   although neither contains it. One contributor's branch must not turn everybody's check
-  red, so the branch stays as evidence and the job now passes `--log-opts=HEAD`: gitleaks
-  scans the full history of the checked-out commit only (a pull request's merge commit,
-  or `main`). Cost: a secret on a branch with no pull request is seen only when its pull
-  request opens. Proof: the `secrets` job of the pull request that brings this fix, which
-  must be green while the demo branch still exists. Row 9 still holds: pull request 16
-  was red on its own commit, which the fixed job still scans.
+  red, so the branch stays as evidence and the fix is made: the job passes
+  `--log-opts=HEAD`, so that gitleaks scans the full history of the checked-out commit
+  only (a pull request's merge commit, or `main`). Cost: a secret on a branch with no
+  pull request is seen only when its pull request opens, and tags not reachable from the
+  checked-out commit are no longer scanned. Proof: the `secrets` job of the pull request
+  that brings this fix, which must be green while the demo branch still exists; it has
+  not run yet. Row 9 is expected to hold: pull request 16 was red on its own commit,
+  which the fixed job is to scan as part of that pull request's history.
 - **Row 1** is stopped by ruff before the source lint gets to run; both reject it.
 - **Row 7** is rejected twice: by `check` and by `check-deploy`.
 

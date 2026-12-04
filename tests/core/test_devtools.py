@@ -236,6 +236,19 @@ def test_parser_that_iterates_a_set_is_caught(tmp_path: Path) -> None:
         checks.parse_is_deterministic(src, "prices")
 
 
+def test_parser_that_prints_fails_with_a_clear_message(tmp_path: Path) -> None:
+    src = example(
+        tmp_path,
+        old="for line in lines[1:]:",
+        new="print(1)\n        for line in lines[1:]:",
+    )
+    record_both(src)
+    with pytest.raises(
+        AssertionError, match=r"(?s)PYTHONHASHSEED=1.*parse must not print"
+    ):
+        checks.parse_is_deterministic(src, "prices")
+
+
 def test_golden_summary_shows_local_time(tmp_path: Path) -> None:
     src = demo(tmp_path, [b"1.5"])
     record(src, "prices", date(2026, 1, 2), "normal", client(src))
