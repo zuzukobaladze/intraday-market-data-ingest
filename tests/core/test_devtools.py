@@ -13,6 +13,7 @@ from ingest.devtools.fixtures import (
     fixture_dir,
     fixture_names,
     golden_path,
+    read_fixture,
 )
 from ingest.devtools.golden import golden
 from ingest.devtools.record import record
@@ -179,11 +180,15 @@ def test_unpatched_example_copy_passes_the_whole_contract(tmp_path: Path) -> Non
     record_both(src)
     record(src, "prices", NOT_PUBLISHED_DAY, "not-published", client(src))
     golden(src, "prices", None)
+    run_every_check(src, "prices")
+
+
+def run_every_check(src: LoadedSource, ds: str) -> None:
     for name in dir(checks):
         fn = getattr(checks, name)
         own = getattr(fn, "__module__", "") == checks.__name__
         if own and name[0] != "_" and name not in ("discover_all", "declared_pairs"):
-            fn(src, "prices")
+            fn(src, ds)
 
 
 def test_parser_that_drops_clock_change_periods_is_caught(tmp_path: Path) -> None:
@@ -233,8 +238,6 @@ def test_record_stores_the_date_without_changing_the_payload(tmp_path: Path) -> 
         (fixture_dir(src.path, "prices") / "normal.meta.json").read_text()
     )
     assert meta["recorded_for"] == "2026-01-02"
-    from ingest.devtools.fixtures import read_fixture
-
     assert "recorded_for" not in read_fixture(src.path, "prices", "normal").model_dump()
 
 
@@ -454,7 +457,8 @@ def test_a_not_published_answer_must_be_recorded(tmp_path: Path) -> None:
     record_both(src)
     hint = (
         r"(?s)no 'not-published' fixture.*"
-        r"ingest record example prices --date .* --name not-published.*error"
+        r"ingest record example prices --date .* --name not-published.*error.*"
+        r"http\.not_published_status"
     )
     with pytest.raises(AssertionError, match=hint):
         checks.dataset_shows_a_not_published_answer(src, "prices")
@@ -485,6 +489,84 @@ def test_a_not_published_fixture_must_be_a_future_day(tmp_path: Path) -> None:
     hint = r"(?s)recorded for 2021-01-01, before the day it was fetched.*future day"
     with pytest.raises(AssertionError, match=hint):
         checks.dataset_shows_a_not_published_answer(src, "prices")
+
+
+# A provider that answers a day without data with HTTP 404 and a fixed body, declared
+# in the manifest as http.not_published_status. {nothing_yet} decides that body.
+NOTHING_YET = """\
+from datetime import UTC, datetime
+
+from ingest.sdk import Observation, ParseError
+
+
+class Prices:
+    def fetch(self, window, client):
+        for day in window.local_days("Europe/Prague"):
+            yield client.get("/price", params={{"date": str(day)}})
+
+    def parse(self, raw):
+        if raw.status == 404:
+            if {nothing_yet}:
+                return []
+            raise ParseError("an unexpected 404 page")
+        try:
+            value = float(raw.content)
+        except ValueError:
+            raise ParseError("not a number") from None
+        return [Observation(
+            area="CZ", variable="price",
+            delivery_start=datetime(2026, 1, 2, tzinfo=UTC), value=value,
+        )]
+
+
+DATASETS = {{"prices": Prices()}}
+"""
+EXACT_BODY = 'raw.content == b"no content available"'
+
+
+def nothing_yet(tmp_path: Path, check: str = EXACT_BODY) -> LoadedSource:
+    d = tmp_path / "demo"
+    d.mkdir()
+    old = "rate_limit_per_minute: 10}"
+    assert old in SOURCE_YAML
+    yaml = SOURCE_YAML.replace(old, old[:-1] + ", not_published_status: [404]}")
+    (d / "source.yaml").write_text(yaml)
+    (d / "scraper.py").write_text(NOTHING_YET.format(nothing_yet=check))
+    return discover(tmp_path)["demo"]
+
+
+def answering(src: LoadedSource, status: int, body: bytes) -> SourceClient:
+    def respond(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(status, content=body)
+
+    return SourceClient(
+        src.manifest.http,
+        transport=httpx.MockTransport(respond),
+        now=lambda: datetime(2026, 1, 1, 12, tzinfo=UTC),
+    )
+
+
+def test_a_declared_not_published_status_passes_the_whole_contract(
+    tmp_path: Path,
+) -> None:
+    src = nothing_yet(tmp_path)
+    nothing = answering(src, 404, b"no content available")
+    record(src, "prices", date(2026, 1, 3), "not-published", nothing)
+    assert read_fixture(src.path, "prices", "not-published").status == 404
+    # The only fixture, so the fetch check replays the 404 through the client.
+    checks.fetch_covers_the_scheduled_window(src, "prices")
+    record(src, "prices", date(2026, 1, 2), "normal", answering(src, 200, b"1.5"))
+    golden(src, "prices", None)
+    run_every_check(src, "prices")
+
+
+def test_parse_must_reject_any_other_body_with_a_declared_status(
+    tmp_path: Path,
+) -> None:
+    src = nothing_yet(tmp_path, check="True")  # any 404 would look like "nothing yet"
+    hint = r"returned 0 observations for an empty body \(HTTP 404\)"
+    with pytest.raises(AssertionError, match=hint):
+        checks.parse_rejects_non_payloads(src, "prices")
 
 
 # A dataset whose fetch splits each local day into two requests (local 00-12, 12-24),

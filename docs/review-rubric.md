@@ -30,9 +30,11 @@ Write plain Markdown. Do not repeat this rubric.
 
 1. **Terms.** Do the terms or licence the manifest names permit automated access, and
    does `terms.redistribution` match that licence (false unless it clearly allows
-   redistribution)? Look at `source.yaml` `terms` (url, licence, redistribution) and
-   any comment beside them. You cannot open the URL: say what the manifest claims, and
-   put "open the terms URL" on the human list.
+   redistribution)? Is an endpoint that the provider does not document named as
+   undocumented (in a comment or the pull request), and do the terms not forbid reverse
+   engineering? Look at `source.yaml` `terms` (url, licence, redistribution), `fetch`
+   and any comment beside them. You cannot open the URL: say what the manifest claims,
+   and put "open the terms URL" on the human list.
 
 2. **Units.** Is every series' `unit` exactly the unit and currency the provider
    reports, and does `parse` pass values through without converting them (no scaling,
@@ -86,8 +88,11 @@ Write plain Markdown. Do not repeat this rubric.
    real recorded answer for a day or period without data yet? Does `parse` tell "not
    published yet" from an error by the document's shape (a specific structure the
    provider uses for no data), and raise `ParseError` for anything else unexpected,
-   instead of returning nothing for any empty, unknown or malformed document? Look at
-   the fixture names, the first checks in `parse` and the `not-published*` fixtures.
+   instead of returning nothing for any empty, unknown or malformed document? If
+   `http.not_published_status` is declared, is it justified by a `not-published*`
+   fixture recorded with that status (`*.meta.json` `status`), and does `parse` return
+   nothing only for that fixture's exact body? Look at the fixture names, the first
+   checks in `parse`, the `not-published*` fixtures and `http` in `source.yaml`.
 
 9. **Rate limit.** If every dataset of the source fires in the same minute, does the
    total number of requests stay within `rate_limit_per_minute`? Count requests per run

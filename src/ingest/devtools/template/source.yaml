@@ -12,12 +12,17 @@ terms:                               # read the provider's terms before scraping
   licence: CHANGE-ME                 # e.g. "CC BY 4.0"; none found: say so and whose
                                      # decision it was to use the source anyway
   redistribution: false              # may we republish the data? true only if the terms say so
+                                     # (a licence that covers only some areas: build only
+                                     # those and say so in the pull request)
 http:
   base_url: https://CHANGE-ME        # fetch() paths are relative to this
   rate_limit_per_minute: 10          # be polite: the client enforces this. None stated:
                                      # keep it low and say so in a comment
   # If a key is needed (<ID> is the id in capitals; the source's pods get only this one):
   # auth: {kind: header, name: X-Key, secret_env: INGEST_SECRET_<ID>_KEY}
+  # If a day without data gets an error status with a fixed body (e.g. 404 "no content
+  # available"), declare the status; parse returns nothing for that exact body only:
+  # not_published_status: [404]
 datasets:
   change_me:                         # rename (lowercase, underscores); must equal the key in DATASETS in scraper.py
     schedule: "*/15 * * * *"         # cron, when to run
@@ -38,11 +43,12 @@ datasets:
       - area: CZ                     # bidding-zone code (a border: FROM>TO, e.g. CZ>DE-LU);
                                      # quote codes YAML reads as true/false: area: "NO"
         variable: CHANGE-ME              # e.g. dayahead_price
-        unit: CHANGE-ME                  # e.g. EUR/MWh
+        unit: CHANGE-ME                  # e.g. EUR/MWh, as reported: look in the response,
+                                         # the docs and the provider's data downloads
         resolution: PT15M
         min: -500                    # market or physical limits, not the observed range:
         max: 4000                    # one value outside min..max fails the whole run.
                                      # No known limit (e.g. a price that is a cost divided
                                      # by a volume): a loose sanity guard chosen from what
-                                     # the quantity is, with a comment saying why, or stop
-                                     # and ask; never the observed range.
+                                     # the quantity is, with a comment saying why; never
+                                     # the observed range.

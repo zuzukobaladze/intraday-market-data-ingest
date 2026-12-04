@@ -13,6 +13,12 @@ Terms of use (link):
 
 Which day, which two or three values, compared with what page of the source:
 
+## Decisions for the reviewer
+
+Choices made with a conservative default instead of stopping, for the owner to confirm or overrule: series or areas left out and why (for example a licence that covers only some areas), names chosen, an undocumented endpoint used (which provider page calls it), and anything else the owner may decide otherwise. None: say so.
+
+-
+
 ## Checklist
 
 - [ ] Only `sources/<id>/` changed, for one source (`ingest check-scope`)
@@ -20,7 +26,7 @@ Which day, which two or three values, compared with what page of the source:
 - [ ] `source.yaml` has no placeholders; unit and currency exactly as the source reports them (reviewer checks)
 - [ ] `fetch` uses only the supplied client; no secrets in code, fixtures or logs
 - [ ] A clock-change day is recorded if the dataset is period-indexed
-- [ ] `parse` is pure and returns nothing for "not published yet" and raises `ParseError` on error documents
+- [ ] `parse` is pure and returns nothing for "not published yet" and raises `ParseError` on error documents (with `http.not_published_status`: nothing only for the exact recorded body)
 - [ ] Golden output checked by eye against the source (above)
 - [ ] `make check` passes
 - [ ] Ran `make run-dev SOURCE=<id> DATASET=<dataset>` twice locally (needs `make db s3`); the second run inserted 0 rows (unless the provider published new values in between). Both log lines:

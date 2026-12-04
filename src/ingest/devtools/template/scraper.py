@@ -37,6 +37,8 @@ class MyDataset:
           silently.
         - a "not published yet" answer returns nothing: recognise its exact shape and
           record it for a future day with `ingest record ... --name not-published`.
+          If it comes with a status declared in `http.not_published_status`, check
+          `raw.status` and the exact body; any other body with that status raises.
         - raise ParseError if the response is an error document: first check that it
           is the document you expect (root element, header line); adapt the check
           below, which turns away an empty body and an HTML error page.

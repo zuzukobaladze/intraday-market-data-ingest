@@ -34,12 +34,14 @@ def make(
     auth: HttpAuth | None = None,
     secret_params: list[str] | None = None,
     environ: dict[str, str] | None = None,
+    not_published_status: list[int] | None = None,
 ) -> SourceClient:
     spec = HttpSpec(
         base_url="https://api.example.com/v1",
         rate_limit_per_minute=rate,
         auth=auth,
         secret_params=secret_params or [],
+        not_published_status=not_published_status or [],
     )
     return SourceClient(
         spec,
@@ -109,6 +111,18 @@ def test_client_error_is_not_retried() -> None:
     with pytest.raises(FetchError, match="404"):
         make(handler, clock).get("/x")
     assert clock.sleeps == []
+
+
+def test_declared_not_published_status_is_returned_without_retry() -> None:
+    clock = Clock()
+    body = b"no content available"
+    handler = sequence(httpx.Response(404, content=body), httpx.Response(410))
+    client = make(handler, clock, not_published_status=[404])
+    payload = client.get("/x")
+    assert (payload.status, payload.content) == (404, body)
+    assert clock.sleeps == []
+    with pytest.raises(FetchError, match="410"):  # an undeclared 4xx still fails
+        client.get("/x")
 
 
 def test_exhausted_retries_raise() -> None:
