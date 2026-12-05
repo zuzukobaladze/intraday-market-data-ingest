@@ -11,12 +11,16 @@ Alerts:   none. The ALERTS series has no sample in the window, pending or firing
           /api/v1/alerts is empty. One scheduled run failed: ote/intraday_continuous at
           11:25, three attempts, ConnectError to OTE. The next run succeeded and no alert
           fired (section 4).
-Confirms: 28 of the 34 dataset series with a freshness target learned a new value in the
-          window: ČEPS (7), OTE day-ahead (3), OTE intraday continuous (2), OTE imbalance
-          settlement (13) and Energy-Charts (3). None reached its target. The most used,
-          as the highest share of the target in the window: ote/dayahead_prices 87.0%,
-          energy_charts 76.7%, ote/imbalance_settlement 47.9%,
-          ote/intraday_continuous 32.9% (section 3).
+Confirms: 28 of the 34 scheduled series (those a stale rule covers; example/prices also
+          has a target but no rule) learned a new value in the window. They are ČEPS (7),
+          OTE day-ahead (3), OTE intraday continuous (2), OTE imbalance settlement (13)
+          and Energy-Charts (3). None reached its target. The highest share of a target
+          measured in the window: ote/dayahead_prices 87.0%, energy_charts 76.7%,
+          ote/imbalance_settlement 47.9%, ote/intraday_continuous 32.9% (section 3).
+          For the three once-a-day datasets the measured gap began at the cluster's
+          first load after `make up`, not at a provider publication. So a full day would
+          use a little more: about 89%, 80% and 50%, worked out from the timestamps, not
+          measured (section 3).
 Cannot:   SMARD never ran (due 19:30 and 22:30 Europe/Berlin). The six ote/ida_prices series
           had no new value in the window (ida1 was at 84.8% of its target at the end and
           rising). One window of three hours says nothing about other days.
@@ -34,9 +38,19 @@ The cluster runs commit 67079fa (sources-2026-12-04.txt, section 6).
 $ date -u +%FT%TZ
 2026-12-05T13:13:15Z            (3 h 5 min 1 s after 10:08:14)
 
-1a. The host's power log (macOS, local time +0400; the window is 14:08:14 to 17:13:46 +0400)
-$ pmset -g log | grep -E "^2026-12-05 " | grep -E " (Sleep|Wake|DarkWake) {2,}"     (entries at or after 10:00Z)
-(none)
+1a. The host's power log (macOS, local time +0400). The window runs from 14:08:14 +0400
+(10:08:14Z) to the start of the reading at 17:13:15 +0400 (13:13:15Z). The Prometheus
+query in 1b was taken at 13:13:46Z, and the reading ended at 13:15:10Z.
+The first command was run again, with its filter written out, after the reading:
+$ date -u +%FT%TZ; pmset -g log | grep -E "^2026-12-05 " | grep -E " (Sleep|Wake|DarkWake) {2,}" \
+    | awk '$2 >= "14:00:00"'; echo "(end of output)"
+2026-12-05T13:27:57Z
+(end of output)
+$ pmset -g log | grep -E "^2026-12-05 " | grep -E " (Sleep|Wake|DarkWake) {2,}" | tail -2 | cut -c1-90
+2026-12-05 11:34:39 +0400 Sleep               	Entering Sleep state due to 'Sleep Service
+2026-12-05 11:38:31 +0400 Wake                	Wake from Deep Idle [CDNVA] : due to smc.sy
+No Sleep, Wake or DarkWake entry since 14:00 +0400 (10:00Z), until 13:27:57Z. The last
+entry is the morning's wake at 11:38:31 +0400 (07:38:31Z).
 $ pmset -g log | grep -E "^2026-12-05 (1[4-9]|2[0-3]):" | awk '{print $4}' | sort | uniq -c
    1 :
  662 Assertions
@@ -178,9 +192,21 @@ How to read it:
   length (11176 s at 13:14:30). That holds for ČEPS (7 series), ote/dayahead_prices (3),
   ote/intraday_continuous (2), ote/imbalance_settlement (13) and energy_charts (3): 28
   series. For the once-a-day series among them, max_age_s is the age just before the new
-  day arrived. So the window saw the full daily gap: ote/dayahead_prices 84581 s (87.0% of
-  27 h), energy_charts 82848 s (76.7% of 30 h), ote/imbalance_settlement 82782 s (47.9% of
-  48 h).
+  day arrived: ote/dayahead_prices 84581 s (87.0% of 27 h), energy_charts 82848 s (76.7%
+  of 30 h), ote/imbalance_settlement 82782 s (47.9% of 48 h).
+  These gaps are not a whole day. Each began at the cluster's first load of the dataset
+  after `make up` on 4 December, not at the provider's previous publication. The
+  arithmetic from the table, with the time of the new value = 13:14:30 - age_now_s, and
+  the start of the gap = that time - max_age_s:
+  - ote/dayahead_prices: 13:14:30 - 3522 s = 12:15:48; minus 84581 s = 4 Dec 12:46:07.
+    Its first run started at 12:45:04 (alerts-soak-2026-12-05.txt, section 4).
+  - energy_charts DE-LU: 13:14:30 - 3348 s = 12:18:42; minus 82848 s = 4 Dec 13:17:54.
+    Its first run started at 13:15:02 and takes about 4 min.
+  - ote/imbalance_settlement: 13:14:30 - 4422 s = 12:00:48; minus 82782 s = 4 Dec 13:01:06.
+    Its first run started at 13:00:03.
+  (max_age_s is sampled every 30 s, so these start times are good to about 30 s.) The
+  measured gaps are 23.0 to 23.5 h. A gap of one full day, 86400 s, would be about 89%
+  of 97200 s, 80% of 108000 s and 50% of 172800 s. That is arithmetic, not a measurement.
 - ote/imbalance_settlement: OTE served 4 December during the window. The 12:00 run
   inserted 1248 rows (13 series x 96 quarter-hours), and the newest delivery is now
   2026-12-04 22:45:
@@ -271,7 +297,9 @@ Finding. The 11:25 schedule of ote-intraday-continuous failed. Its Job's three a
 from 11:25:01 to 11:25:56, could not connect to OTE (error class FetchError,
 ConnectError). No other dataset ran in that minute, so the records cannot tell whether
 OTE or the machine's network was unreachable; the host's log has no entry for it (1a).
-The 11:20 and 11:30 runs succeeded. The CronJob alert's threshold for this job is 900 s.
+The 11:20 and 11:30 runs succeeded. The CronJob alert's threshold for this job is 900 s:
+deploy/chart/ingest/templates/alerts.yaml sets `max 900 (mul 3 .intervalSeconds)`, which
+for a 300 s interval gives 900, and the rule has no `for`.
 The last success before was 11:20:05 and the next at 11:30:08, so the threshold was not
 reached and no alert fired (section 2).
 

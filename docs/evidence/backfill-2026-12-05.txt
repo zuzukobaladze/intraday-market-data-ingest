@@ -228,8 +228,9 @@ $ DB -c "select r.id, count(*) as rows, min(o.delivery_start)::timestamp(0) as f
  319 | 5895 | 2026-12-03 23:00:00 | 2026-12-05 10:05:00 |               4060 | t
 (2 rows)
 812 rows per series in the former gap (812 and 5 x 812 = 4060). The other 367 and 1835
-rows lie outside the gap, between the first and last delivery shown. This file does not
-break them down. Insert-if-changed never inserts an unchanged value a second time.
+rows lie outside the gap, between the first and last delivery shown. Section 3a breaks
+them down for system_imbalance. Insert-if-changed never inserts an unchanged value a
+second time.
 
 One delivery minute inside the former gap:
 $ DB -c "select s.dataset, s.variable, o.delivery_start, o.value, o.known_at, o.backfilled, o.run_id
@@ -245,6 +246,65 @@ db/migrations/0003_as_of_earliest_gap_fill.sql `observation_as_of(ts)` returns i
 for ts at or after its known_at; `observation_as_of(ts, true)` uses it to fill the gap
 for research.
 
+
+3a. The rows outside the gap, explained (added after review, 2026-12-05T13:27:49Z)
+
+Run 318 parsed 2105 rows and inserted 1179, so 926 parsed rows were already stored
+unchanged. This query counts the stored rows of ceps/system_imbalance in run 318's
+delivery range by when they were loaded, and by delivery range:
+$ DB -c "select case when o.delivery_start < '2026-12-04 15:28Z' then '1 before the gap'
+      when o.delivery_start < '2026-12-05 05:00Z' then '2 the gap' else '3 after the gap' end as delivery_range,
+    case when o.run_id = 318 then 'by the backfill (run 318)' when o.known_at < '2026-12-05 10:06:28Z'
+      then 'before the backfill' else 'after the backfill' end as loaded,
+    count(*) as rows, count(distinct o.delivery_start) as minutes, min(o.delivery_start)::timestamp(0) as first_delivery,
+    max(o.delivery_start)::timestamp(0) as last_delivery
+  from observation o join series s on s.id=o.series_id where s.source='ceps' and s.dataset='system_imbalance'
+    and o.delivery_start >= '2026-12-03 23:00Z' and o.delivery_start <= '2026-12-05 10:04Z' group by 1,2 order by 1,2"
+  delivery_range  |          loaded           | rows | minutes |   first_delivery    |    last_delivery
+------------------+---------------------------+------+---------+---------------------+---------------------
+ 1 before the gap | before the backfill       |  628 |     628 | 2026-12-04 05:00:00 | 2026-12-04 15:27:00
+ 1 before the gap | by the backfill (run 318) |  360 |     360 | 2026-12-03 23:00:00 | 2026-12-04 04:59:00
+ 2 the gap        | by the backfill (run 318) |  812 |     812 | 2026-12-04 15:28:00 | 2026-12-05 04:59:00
+ 3 after the gap  | before the backfill       |  298 |     298 | 2026-12-05 05:00:00 | 2026-12-05 09:57:00
+ 3 after the gap  | by the backfill (run 318) |    7 |       7 | 2026-12-05 09:58:00 | 2026-12-05 10:04:00
+(5 rows)
+$ DB -c "select min(o.delivery_start)::timestamp(0) as earliest_stored_before_backfill from observation o
+    join series s on s.id=o.series_id where s.source='ceps' and s.dataset='system_imbalance'
+    and o.known_at < '2026-12-05 10:06:28Z'"
+ earliest_stored_before_backfill
+---------------------------------
+ 2026-12-04 05:00:00
+$ DB -c "select r.id, r.window_start::timestamp(0), r.window_end::timestamp(0), count(o.*) as rows,
+    min(o.delivery_start)::timestamp(0) as first_delivery, max(o.delivery_start)::timestamp(0) as last_delivery
+  from ingest_run r join observation o on o.run_id=r.id where r.source='ceps' and r.dataset='system_imbalance'
+  group by r.id order by r.id limit 2"
+ id |    window_start     |     window_end      | rows |   first_delivery    |    last_delivery
+----+---------------------+---------------------+------+---------------------+---------------------
+  4 | 2026-12-04 10:45:04 | 2026-12-04 12:45:04 |  464 | 2026-12-04 05:00:00 | 2026-12-04 12:43:00
+ 15 | 2026-12-04 11:00:03 | 2026-12-04 13:00:03 |   14 | 2026-12-04 12:44:00 | 2026-12-04 12:57:00
+(2 rows)
+
+The numbers add up:
+- Inserted by run 318: 360 + 812 + 7 = 1179. That is its rows_inserted.
+- Already stored and parsed again unchanged: 628 + 298 = 926 = 2105 - 1179.
+- Every minute in the range has exactly one row (rows = minutes in each line).
+
+Why the cluster held minutes from 05:00 on 4 December, more than its two-hour lookback
+reaches back from the first run at 12:45. The first scheduled run (run 4, window 10:45 to
+12:45) stored 464 rows from 05:00. sources/ceps/scraper.py fetches whole fixed local
+six-hour slots, never cut at the window's edge:
+- line 32: SLOT_HOURS = 6
+- line 114: the comment "Whole fixed slots, never cut at the window's edge";
+- line 119: a slot is requested when it overlaps the window
+  (`if start < window.end and end > window.start:`).
+The 10:45 to 12:45 window overlaps the Prague slots 06:00-12:00 and 12:00-18:00, which
+begin at 05:00 and 11:00 UTC. So the run stored every published minute from 05:00 UTC,
+and the backfill found those 628 minutes (05:00 to 15:27) unchanged. In the same way
+the 298 minutes from 05:00 on 5 December were stored by the scheduled runs after the
+wake (run 196's slot also began at 05:00, alerts-soak-2026-12-05.txt, section 4).
+The 360 minutes from 23:00 on 3 December to 04:59 were the first Prague slot of
+4 December, which no scheduled run had overlapped. The 7 minutes from 09:58 to 10:04
+were newer than the last scheduled run before the backfill.
 
 4. Secrets
 

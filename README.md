@@ -327,16 +327,17 @@ Three untouched hours on the final code, all nine datasets scheduled
 - No alert was pending or firing at any point.
 - One run failed: OTE intraday continuous at 11:25, which could not connect in three
   attempts. The run five minutes later succeeded, inside the alert's 15-minute threshold.
-- 28 of the 34 series with a freshness target learned a new value. The largest share of a
-  target used was 87% (OTE day-ahead). OTE imbalance settlement went through a full
-  daily gap and used 48% of its target.
+- 28 of the 34 scheduled series learned a new value. The largest share of a target used
+  was 87% (OTE day-ahead) and OTE imbalance settlement used 48%. Both measured gaps began
+  at the first load after deployment, 23 to 23.5 h earlier, so a full day would be about
+  89% and 50%.
 
 This is one three-hour window, not a proof of the thresholds.
 
 The first attempt, on 4 December, ran normally for only 2 h 53 min. The cluster lost the
 providers, then the laptop slept until morning ([first soak][soak]). On waking, the
 CronJob alert fired for eight CronJobs and the stale alert went pending for seven ČEPS
-series; all had cleared by 08:21. The night left a 13.5-hour gap in the two ČEPS
+series. Its "no metrics" variant fired briefly, and all had cleared by 08:21. The night left a 13.5-hour gap in the two ČEPS
 datasets with a two-hour lookback, and `make backfill` filled it
 ([backfill record][backfill]).
 

@@ -144,10 +144,11 @@ and the production gap are in the README.
   fixed parser rejects. It also loads payloads of runs that died after storing raw,
   with their original `known_at`. It holds the whole range in memory and writes every
   row again, which is fine for days of data, not for months.
-- The freshness targets were exercised by one untouched window of three hours, on
-  5 December, with no alert ([soak record](evidence/soak-2026-12-05.txt)).
-  `ote/intraday_continuous` used at most 33% of its target. `ote/imbalance_settlement`
-  went through a full daily gap and used 48%. The six `ote/ida_prices` series learned no
+- 28 of the 34 freshness targets of the scheduled series were exercised by one untouched
+  window of three hours, on 5 December, with no alert
+  ([soak record](evidence/soak-2026-12-05.txt)). `ote/intraday_continuous` used at most
+  33% of its target. `ote/imbalance_settlement` used 48% over a gap that began at the
+  first load after deployment, 23 h earlier; a full day would be about 50%. The six `ote/ida_prices` series learned no
   new value in the window, and SMARD has not run, so their targets are untested. One
   window says nothing about other days. (The first attempt, on 4 December, was cut
   short; [record](evidence/alerts-soak-2026-12-05.txt).)
