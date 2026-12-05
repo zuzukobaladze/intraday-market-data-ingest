@@ -1,0 +1,113 @@
+Chaos test in the local kind cluster, 2026-12-05 (times UTC). `make chaos` once, 07:54:02 to
+07:58:14 (4 min 12 s), exit 0, script at commit 67079fa. The cluster had been upgraded in
+place by `make up` at commit 67079fa (image ingest:67079fa-dirty, 07:51:40 to 07:53:02;
+sources-2026-12-04.txt, section 6). It runs all nine datasets of the four sources. The
+night before, the laptop had slept (alerts-soak-2026-12-05.txt). The round passed. The
+node was stopped while the in-flight run's load transaction was open.
+
+What a round does: as described in chaos-2026-12-03.txt ("What a round does"). Since that
+record (script at d022b50) one change was made: the script now fails, without stopping
+anything, if it cannot read the in-flight run's phase.
+$ git log --oneline d022b50..67079fa -- deploy/scripts/chaos.sh
+fa6f5a3 fix: items parked by the part 2 review
+$ git show fa6f5a3 -- deploy/scripts/chaos.sh | grep -E "^[-+][^-+]"
+-			from ingest_run where id = $inflight_run and outcome is null")
++			from ingest_run where id = $inflight_run and outcome is null") ||
++			fail "could not read the phase of run $inflight_run on $primary; nothing stopped"
+
+Summary
+  round (07:54:03-07:58:14)
+    node stopped:            ingest-worker2 (hosted primary ingest-db-1; started again, healthy after 31 s)
+    load in flight at stop:  yes, run 201 (65 s old, phase loading (its load transaction open), connected to the primary; its pod survived on ingest-worker and lost its database connection); final outcome unfinished, 0 rows
+    failover:                61 s to serving primary ingest-db-2 (limit 120 s)
+    runs during the outage:  2 (2 ok or empty, 0 failed, 0 unfinished)
+    rows before and after:   14461 -> 84793
+    verdict:                 PASS
+
+The live source job was a Job of ceps-activated-balancing-power, the first installed source
+CronJob. It was ok during the outage (55 rows) and after it (5 rows). Run ids jump from
+202 to 233. PostgreSQL loses the identity sequence's cached values when the primary
+changes, which is normal; no run is missing:
+$ kubectl --kubeconfig "$KC" -n ingest exec ingest-db-2 -c postgres -- psql -U postgres -d ingest -c \
+    "select id, source, dataset, kind, outcome, started_at::timestamp(0), rows_inserted from ingest_run
+     where id between 200 and 240 order by id"                                         # after the round
+ id  | source  |          dataset          |   kind    | outcome |     started_at      | rows_inserted
+-----+---------+---------------------------+-----------+---------+---------------------+---------------
+ 200 | example | prices                    | scheduled | ok      | 2026-12-05 07:52:55 |            96
+ 201 | example | prices                    | backfill  |         | 2026-12-05 07:54:13 |
+ 202 | ote     | intraday_continuous       | scheduled | ok      | 2026-12-05 07:55:03 |             0
+ 233 | example | prices                    | backfill  | ok      | 2026-12-05 07:56:21 |            96
+ 234 | ceps    | activated_balancing_power | scheduled | ok      | 2026-12-05 07:56:21 |            55
+ 235 | example | prices                    | backfill  | ok      | 2026-12-05 07:57:11 |            96
+ 236 | ceps    | activated_balancing_power | scheduled | ok      | 2026-12-05 07:57:12 |             5
+ 237 | example | prices                    | backfill  | ok      | 2026-12-05 07:57:22 |         70080
+(8 rows)
+(200 is the smoke test of `make up`; 202 is the scheduled 07:55 run of ote-intraday-continuous,
+started 14 s before the stop.)
+
+The "latest finished run per dataset" line below shows ote/imbalance_settlement=failed.
+That is run 154 of 16:00 the day before (alerts-soak-2026-12-05.txt, section 4); the
+CronJob's next schedule was 08:00.
+
+Full output of `make chaos`
+
+07:54:03 step 1: record the state (after waiting for every node, the database and the object store)
+07:54:09 rows=14461 newest known_at=2026-12-05 07:52:54.835238+00 primary=ingest-db-1 on ingest-worker2
+07:54:09 example source before the stop: 384 periods, md5 fbfe4070beafdc3d9a269db2af59a25c
+07:54:10 pods on ingest-worker2: ceps-activated-balancing-power-29940945-xr89f ceps-system-imbalance-29940945-xlxdf ingest-db-1 ote-intraday-continuous-29940940-4r7lb ote-intraday-continuous-29940950-wjlcb raw-check-1796457179-wf2vr seaweedfs-filer-0 seaweedfs-master-1 seaweedfs-volume-1 smoke-probe-1796457172-qn89t sql-exporter-667d6d5bf5-kn75z
+07:54:10 step 2: start a load, then docker stop ingest-worker2 while its load transaction is open
+07:54:10 load: chaos-inflight-1796457250 (backfill example prices 2024-12-02 to 2026-12-01, 730 days)
+07:55:17 docker stop ingest-worker2
+07:55:21 stopped ingest-worker2; load in flight: run 201, started 65 s before the stop, phase loading (its load transaction open), connected to the primary, pod on ingest-worker
+07:55:21 step 3: wait for a new primary that serves (limit 120 s)
+07:56:18 new primary ingest-db-2 serving after 61 s
+07:56:18 node ingest-worker2 is NotReady
+07:56:18   pod chaos-inflight-1796457250-hpzgn ingest-worker Failed exit=1: ingest: error: cannot reach the database (host=ingest-db-rw.ingest dbname=ingest)
+07:56:18   pod chaos-inflight-1796457250-jqpp5 ingest-worker Failed exit=1: ingest: error: cannot reach the database (host=ingest-db-rw.ingest dbname=ingest)
+07:56:18   pod chaos-inflight-1796457250-n9588 ingest-worker Failed exit=1: ingest: error: cannot reach the database (host=ingest-db-rw.ingest dbname=ingest)
+07:56:18 step 4: jobs while ingest-worker2 is down
+07:56:19 jobs: chaos-probe-outage-1796457379 (backfill example prices 2024-12-01), live source job chaos-source-outage-1796457379 (from cronjob ceps-activated-balancing-power)
+07:56:28 jobs: chaos-probe-outage-1796457379 ran on: ingest-worker
+07:56:28 live source job: chaos-source-outage-1796457379 outcome=ok (job Complete on ingest-worker3; not asserted)
+07:56:29 jobs: run 233 example/prices backfill ok rows_inserted=96
+07:56:29 jobs: run 234 ceps/activated_balancing_power scheduled ok rows_inserted=55
+07:56:29 jobs: observation rows 14461 -> 14612
+07:56:36 jobs: bucket holds the probe run's raw objects: 233=1
+07:56:36 rows written during the outage (runs 233,234): 151 rows, md5 34b86a9344aa60353c6b9153ebe310f8
+07:56:36 step 5: docker start ingest-worker2; wait for three healthy instances (limit 300 s)
+07:57:08 three instances healthy after 31 s (primary ingest-db-2)
+07:57:08 step 6: jobs again, the in-flight load's window again, then the checks
+07:57:08 jobs: chaos-probe-after-1796457428 (backfill example prices 2024-11-29), live source job chaos-source-after-1796457428 (from cronjob ceps-activated-balancing-power)
+07:57:15 jobs: chaos-probe-after-1796457428 ran on: ingest-worker
+07:57:15 live source job: chaos-source-after-1796457428 outcome=ok (job Complete on ingest-worker2; not asserted)
+07:57:16 jobs: run 235 example/prices backfill ok rows_inserted=96
+07:57:16 jobs: run 236 ceps/activated_balancing_power scheduled ok rows_inserted=5
+07:57:16 jobs: observation rows 14612 -> 14713
+07:57:19 jobs: bucket holds the probe run's raw objects: 235=1
+07:57:19 load job chaos-inflight-1796457250: Failed (FailureTarget Failed|)
+07:57:20   pod chaos-inflight-1796457250-hpzgn ingest-worker Failed exit=1: ingest: error: cannot reach the database (host=ingest-db-rw.ingest dbname=ingest)
+07:57:20   pod chaos-inflight-1796457250-jqpp5 ingest-worker Failed exit=1: ingest: error: cannot reach the database (host=ingest-db-rw.ingest dbname=ingest)
+07:57:20   pod chaos-inflight-1796457250-n9588 ingest-worker Failed exit=1: ingest: error: cannot reach the database (host=ingest-db-rw.ingest dbname=ingest)
+07:57:20 jobs: chaos-rerun-1796457440 (backfill example prices 2024-12-02 to 2026-12-01, the in-flight window)
+07:58:10 jobs: chaos-rerun-1796457440 ran on: ingest-worker2
+07:58:10 load window: run 201 backfill unfinished rows_inserted=
+07:58:10 load window: run 237 backfill ok rows_inserted=70080
+07:58:10 check: run 201 was in flight at the stop (outcome now: unfinished)
+07:58:10 check: nothing half-loaded: run 201 (unfinished) has 0 rows
+07:58:13 check: the in-flight window is complete: 70080 of 70080 quarter-hours, each loaded once
+07:58:13 check: in the windows chaos loaded, no unchanged value was stored twice
+07:58:13 check: every example period from before the stop is present (384 periods, md5 fbfe4070beafdc3d9a269db2af59a25c)
+07:58:13 check: the rows written during the outage are all still there (151 rows, md5 34b86a9344aa60353c6b9153ebe310f8)
+07:58:13 latest finished run per dataset (information): ceps/activated_balancing_power=ok ceps/imbalance_price_estimate=ok ceps/system_imbalance=ok energy_charts/dayahead_prices=ok example/prices=ok ote/dayahead_prices=ok ote/ida_prices=ok ote/imbalance_settlement=failed ote/intraday_continuous=ok
+07:58:13 check: the latest finished example run chaos started is ok
+07:58:13 ingest_run rows started during the outage (2026-12-05 07:55:17.84452+00 to 2026-12-05 07:57:08.363778+00), and the in-flight run:
+07:58:14   run 201 example/prices backfill unfinished started=2026-12-05 07:54:13.053429+00 rows_inserted=
+07:58:14   run 233 example/prices backfill ok started=2026-12-05 07:56:20.676442+00 rows_inserted=96
+07:58:14   run 234 ceps/activated_balancing_power scheduled ok started=2026-12-05 07:56:21.155232+00 rows_inserted=55
+07:58:14 step 7: summary
+node stopped:            ingest-worker2 (hosted primary ingest-db-1; started again, healthy after 31 s)
+load in flight at stop:  yes, run 201 (65 s old, phase loading (its load transaction open), connected to the primary; its pod survived on ingest-worker and lost its database connection); final outcome unfinished, 0 rows
+failover:                61 s to serving primary ingest-db-2 (limit 120 s)
+runs during the outage:  2 (2 ok or empty, 0 failed, 0 unfinished)
+rows before and after:   14461 -> 84793
+verdict:                 PASS

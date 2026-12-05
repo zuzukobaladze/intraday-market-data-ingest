@@ -1,0 +1,56 @@
+Memory footprint of the local kind cluster with all nine datasets of the four sources,
+2026-12-05 08:15:37 UTC.
+
+State: deployed from nothing on 2026-12-04 (sources-2026-12-04.txt, section 2), then
+upgraded in place by `make up` at commit 67079fa, 07:51:40 to 07:53:02
+(sources-2026-12-04.txt, section 6). One chaos round ran 07:54:02 to 07:58:14 and added
+the usual 70,080 example rows (chaos-2026-12-05.txt). Everything was running: CloudNativePG with 3
+instances and its operator with 2 replicas, SeaweedFS with 3 masters, 3 volume servers
+and 2 filers, kube-prometheus-stack, sql_exporter, and the ten CronJobs (nine datasets and
+the suspended probe). The 08:15 runs of ČEPS (3), OTE intraday continuous and OTE
+day-ahead had just finished. The 08:15 Energy-Charts run was in progress: its run of
+4 minutes or so is rate-limited. SMARD's CronJob had not run yet; it is due at 18:30 and
+21:30 UTC. Docker has 7.748 GiB (`docker info --format '{{.MemTotal}}'`: 8319438848 bytes).
+
+KC is the stage-1 kubeconfig (deploy/terraform/cluster/kubeconfig).
+
+$ kubectl --kubeconfig "$KC" -n ingest exec ingest-db-2 -c postgres -- psql -U postgres -d ingest -Atc \
+    "select id, source||'/'||dataset as dataset, started_at::timestamp(0), finished_at::timestamp(0), outcome,
+     rows_parsed, rows_inserted, left(error,80) err from ingest_run where id > 244 order by id"   # 08:15:30; output summarised
+245-248, 250-253 ok: ote/intraday_continuous (08:05, 08:10, 08:15), ote/ida_prices (08:10),
+ceps/imbalance_price_estimate, ceps/activated_balancing_power, ceps/system_imbalance,
+ote/dayahead_prices (08:15); 249 energy_charts/dayahead_prices started 08:15:03, not finished.
+
+$ kubectl --kubeconfig "$KC" get pods -A --field-selector=status.phase=Running --no-headers \
+    | awk '{print $1}' | sort | uniq -c
+   2 cnpg-system
+  13 ingest
+  14 kube-system
+   1 local-path-storage
+   5 monitoring
+$ kubectl --kubeconfig "$KC" -n ingest exec ingest-db-2 -c postgres -- psql -U postgres -d ingest -Atc \
+    "select count(*) from observation"
+84939
+
+docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}\t{{.MemPerc}}\t{{.CPUPerc}}' \
+  ingest-control-plane ingest-worker ingest-worker2 ingest-worker3
+NAME                   MEM USAGE / LIMIT     MEM %     CPU %
+ingest-control-plane   1.373GiB / 7.748GiB   17.73%    32.66%
+ingest-worker          1.256GiB / 7.748GiB   16.21%    16.44%
+ingest-worker2         839MiB / 7.748GiB     10.57%    43.81%
+ingest-worker3         938.6MiB / 7.748GiB   11.83%    35.80%
+
+Total of the four node containers: 4470 MiB = 4.37 GiB, under the 7 GiB budget.
+Nothing was changed: no limit or replica count lowered.
+
+An earlier reading the same morning: 07:53:47, 45 s after the in-place upgrade and
+before the chaos round. Same command:
+NAME                   MEM USAGE / LIMIT     MEM %     CPU %
+ingest-control-plane   1.326GiB / 7.748GiB   17.12%    60.93%
+ingest-worker          1.224GiB / 7.748GiB   15.80%    44.99%
+ingest-worker2         706.8MiB / 7.748GiB   8.91%     59.77%
+ingest-worker3         922.4MiB / 7.748GiB   11.63%    21.06%
+Total: 4240 MiB = 4.14 GiB.
+
+For comparison, footprint-2026-12-02.txt measured 4.08 GiB and 4.17 GiB with the four OTE
+datasets only.

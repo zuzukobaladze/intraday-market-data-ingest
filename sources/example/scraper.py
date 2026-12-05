@@ -1,5 +1,6 @@
 """Reference source. A real scraper has the same two methods per dataset: `fetch` gets
-bytes, `parse` turns bytes into observations. Keep them separate (see the why below)."""
+payloads, `parse` turns one recorded payload into observations. Keep them separate
+(see the why below)."""
 
 from collections.abc import Iterable
 from datetime import date
@@ -41,7 +42,8 @@ class Prices:
             )
 
     def parse(self, raw: RawPayload) -> Iterable[Observation]:
-        # Pure: bytes in, observations out, so any stored payload can be re-parsed
+        # Pure: the recorded payload (its content, and status and meta if you need
+        # them) in, observations out, so any stored payload can be re-parsed
         # later and tested without a network.
         lines = raw.content.decode().splitlines()
         # First check it is the document you expect: an empty body or an HTML error

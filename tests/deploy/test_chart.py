@@ -9,6 +9,8 @@ from typing import Any
 import pytest
 import yaml
 
+from tests.contract.checks import JOB_DEADLINE_SECONDS
+
 pytestmark = pytest.mark.deploy
 
 CHART = Path(__file__).parents[2] / "deploy" / "chart" / "ingest"
@@ -108,6 +110,8 @@ def test_every_cronjob_is_bounded(tmp_path: Path) -> None:
         )
         assert job["backoffLimit"] == 2, name
         assert job["activeDeadlineSeconds"] == 600, name
+        # The contract's request-time limit must equal the deadline it stands for.
+        assert job["activeDeadlineSeconds"] == JOB_DEADLINE_SECONDS, name
         assert job["ttlSecondsAfterFinished"] == 3600, name
         assert job["template"]["spec"]["restartPolicy"] == "Never", name
         # Exit 3 is a deterministic failure (validation, parse): no retry.

@@ -44,6 +44,9 @@ PLACEHOLDER = "CHANGE-ME"
 PLACEHOLDER_DATASET = "change_me"
 ROOT = Path(__file__).resolve().parents[2] / "sources"
 NOW = datetime(2026, 6, 10, 9, 30, tzinfo=UTC)  # the fixed "now" of the fetch check
+# activeDeadlineSeconds of deploy/chart/ingest/templates/cronjobs.yaml: the cluster
+# stops a Job, retries included, after this; tests/deploy/test_chart.py pins both.
+JOB_DEADLINE_SECONDS = 600
 HTML_ERROR = (
     b"<!DOCTYPE html>\n<html><head><title>503 Service Unavailable</title></head>\n"
     b"<body><h1>Service Unavailable</h1><p>Please try again later.</p></body></html>\n"
@@ -577,10 +580,22 @@ def fetch_covers_the_scheduled_window(src: LoadedSource, ds: str) -> None:
         )
     interval = cron_interval(spec.schedule)
     seconds = n * 60 / http.rate_limit_per_minute
-    assert interval is None or seconds <= interval.total_seconds(), (
+    if interval is not None and interval.total_seconds() < JOB_DEADLINE_SECONDS:
+        limit = interval.total_seconds()
+        what = f"the {interval} between runs of schedule {spec.schedule!r}"
+        less_often = "run less often, "
+    else:
+        limit = JOB_DEADLINE_SECONDS
+        what = (
+            f"the Job's {JOB_DEADLINE_SECONDS} s deadline in the cluster, retries "
+            "included (activeDeadlineSeconds in "
+            "deploy/chart/ingest/templates/cronjobs.yaml)"
+        )
+        less_often = ""
+    assert seconds <= limit, (
         f"{where}, fetch made {n} requests: at rate_limit_per_minute "
-        f"{http.rate_limit_per_minute} they take {seconds:.0f} s, longer than the "
-        f"{interval} between runs of schedule {spec.schedule!r}. Shorten lookback or "
-        "lookahead, run less often, or make fewer requests per run; raise "
-        "rate_limit_per_minute only if the provider's terms allow it."
+        f"{http.rate_limit_per_minute} they take {seconds:.0f} s, longer than "
+        f"{what}. Make fewer requests per run: {less_often}a shorter lookback or "
+        "lookahead, or larger requests; raise rate_limit_per_minute only to a rate "
+        "the provider's terms or documentation allow."
     )

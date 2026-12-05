@@ -1,8 +1,11 @@
 Rejected demo 05: parse iterating a set, so two calls differ.
 Check that should be red: check (contract: test_parse_is_deterministic).
-Result: NOT rejected. `make check` stays green, so no pull request was opened (the task
-says to stop such a row, not to adjust the demo until something turns red).
-Evidence: local, branch rejected/05-set-order (head a4cea0c, not pushed), 2026-12-04.
+Result: NOT rejected at first. `make check` stayed green, so no pull request was opened
+then (the task says to stop such a row, not to adjust the demo until something turns
+red). The check was fixed, and the same change is now rejected in CI: pull request 18,
+at the end of this file.
+Evidence: at first local, branch rejected/05-set-order (head a4cea0c, not pushed then),
+2026-12-04.
 
 The change (sources/rejectme/scraper.py, parse):
 
@@ -50,8 +53,8 @@ are passed to the child, which loads the source with load_source as discover() d
 compares the rows in parse order, unsorted, with the in-process result.
 
 The same demo commit, rebased locally onto that fix (branch rejected/05-set-order, head
-2f37b8b on top of e48fc98, whose tests/contract/checks.py is the one on part3-docs; still
-not pushed), `make check`, relevant lines:
+2f37b8b on top of e48fc98, whose tests/contract/checks.py is the one on part3-docs; not
+pushed at that time), `make check`, relevant lines:
 
   uv run ruff check
   All checks passed!
@@ -62,5 +65,23 @@ not pushed), `make check`, relevant lines:
   ========== 1 failed, 610 passed, 2 skipped, 173 deselected in 13.90s ===========
   make: *** [check] Error 1
 
-Pull request pending: it is opened once the fix is on `main`, because CI runs the
-contract from the pull request's merge with `main`.
+The pull request waited until the fix was on `main`, because CI runs the contract from
+the pull request's merge with `main`.
+
+In CI, after the fix was merged, 2026-12-04
+-------------------------------------------
+Pull request: https://github.com/zuzukobaladze/intraday-market-data-ingest/pull/18 (closed unmerged; branch rejected/05-set-order kept)
+Title:        REJECTED DEMO 05: parse iterates a set, so row order depends on the process
+Head commit:  b93493ba039f4290a48ac99c9034681161f7969a, against `main` 4f73faf (which holds
+              the fixed check, merged with pull request 17)
+Check:        check (job of workflow ci), red in 21 s
+Other checks: check-deploy green (39 s), integration green (1 min 5 s), scope green (6 s),
+              secrets green (12 s), e2e skipped (no label)
+
+CI, job check (run 47337343780, job 145055982169; gh run view --job 145055982169
+--log-failed), relevant lines:
+
+  FAILED tests/contract/test_sources.py::test_parse_is_deterministic[rejectme/prices] - AssertionError: sources/rejectme/prices: parse gave other rows, or the same rows in another order, for fixture 'clock-change-autumn' in another process (PYTHONHASHSEED=1). parse must give the same rows in the same order in every process. The usual cause is iterating a set, or relying on hash order; sort, or keep a list or dict instead.
+  1 failed, 610 passed, 2 skipped, 173 deselected in 8.53s
+
+The named check is red and every other check is green: the row is now as expected.

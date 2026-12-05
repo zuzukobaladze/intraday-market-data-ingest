@@ -1,0 +1,312 @@
+The overnight gap filled with `make backfill`, local kind cluster, 2026-12-05 (times UTC).
+
+Gap:     ceps/system_imbalance and ceps/activated_balancing_power had no rows from
+         2026-12-04 15:28 to 2026-12-05 04:59 (812 minutes per series). The cluster could
+         not reach ČEPS from 15:35, then the laptop slept until 07:38. The two-hour
+         lookback of these datasets reached back only to 05:00 (alerts-soak-2026-12-05.txt,
+         section 4).
+Command: make backfill SOURCE=ceps DATASET=system_imbalance FROM=2026-12-04 TO=2026-12-05
+Command: make backfill SOURCE=ceps DATASET=activated_balancing_power FROM=2026-12-04 TO=2026-12-05
+Result:  both Jobs succeeded on the first try. The gap is filled: 812 of 812 minutes per
+         series. No other dataset has a gap in the window that a backfill could fill
+         (section 1).
+Soak:    the last backfill Job finished at 2026-12-05T10:08:14Z (Job completionTime).
+         This is the start of the second soak.
+
+KC is the stage-1 kubeconfig (deploy/terraform/cluster/kubeconfig). DB is
+`kubectl --kubeconfig "$KC" -n ingest exec ingest-db-2 -c postgres -- psql -U postgres -d ingest`.
+ingest-db-2 is the primary:
+$ kubectl --kubeconfig "$KC" -n ingest get cluster.postgresql.cnpg.io ingest-db -o jsonpath='{.status.currentPrimary} {.status.phase}'
+ingest-db-2 Cluster in healthy state                                              # 10:05:34
+The cluster runs commit 67079fa (sources-2026-12-04.txt, section 6). Only read-only
+queries were run, apart from the two backfill Jobs. `stat -f %m ~/.kube/config`:
+1796122632 before (10:05:18) and after (10:08:33).
+
+
+1. Before: the gap, 2026-12-05T10:05:59Z
+
+Rows per hour of delivery time, from 2026-12-04 12:00 to 2026-12-05 08:00 (1 series of
+system_imbalance and 5 of activated_balancing_power; one row per series and minute, so a
+full hour is 60 and 300):
+$ DB -c "select h::timestamp(0) as hour_utc,
+    (select count(*) from observation o join series s on s.id=o.series_id where s.source='ceps'
+       and s.dataset='system_imbalance' and o.delivery_start >= h and o.delivery_start < h + interval '1 hour') as system_imbalance,
+    (select count(*) from observation o join series s on s.id=o.series_id where s.source='ceps'
+       and s.dataset='activated_balancing_power' and o.delivery_start >= h and o.delivery_start < h + interval '1 hour') as activated_balancing_power
+  from generate_series(timestamptz '2026-12-04 12:00Z', timestamptz '2026-12-05 07:00Z', interval '1 hour') h order by h"
+      hour_utc       | system_imbalance | activated_balancing_power
+---------------------+------------------+---------------------------
+ 2026-12-04 12:00:00 |               60 |                       300
+ 2026-12-04 13:00:00 |               60 |                       300
+ 2026-12-04 14:00:00 |               60 |                       300
+ 2026-12-04 15:00:00 |               28 |                       140
+ 2026-12-04 16:00:00 |                0 |                         0
+ 2026-12-04 17:00:00 |                0 |                         0
+ 2026-12-04 18:00:00 |                0 |                         0
+ 2026-12-04 19:00:00 |                0 |                         0
+ 2026-12-04 20:00:00 |                0 |                         0
+ 2026-12-04 21:00:00 |                0 |                         0
+ 2026-12-04 22:00:00 |                0 |                         0
+ 2026-12-04 23:00:00 |                0 |                         0
+ 2026-12-05 00:00:00 |                0 |                         0
+ 2026-12-05 01:00:00 |                0 |                         0
+ 2026-12-05 02:00:00 |                0 |                         0
+ 2026-12-05 03:00:00 |                0 |                         0
+ 2026-12-05 04:00:00 |                0 |                         0
+ 2026-12-05 05:00:00 |               60 |                       300
+ 2026-12-05 06:00:00 |               60 |                       300
+ 2026-12-05 07:00:00 |               60 |                       300
+(20 rows)
+
+Every gap in any series of any dataset in the same window (a step between consecutive
+delivery times longer than the series' resolution):
+$ DB -c "with d as (select s.source||'/'||s.dataset as dataset, s.area, s.variable, s.resolution, o.delivery_start,
+      lead(o.delivery_start) over (partition by s.id order by o.delivery_start) as next
+    from (select distinct series_id, delivery_start from observation
+          where delivery_start >= '2026-12-04 12:00Z' and delivery_start < '2026-12-05 08:00Z') o
+    join series s on s.id=o.series_id)
+  select dataset, area, variable, resolution, delivery_start::timestamp(0) as last_before_gap,
+    next::timestamp(0) as first_after_gap,
+    (extract(epoch from next - delivery_start) / extract(epoch from resolution))::int - 1 as missing_periods
+  from d where next - delivery_start > resolution order by 1,2,3,5"
+            dataset             | area |       variable       | resolution |   last_before_gap   |   first_after_gap   | missing_periods
+--------------------------------+------+----------------------+------------+---------------------+---------------------+-----------------
+ ceps/activated_balancing_power | CZ   | afrr_down_activation | 00:01:00   | 2026-12-04 15:27:00 | 2026-12-05 05:00:00 |             812
+ ceps/activated_balancing_power | CZ   | afrr_up_activation   | 00:01:00   | 2026-12-04 15:27:00 | 2026-12-05 05:00:00 |             812
+ ceps/activated_balancing_power | CZ   | mfrr5_activation     | 00:01:00   | 2026-12-04 15:27:00 | 2026-12-05 05:00:00 |             812
+ ceps/activated_balancing_power | CZ   | mfrr_down_activation | 00:01:00   | 2026-12-04 15:27:00 | 2026-12-05 05:00:00 |             812
+ ceps/activated_balancing_power | CZ   | mfrr_up_activation   | 00:01:00   | 2026-12-04 15:27:00 | 2026-12-05 05:00:00 |             812
+ ceps/system_imbalance          | CZ   | system_imbalance     | 00:01:00   | 2026-12-04 15:27:00 | 2026-12-05 05:00:00 |             812
+(6 rows)
+
+The query above cannot see a gap at either end of the window, or a dataset with no row
+in it. So, per dataset, the first and last delivery time in the window:
+$ DB -c "select s.source||'/'||s.dataset as dataset, count(distinct s.id) as series, min(s.resolution) as resolution,
+    min(o.delivery_start)::timestamp(0) as first_delivery, max(o.delivery_start)::timestamp(0) as last_delivery,
+    count(distinct o.delivery_start) as delivery_times
+  from series s left join observation o on o.series_id=s.id
+    and o.delivery_start >= '2026-12-04 12:00Z' and o.delivery_start < '2026-12-05 08:00Z' group by 1 order by 1"   # 10:06:07
+            dataset             | series | resolution |   first_delivery    |    last_delivery    | delivery_times
+--------------------------------+--------+------------+---------------------+---------------------+----------------
+ ceps/activated_balancing_power |      5 | 00:01:00   | 2026-12-04 12:00:00 | 2026-12-05 07:59:00 |            388
+ ceps/imbalance_price_estimate  |      1 | 00:15:00   | 2026-12-04 12:00:00 | 2026-12-05 07:45:00 |             80
+ ceps/system_imbalance          |      1 | 00:01:00   | 2026-12-04 12:00:00 | 2026-12-05 07:59:00 |            388
+ energy_charts/dayahead_prices  |      3 | 00:15:00   | 2026-12-04 12:00:00 | 2026-12-05 07:45:00 |             80
+ example/prices                 |      1 | 00:15:00   | 2026-12-04 12:00:00 | 2026-12-05 07:45:00 |             80
+ ote/dayahead_prices            |      3 | 00:15:00   | 2026-12-04 12:00:00 | 2026-12-05 07:45:00 |             80
+ ote/ida_prices                 |      6 | 00:15:00   | 2026-12-04 12:00:00 | 2026-12-05 07:45:00 |             80
+ ote/imbalance_settlement       |     13 | 00:15:00   |                     |                     |              0
+ ote/intraday_continuous        |      2 | 00:15:00   | 2026-12-04 12:00:00 | 2026-12-05 07:45:00 |             80
+(9 rows)
+
+Per dataset, other than the two ČEPS datasets:
+  ceps/imbalance_price_estimate, energy_charts/dayahead_prices, example/prices,
+  ote/dayahead_prices, ote/ida_prices, ote/intraday_continuous: none. Each has all 80
+  quarter-hours of the window.
+  ote/imbalance_settlement: no row in the window. This is not a gap from the night. Its
+  newest stored delivery is 2026-12-03 22:45. The three scheduled runs of today, each
+  reading four days back, succeeded and inserted nothing: the provider served nothing
+  newer. A backfill reads the provider the same way, so it was not run. The four-day
+  lookback reads 4 December once OTE serves it.
+  $ DB -c "select min(o.delivery_start)::timestamp(0) as first_delivery, max(o.delivery_start)::timestamp(0) as last_delivery,
+      count(*) as rows from observation o join series s on s.id=o.series_id where s.source='ote' and s.dataset='imbalance_settlement'"
+     first_delivery    |    last_delivery    | rows
+  ---------------------+---------------------+------
+   2026-11-29 23:00:00 | 2026-12-03 22:45:00 | 4992
+  $ DB -c "select id, started_at::timestamp(0), outcome, rows_parsed, rows_inserted from ingest_run
+      where source='ote' and dataset='imbalance_settlement' order by id desc limit 3"     # 10:06:16
+   id  |     started_at      | outcome | rows_parsed | rows_inserted
+  -----+---------------------+---------+-------------+---------------
+   310 | 2026-12-05 10:00:03 | ok      |        3744 |             0
+   279 | 2026-12-05 09:00:04 | ok      |        3744 |             0
+   243 | 2026-12-05 08:00:06 | ok      |        3744 |             0
+  smard/dayahead_generation_forecast: no series yet. Its CronJob has not run since the
+  deployment (due 18:30 and 21:30 UTC; alerts-soak-2026-12-05.txt, section 2).
+  $ DB -c "select count(*) as smard_series from series where source='smard'"
+   smard_series
+  --------------
+              0
+So only the two ČEPS datasets needed a backfill.
+
+
+2. The backfills, one at a time
+
+$ uv run ingest list            # the dataset ids
+ceps system_imbalance */15 * * * *
+ceps activated_balancing_power */15 * * * *
+ceps imbalance_price_estimate */15 * * * *
+energy_charts dayahead_prices 15 * * * *
+ote ida_prices */10 * * * *
+ote intraday_continuous */5 * * * *
+ote dayahead_prices */15 * * * *
+ote imbalance_settlement 0 * * * *
+smard dayahead_generation_forecast 30 19,22 * * *
+
+$ make backfill SOURCE=ceps DATASET=system_imbalance FROM=2026-12-04 TO=2026-12-05     # 10:06:27 to 10:07:16, exit 0
+10:06:27 backfill: job ceps-system-imbalance-backfill-1796465187 from cronjob ceps-system-imbalance: backfill ceps system_imbalance --from 2026-12-04 --to 2026-12-05
+Found credentials in environment variables.
+Found endpoint for s3 via: environment_service.
+run_id=318 source=ceps dataset=system_imbalance kind=backfill window=2026-12-03T23:00:00+00:00/2026-12-05T23:00:00+00:00 outcome=ok rows_parsed=2105 rows_inserted=1179 duration=42.72s
+10:07:16 backfill: job ceps-system-imbalance-backfill-1796465187 succeeded
+
+$ make backfill SOURCE=ceps DATASET=activated_balancing_power FROM=2026-12-04 TO=2026-12-05     # 10:07:26 to 10:08:16, exit 0
+10:07:27 backfill: job ceps-activated-balancing-power-backfill-1796465247 from cronjob ceps-activated-balancing-power: backfill ceps activated_balancing_power --from 2026-12-04 --to 2026-12-05
+Found credentials in environment variables.
+Found endpoint for s3 via: environment_service.
+run_id=319 source=ceps dataset=activated_balancing_power kind=backfill window=2026-12-03T23:00:00+00:00/2026-12-05T23:00:00+00:00 outcome=ok rows_parsed=10530 rows_inserted=5895 duration=42.78s
+10:08:16 backfill: job ceps-activated-balancing-power-backfill-1796465247 succeeded
+
+The dates are local days of the dataset's time zone (Europe/Prague). The window is
+2026-12-03 23:00 to 2026-12-05 23:00 UTC; minutes not yet published are simply absent.
+
+$ kubectl --kubeconfig "$KC" -n ingest get jobs ceps-system-imbalance-backfill-1796465187 \
+    ceps-activated-balancing-power-backfill-1796465247 -o custom-columns='NAME:.metadata.name,START:.status.startTime,'\
+'COMPLETION:.status.completionTime,SUCCEEDED:.status.succeeded,FAILED:.status.failed'          # 10:08:32
+NAME                                                 START                  COMPLETION             SUCCEEDED   FAILED
+ceps-system-imbalance-backfill-1796465187            2026-12-05T10:06:27Z   2026-12-05T10:07:13Z   1           <none>
+ceps-activated-balancing-power-backfill-1796465247   2026-12-05T10:07:27Z   2026-12-05T10:08:14Z   1           <none>
+The last Job completed at 10:08:14: the start of the second soak. The read-only
+queries of section 3 ran at 10:08:32-10:08:33. After them nothing touched the cluster.
+
+
+3. After, 10:08:32
+
+The same hourly counts:
+      hour_utc       | system_imbalance | activated_balancing_power
+---------------------+------------------+---------------------------
+ 2026-12-04 12:00:00 |               60 |                       300
+ 2026-12-04 13:00:00 |               60 |                       300
+ 2026-12-04 14:00:00 |               60 |                       300
+ 2026-12-04 15:00:00 |               60 |                       300
+ 2026-12-04 16:00:00 |               60 |                       300
+ 2026-12-04 17:00:00 |               60 |                       300
+ 2026-12-04 18:00:00 |               60 |                       300
+ 2026-12-04 19:00:00 |               60 |                       300
+ 2026-12-04 20:00:00 |               60 |                       300
+ 2026-12-04 21:00:00 |               60 |                       300
+ 2026-12-04 22:00:00 |               60 |                       300
+ 2026-12-04 23:00:00 |               60 |                       300
+ 2026-12-05 00:00:00 |               60 |                       300
+ 2026-12-05 01:00:00 |               60 |                       300
+ 2026-12-05 02:00:00 |               60 |                       300
+ 2026-12-05 03:00:00 |               60 |                       300
+ 2026-12-05 04:00:00 |               60 |                       300
+ 2026-12-05 05:00:00 |               60 |                       300
+ 2026-12-05 06:00:00 |               60 |                       300
+ 2026-12-05 07:00:00 |               60 |                       300
+(20 rows)
+
+The same gap query, over every dataset:
+ dataset | area | variable | resolution | last_before_gap | first_after_gap | missing_periods
+---------+------+----------+------------+-----------------+-----------------+-----------------
+(0 rows)
+
+The same per-dataset query: as in section 1, except that both ČEPS minute datasets now
+have 1200 delivery times (20 hours x 60 minutes), up from 388:
+ ceps/activated_balancing_power |      5 | 00:01:00   | 2026-12-04 12:00:00 | 2026-12-05 07:59:00 |           1200
+ ceps/system_imbalance          |      1 | 00:01:00   | 2026-12-04 12:00:00 | 2026-12-05 07:59:00 |           1200
+(the other seven rows unchanged)
+
+The backfill runs:
+$ DB -c "select id, source||'/'||dataset as dataset, kind, window_start, window_end, outcome, rows_parsed,
+    rows_inserted, started_at, finished_at from ingest_run where id in (318, 319) order by id"
+ id  |            dataset             |   kind   |      window_start      |       window_end       | outcome | rows_parsed | rows_inserted |          started_at           |          finished_at
+-----+--------------------------------+----------+------------------------+------------------------+---------+-------------+---------------+-------------------------------+-------------------------------
+ 318 | ceps/system_imbalance          | backfill | 2026-12-03 23:00:00+00 | 2026-12-05 23:00:00+00 | ok      |        2105 |          1179 | 2026-12-05 10:06:28.519086+00 | 2026-12-05 10:07:11.189622+00
+ 319 | ceps/activated_balancing_power | backfill | 2026-12-03 23:00:00+00 | 2026-12-05 23:00:00+00 | ok      |       10530 |          5895 | 2026-12-05 10:07:28.176664+00 | 2026-12-05 10:08:10.909674+00
+(2 rows)
+
+What they inserted, and how much of it lies in the former gap:
+$ DB -c "select r.id, count(*) as rows, min(o.delivery_start)::timestamp(0) as first_delivery,
+    max(o.delivery_start)::timestamp(0) as last_delivery,
+    count(*) filter (where o.delivery_start >= '2026-12-04 15:28Z' and o.delivery_start < '2026-12-05 05:00Z') as rows_in_former_gap,
+    bool_and(o.backfilled) as all_backfilled
+  from ingest_run r join observation o on o.run_id=r.id where r.id in (318,319) group by r.id order by r.id"
+ id  | rows |   first_delivery    |    last_delivery    | rows_in_former_gap | all_backfilled
+-----+------+---------------------+---------------------+--------------------+----------------
+ 318 | 1179 | 2026-12-03 23:00:00 | 2026-12-05 10:04:00 |                812 | t
+ 319 | 5895 | 2026-12-03 23:00:00 | 2026-12-05 10:05:00 |               4060 | t
+(2 rows)
+812 rows per series in the former gap (812 and 5 x 812 = 4060). The other 367 and 1835
+rows lie outside the gap, between the first and last delivery shown. Section 3a breaks
+them down for system_imbalance. Insert-if-changed never inserts an unchanged value a
+second time.
+
+One delivery minute inside the former gap:
+$ DB -c "select s.dataset, s.variable, o.delivery_start, o.value, o.known_at, o.backfilled, o.run_id
+  from observation o join series s on s.id=o.series_id
+  where s.source='ceps' and s.dataset='system_imbalance' and o.delivery_start = '2026-12-04 22:00Z' order by o.known_at"
+     dataset      |     variable     |     delivery_start     |   value   |           known_at            | backfilled | run_id
+------------------+------------------+------------------------+-----------+-------------------------------+------------+--------
+ system_imbalance | system_imbalance | 2026-12-04 22:00:00+00 | -108.8571 | 2026-12-05 10:06:47.075666+00 | t          |    318
+(1 row)
+Its known_at is this morning's backfill time, not last night, because the system did not
+know the value before 10:06:47. The row is flagged `backfilled`, so by the rule in
+db/migrations/0003_as_of_earliest_gap_fill.sql `observation_as_of(ts)` returns it only
+for ts at or after its known_at; `observation_as_of(ts, true)` uses it to fill the gap
+for research.
+
+
+3a. The rows outside the gap, explained (added after review, 2026-12-05T13:27:49Z)
+
+Run 318 parsed 2105 rows and inserted 1179, so 926 parsed rows were already stored
+unchanged. This query counts the stored rows of ceps/system_imbalance in run 318's
+delivery range by when they were loaded, and by delivery range:
+$ DB -c "select case when o.delivery_start < '2026-12-04 15:28Z' then '1 before the gap'
+      when o.delivery_start < '2026-12-05 05:00Z' then '2 the gap' else '3 after the gap' end as delivery_range,
+    case when o.run_id = 318 then 'by the backfill (run 318)' when o.known_at < '2026-12-05 10:06:28Z'
+      then 'before the backfill' else 'after the backfill' end as loaded,
+    count(*) as rows, count(distinct o.delivery_start) as minutes, min(o.delivery_start)::timestamp(0) as first_delivery,
+    max(o.delivery_start)::timestamp(0) as last_delivery
+  from observation o join series s on s.id=o.series_id where s.source='ceps' and s.dataset='system_imbalance'
+    and o.delivery_start >= '2026-12-03 23:00Z' and o.delivery_start <= '2026-12-05 10:04Z' group by 1,2 order by 1,2"
+  delivery_range  |          loaded           | rows | minutes |   first_delivery    |    last_delivery
+------------------+---------------------------+------+---------+---------------------+---------------------
+ 1 before the gap | before the backfill       |  628 |     628 | 2026-12-04 05:00:00 | 2026-12-04 15:27:00
+ 1 before the gap | by the backfill (run 318) |  360 |     360 | 2026-12-03 23:00:00 | 2026-12-04 04:59:00
+ 2 the gap        | by the backfill (run 318) |  812 |     812 | 2026-12-04 15:28:00 | 2026-12-05 04:59:00
+ 3 after the gap  | before the backfill       |  298 |     298 | 2026-12-05 05:00:00 | 2026-12-05 09:57:00
+ 3 after the gap  | by the backfill (run 318) |    7 |       7 | 2026-12-05 09:58:00 | 2026-12-05 10:04:00
+(5 rows)
+$ DB -c "select min(o.delivery_start)::timestamp(0) as earliest_stored_before_backfill from observation o
+    join series s on s.id=o.series_id where s.source='ceps' and s.dataset='system_imbalance'
+    and o.known_at < '2026-12-05 10:06:28Z'"
+ earliest_stored_before_backfill
+---------------------------------
+ 2026-12-04 05:00:00
+$ DB -c "select r.id, r.window_start::timestamp(0), r.window_end::timestamp(0), count(o.*) as rows,
+    min(o.delivery_start)::timestamp(0) as first_delivery, max(o.delivery_start)::timestamp(0) as last_delivery
+  from ingest_run r join observation o on o.run_id=r.id where r.source='ceps' and r.dataset='system_imbalance'
+  group by r.id order by r.id limit 2"
+ id |    window_start     |     window_end      | rows |   first_delivery    |    last_delivery
+----+---------------------+---------------------+------+---------------------+---------------------
+  4 | 2026-12-04 10:45:04 | 2026-12-04 12:45:04 |  464 | 2026-12-04 05:00:00 | 2026-12-04 12:43:00
+ 15 | 2026-12-04 11:00:03 | 2026-12-04 13:00:03 |   14 | 2026-12-04 12:44:00 | 2026-12-04 12:57:00
+(2 rows)
+
+The numbers add up:
+- Inserted by run 318: 360 + 812 + 7 = 1179. That is its rows_inserted.
+- Already stored and parsed again unchanged: 628 + 298 = 926 = 2105 - 1179.
+- Every minute in the range has exactly one row (rows = minutes in each line).
+
+Why the cluster held minutes from 05:00 on 4 December, more than its two-hour lookback
+reaches back from the first run at 12:45. The first scheduled run (run 4, window 10:45 to
+12:45) stored 464 rows from 05:00. sources/ceps/scraper.py fetches whole fixed local
+six-hour slots, never cut at the window's edge:
+- line 32: SLOT_HOURS = 6
+- line 114: the comment "Whole fixed slots, never cut at the window's edge";
+- line 119: a slot is requested when it overlaps the window
+  (`if start < window.end and end > window.start:`).
+The 10:45 to 12:45 window overlaps the Prague slots 06:00-12:00 and 12:00-18:00, which
+begin at 05:00 and 11:00 UTC. So the run stored every published minute from 05:00 UTC,
+and the backfill found those 628 minutes (05:00 to 15:27) unchanged. In the same way
+the 298 minutes from 05:00 on 5 December were stored by the scheduled runs after the
+wake (run 196's slot also began at 05:00, alerts-soak-2026-12-05.txt, section 4).
+The 360 minutes from 23:00 on 3 December to 04:59 were the first Prague slot of
+4 December, which no scheduled run had overlapped. The 7 minutes from 09:58 to 10:04
+were newer than the last scheduled run before the backfill.
+
+4. Secrets
+
+No secret, password or token in this file. The lines "Found credentials in environment
+variables." are botocore's log lines and print no credential.

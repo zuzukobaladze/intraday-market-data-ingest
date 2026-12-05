@@ -457,6 +457,35 @@ def test_fetch_check_uses_the_client_without_waiting(tmp_path: Path) -> None:
         checks.fetch_covers_the_scheduled_window(src, "prices")
 
 
+@pytest.mark.parametrize(("extra", "fits"), [(120, False), (80, True)])
+def test_fetch_must_fit_the_job_deadline(
+    tmp_path: Path, extra: int, fits: bool
+) -> None:
+    src = demo(tmp_path, [b"1.5"])
+    record(src, "prices", date(2026, 1, 2), "normal", client(src))
+    for file, old, new in [
+        ("source.yaml", '"*/15 * * * *"', '"0 6 * * *"'),
+        (
+            "scraper.py",
+            "for c in CONTENTS:",
+            f"for _ in range({extra}):\n"
+            "            yield client.get('/p')\n        for c in CONTENTS:",
+        ),
+    ]:
+        path = src.path / file
+        path.write_text(path.read_text().replace(old, new))
+    src = discover(tmp_path)["demo"]
+    # A daily schedule has no interval to compare with; at 10 per minute, 121
+    # requests take 726 s, past the Job's 600 s deadline; 81 take 486 s.
+    if fits:
+        checks.fetch_covers_the_scheduled_window(src, "prices")
+    else:
+        with pytest.raises(
+            AssertionError, match=r"(?s)121 requests.*726 s.*600 s deadline.*fewer"
+        ):
+            checks.fetch_covers_the_scheduled_window(src, "prices")
+
+
 def test_parse_must_reject_an_empty_body_and_an_html_page(tmp_path: Path) -> None:
     src = demo(tmp_path, [b"1.5"])
     record(src, "prices", date(2026, 1, 2), "normal", client(src))

@@ -1,0 +1,135 @@
+An as-of query on real data in the local kind cluster, 2026-12-05 (times UTC).
+
+One delivery period of ceps/imbalance_price_estimate (CZ, Kč/MWh) has two rows with
+different known_at and different non-null values. Both come from runs of the final code
+after the redeploy (`make up` at 67079fa finished 07:53:02; sources-2026-12-04.txt,
+section 6). `observation_as_of(ts)`, as db/migrations/0003_as_of_earliest_gap_fill.sql
+defines it and as the README's example calls it, returns the earlier value at a moment
+between the two known_at, and the later value after both.
+
+KC is the stage-1 kubeconfig (deploy/terraform/cluster/kubeconfig). DB is
+`kubectl --kubeconfig "$KC" -n ingest exec ingest-db-2 -c postgres -- psql -U postgres -d ingest`
+(ingest-db-2 has been the primary since the chaos round, chaos-2026-12-05.txt). Read-only
+queries, run at 08:16:43 unless another time is noted.
+
+
+1. The function
+
+$ DB -c "select pg_get_function_identity_arguments('observation_as_of'::regproc)"
+ ts timestamp with time zone, include_backfilled boolean
+(include_backfilled defaults to false; it is not passed below, as in the README.)
+
+
+2. The two rows of delivery period 2026-12-05 07:30 UTC
+
+$ DB -c "select o.delivery_start, o.value, o.known_at, o.run_id, o.source_published_at, o.backfilled
+  from observation o join series s on s.id = o.series_id
+  where s.source = 'ceps' and s.dataset = 'imbalance_price_estimate'
+    and o.delivery_start = '2026-12-05 07:30+00' order by o.known_at"
+     delivery_start     |  value  |           known_at            | run_id | source_published_at | backfilled
+------------------------+---------+-------------------------------+--------+---------------------+------------
+ 2026-12-05 07:30:00+00 | 7203.76 | 2026-12-05 08:00:12.542781+00 |    242 |                     | f
+ 2026-12-05 07:30:00+00 |  8952.1 | 2026-12-05 08:15:09.766882+00 |    248 |                     | f
+(2 rows)
+The 08:00 run (242) read 7203.76 for the quarter-hour 07:30-07:45. The 08:15 run (248)
+read 8952.1, a revision. No publication time is stated, so known_at decides visibility.
+
+$ DB -c "select r.id, r.started_at, r.finished_at, r.outcome from ingest_run r where r.id in (242, 248)"
+ id  |          started_at           |          finished_at          | outcome
+-----+-------------------------------+-------------------------------+---------
+ 242 | 2026-12-05 08:00:05.792638+00 | 2026-12-05 08:00:12.694002+00 | ok
+ 248 | 2026-12-05 08:15:03.13492+00  | 2026-12-05 08:15:10.045342+00 | ok
+Both are scheduled runs of CronJob ceps-imbalance-price-estimate, started after the
+redeploy, so the image of 67079fa ran them.
+
+
+3. As of three moments
+
+$ DB -c "select o.delivery_start, o.value, o.known_at
+  from observation_as_of('2026-12-05 07:59:00+00') o join series s on s.id = o.series_id
+  where s.source = 'ceps' and s.dataset = 'imbalance_price_estimate'
+    and o.delivery_start = '2026-12-05 07:30+00'"
+ delivery_start | value | known_at
+----------------+-------+----------
+(0 rows)
+At 07:59 the system had not yet fetched the period, so the function returns nothing.
+
+$ DB -c "... from observation_as_of('2026-12-05 08:10:00+00') o ..."      (same query, other moment)
+     delivery_start     |  value  |           known_at
+------------------------+---------+-------------------------------
+ 2026-12-05 07:30:00+00 | 7203.76 | 2026-12-05 08:00:12.542781+00
+(1 row)
+At 08:10, between the two known_at, it returns the first value.
+
+$ DB -c "... from observation_as_of('2026-12-05 08:16:00+00') o ..."      (same query, other moment)
+     delivery_start     | value  |           known_at
+------------------------+--------+-------------------------------
+ 2026-12-05 07:30:00+00 | 8952.1 | 2026-12-05 08:15:09.766882+00
+(1 row)
+At 08:16, after both, it returns the revision.
+
+$ DB -c "... from observation_latest o ..."                              (same query, the latest view)
+     delivery_start     | value  |           known_at
+------------------------+--------+-------------------------------
+ 2026-12-05 07:30:00+00 | 8952.1 | 2026-12-05 08:15:09.766882+00
+(1 row)
+The latest view agrees with the as-of at 08:16.
+
+
+4. Rows that are not examples: artefacts of the image change
+
+The first run on the new image (242) also wrote 17 rows that change a stored null. The old
+image (afc5123) stored ČEPS's 0 as null. 16 of them change null to 0 and one changes null
+to a price: the 07:00 quarter-hour, null at 07:45:09.86 (run 193, old image) and 8780.1 at
+08:00:12.543 (run 242). Those rows show the change of image, not a revision by ČEPS, and
+they are not used above.
+$ DB -c "select o.delivery_start::timestamp(0), o.value, o.known_at::timestamp(3), o.run_id,
+    (select string_agg(coalesce(p.value::text,'null')||'@'||p.run_id, ', ' order by p.known_at) from observation p
+     where p.series_id=o.series_id and p.delivery_start=o.delivery_start and p.known_at<o.known_at) as earlier
+  from observation o join series s on s.id=o.series_id
+  where s.source='ceps' and s.dataset='imbalance_price_estimate' and o.run_id=242 order by 1"      # 08:01
+   delivery_start    |  value  |        known_at         | run_id | earlier
+---------------------+---------+-------------------------+--------+----------
+ 2026-12-04 00:30:00 |       0 | 2026-12-05 08:00:06.339 |    242 | null@3
+ 2026-12-04 00:45:00 |       0 | 2026-12-05 08:00:06.339 |    242 | null@3
+ 2026-12-04 04:45:00 |       0 | 2026-12-05 08:00:06.339 |    242 | null@3
+ 2026-12-04 06:00:00 |       0 | 2026-12-05 08:00:06.339 |    242 | null@3
+ 2026-12-04 06:15:00 |       0 | 2026-12-05 08:00:06.339 |    242 | null@3
+ 2026-12-04 07:00:00 |       0 | 2026-12-05 08:00:06.339 |    242 | null@3
+ 2026-12-04 09:15:00 |       0 | 2026-12-05 08:00:06.339 |    242 | null@3
+ 2026-12-04 09:30:00 |       0 | 2026-12-05 08:00:06.339 |    242 | null@3
+ 2026-12-04 15:45:00 |       0 | 2026-12-05 08:00:06.339 |    242 | null@193
+ 2026-12-04 16:15:00 |       0 | 2026-12-05 08:00:06.339 |    242 | null@193
+ 2026-12-04 16:30:00 |       0 | 2026-12-05 08:00:06.339 |    242 | null@193
+ 2026-12-04 17:30:00 |       0 | 2026-12-05 08:00:06.339 |    242 | null@193
+ 2026-12-04 17:45:00 |       0 | 2026-12-05 08:00:06.339 |    242 | null@193
+ 2026-12-04 18:00:00 |       0 | 2026-12-05 08:00:06.339 |    242 | null@193
+ 2026-12-04 18:30:00 |       0 | 2026-12-05 08:00:06.339 |    242 | null@193
+ 2026-12-05 04:45:00 |       0 | 2026-12-05 08:00:12.543 |    242 | null@193
+ 2026-12-05 07:00:00 |  8780.1 | 2026-12-05 08:00:12.543 |    242 | null@193
+ 2026-12-05 07:15:00 | 8815.47 | 2026-12-05 08:00:12.543 |    242 |
+ 2026-12-05 07:30:00 | 7203.76 | 2026-12-05 08:00:12.543 |    242 |
+(19 rows)
+(One run writes two known_at values because fetch makes one request per local day.)
+
+The example above is a price revised to another price. In this window no quarter-hour was
+first stored as 0 by the new image and then revised:
+$ DB -c "select a.delivery_start::timestamp(0), a.value, a.run_id, b.value, b.run_id from observation a
+  join series s on s.id=a.series_id join observation b on b.series_id=a.series_id
+    and b.delivery_start=a.delivery_start and b.known_at>a.known_at
+  where s.source='ceps' and s.dataset='imbalance_price_estimate' and a.run_id>=242 and a.value=0"   # 08:17:21
+(0 rows)
+The 07:45 quarter-hour first appeared at 08:15 already with a price, 7218.15:
+$ DB -c "select o.delivery_start::timestamp(0), o.value, o.known_at::timestamp(3), o.run_id from observation o
+  join series s on s.id=o.series_id where s.source='ceps' and s.dataset='imbalance_price_estimate'
+    and o.delivery_start >= '2026-12-05 06:45Z' order by 1,3"                                    # 08:16:29
+   delivery_start    |  value  |        known_at         | run_id
+---------------------+---------+-------------------------+--------
+ 2026-12-05 06:45:00 |    8855 | 2026-12-05 07:45:09.86  |    193
+ 2026-12-05 07:00:00 |         | 2026-12-05 07:45:09.86  |    193
+ 2026-12-05 07:00:00 |  8780.1 | 2026-12-05 08:00:12.543 |    242
+ 2026-12-05 07:15:00 | 8815.47 | 2026-12-05 08:00:12.543 |    242
+ 2026-12-05 07:30:00 | 7203.76 | 2026-12-05 08:00:12.543 |    242
+ 2026-12-05 07:30:00 |  8952.1 | 2026-12-05 08:15:09.767 |    248
+ 2026-12-05 07:45:00 | 7218.15 | 2026-12-05 08:15:09.767 |    248
+(7 rows)

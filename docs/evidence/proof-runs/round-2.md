@@ -93,7 +93,22 @@ before reading the provider's own documentation; friction 27).
 What this does not show: two runs, one model, and two providers with open licences
 (CC BY 4.0) and responses small enough to record easily. It says nothing about a provider
 with restrictive or missing terms: OKTE (round 1, run 3) was not re-run because its
-licence needs the owner's decision. A run that builds a source costs more than one that
+licence needs the owner's decision.
+
+It is also a regression test of two known cases, not a measure of an unseen source.
+Round 2 used the same two prompts whose stops the road was repaired for, and those
+providers' cases are now examples in the rules: Energy-Charts' `404` with `no content
+available` in AGENTS.md step 5, the skill, the manifest template and a contract message;
+its partial licence in the skill; SMARD's kind of undocumented page endpoint and its
+download-file headers in the skill's research rules. Round 1's transcripts and scorecard
+for the same prompts were in the repository at `f183302`. Both round-2 transcripts,
+subagent calls included, show that they were not opened, nor `docs/friction-log.md`:
+under `docs/` the Energy-Charts session read only `docs/review-rubric.md`; the SMARD
+session read only that file and listed file names twice (`ls docs docs/*` and
+`ls docs/evidence/proof-runs`, transcript lines 34 and 1297); the subagents only fetched
+web pages.
+
+A run that builds a source costs more than one that
 stops at research: 2.8 and 5.6 times the round-1 run of the same prompt, with 50 and 49
 tool calls against 18 and 7. The advisory review raised points no mechanical check covers
 (empty arrays in Energy-Charts' `parse`; SMARD's lookback against the one rewrite it
