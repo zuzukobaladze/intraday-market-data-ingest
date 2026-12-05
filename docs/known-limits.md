@@ -144,11 +144,13 @@ and the production gap are in the README.
   fixed parser rejects. It also loads payloads of runs that died after storing raw,
   with their original `known_at`. It holds the whole range in memory and writes every
   row again, which is fine for days of data, not for months.
-- The freshness targets of `ote/intraday_continuous` and `ote/imbalance_settlement` are
-  not yet confirmed by a long idle run. The run left alone on 4 December was cut short.
-  The cluster could reach no provider after 2 h 53 min, and the laptop slept after
-  3 h 22 min. Prometheus keeps six hours, so the alerts of that stretch cannot be read
-  back ([soak record](evidence/alerts-soak-2026-12-05.txt)).
+- The freshness targets were exercised by one untouched window of three hours, on
+  5 December, with no alert ([soak record](evidence/soak-2026-12-05.txt)).
+  `ote/intraday_continuous` used at most 33% of its target. `ote/imbalance_settlement`
+  went through a full daily gap and used 48%. The six `ote/ida_prices` series learned no
+  new value in the window, and SMARD has not run, so their targets are untested. One
+  window says nothing about other days. (The first attempt, on 4 December, was cut
+  short; [record](evidence/alerts-soak-2026-12-05.txt).)
 
 ## Platform
 
@@ -158,8 +160,9 @@ and the production gap are in the README.
 - The lookback fills missed schedules only as far back as it reaches. This was shown
   once, after the laptop slept for 15.5 hours. The first run after the wake loaded every
   missed period of `ote/intraday_continuous` and `ceps/imbalance_price_estimate`. The two
-  ČEPS datasets with a two-hour lookback kept a gap of 13.5 hours, and no backfill has
-  filled it ([soak record](evidence/alerts-soak-2026-12-05.txt), section 4).
+  ČEPS datasets with a two-hour lookback kept a gap of 13.5 hours
+  ([soak record](evidence/alerts-soak-2026-12-05.txt), section 4) until `make backfill`
+  filled it the next morning ([backfill record](evidence/backfill-2026-12-05.txt)).
 - A laptop that sleeps runs no CronJob, and a schedule missed by more than 5 minutes is
   skipped, not run late. After the wake the probes timed out and the kubelet restarted
   the primary's database container once, without a failover (same record, section 6).

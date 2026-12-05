@@ -61,8 +61,10 @@ hand ([alert record](../evidence/alerts-2026-12-02.txt)).
 - A series with no rows has no age and cannot fire; the CronJob alert covers it.
 - The "no metrics" rule also fires when the exporter is up but every query fails.
 - Alertmanager has no receiver: alerts fire in Prometheus and go nowhere.
-- The targets of `ote/intraday_continuous` and `ote/imbalance_settlement` are not yet
-  confirmed by a long idle run ([known limits](../known-limits.md), Platform, Data).
+- The targets have been exercised by one untouched three-hour window only, with no alert.
+  `ote/intraday_continuous` used at most 33% of its target, and `ote/imbalance_settlement`
+  48% over a full daily gap. One window is not a long idle run
+  ([soak record](../evidence/soak-2026-12-05.txt), [known limits](../known-limits.md#data)).
 
 ## When to revisit
 

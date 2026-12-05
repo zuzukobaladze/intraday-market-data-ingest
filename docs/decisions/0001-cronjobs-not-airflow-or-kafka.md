@@ -58,7 +58,8 @@ publishing to Kafka later would change the renderer, not any scraper.
   wake loaded every missed period of `ote/intraday_continuous` and
   `ceps/imbalance_price_estimate` (lookback one day). The two ČEPS datasets with a
   two-hour lookback kept a 13.5-hour gap
-  ([soak record](../evidence/alerts-soak-2026-12-05.txt), section 4).
+  ([soak record](../evidence/alerts-soak-2026-12-05.txt), section 4). A manual
+  `make backfill` filled it ([backfill record](../evidence/backfill-2026-12-05.txt)).
 - One minute is the CronJob floor. A source that needs faster polling needs a
   long-running worker.
 - No dependencies between jobs. Each dataset runs alone.

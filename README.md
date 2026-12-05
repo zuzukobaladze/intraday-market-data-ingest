@@ -321,26 +321,28 @@ series to 1 second by hand in the database; it fired after the rule's 10-minute 
 The rule expressions and the wait were not changed. Both resolved after the CronJob
 was resumed and its next run reset the freshness.
 
-The cluster was then left alone with all nine datasets scheduled, and it ran normally
-for only 2 h 53 min ([soak record][soak]). It did not reach the three untouched hours
-the plan asked for. From 15:35 UTC it could reach no provider, and from 16:04 to 07:38
-the laptop slept, waking for a few seconds at a time.
+Three untouched hours on the final code, all nine datasets scheduled
+([soak record][soak2]). From 10:08 to 13:13 UTC on 5 December:
+- The laptop did not sleep, and every dataset that was due ran at every slot.
+- No alert was pending or firing at any point.
+- One run failed: OTE intraday continuous at 11:25, which could not connect in three
+  attempts. The run five minutes later succeeded, inside the alert's 15-minute threshold.
+- 28 of the 34 series with a freshness target learned a new value. The largest share of a
+  target used was 87% (OTE day-ahead). OTE imbalance settlement went through a full
+  daily gap and used 48% of its target.
 
-What happened on waking:
-- `IngestCronJobNotSucceeding` fired for eight CronJobs at the first evaluation; six were
-  still firing at 07:42:52.
-- `IngestSeriesStale` went pending for seven ČEPS series and resolved before it fired.
-- Its "no freshness metrics" variant fired briefly.
-- The kubelet restarted the primary's database container once, without a failover.
+This is one three-hour window, not a proof of the thresholds.
 
-No alert was left at 08:21 ([deployment record][deploy], section 6).
+The first attempt, on 4 December, ran normally for only 2 h 53 min. The cluster lost the
+providers, then the laptop slept until morning ([first soak][soak]). On waking, the
+CronJob alert fired for eight CronJobs and the stale alert went pending for seven ČEPS
+series; all had cleared by 08:21. The night left a 13.5-hour gap in the two ČEPS
+datasets with a two-hour lookback, and `make backfill` filled it
+([backfill record][backfill]).
 
-What is left open:
-- Prometheus keeps six hours, so the alerts of the normal stretch cannot be read back,
-  and the freshness targets are still unconfirmed ([known limits](docs/known-limits.md#data)).
-- Missed schedules were skipped, and the next runs refilled what their lookback reaches.
-  The two ČEPS datasets with a two-hour lookback keep a 13.5-hour gap.
-- SMARD has not run yet.
+Still open: the six OTE intraday-auction series learned no new value in the window, and
+SMARD has not run yet (it runs at 19:30 and 22:30 Berlin time). So their freshness
+targets are untested ([known limits](docs/known-limits.md#data)).
 
 Footprint. With all nine datasets scheduled, the four node containers used 4.37 GiB
 together, with 7.748 GiB given to Docker ([footprint record][footprint5]). With the
@@ -505,6 +507,8 @@ this: they saw only the repository and one line of prompt. The repository held r
 [chaos]: docs/evidence/chaos-2026-12-03.txt
 [chaos5]: docs/evidence/chaos-2026-12-05.txt
 [soak]: docs/evidence/alerts-soak-2026-12-05.txt
+[soak2]: docs/evidence/soak-2026-12-05.txt
+[backfill]: docs/evidence/backfill-2026-12-05.txt
 [asof]: docs/evidence/as-of-2026-12-05.txt
 [footprint5]: docs/evidence/footprint-2026-12-05.txt
 [deploy]: docs/evidence/sources-2026-12-04.txt

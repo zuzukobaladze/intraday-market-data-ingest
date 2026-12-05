@@ -40,9 +40,10 @@ a given moment.
    > **Built differently (part 2):** A node loss during a load and the failover that
    > followed lost and duplicated nothing ([chaos record](../evidence/chaos-2026-12-03.txt)).
    > After the laptop slept for 15.5 hours, the lookback filled the missed schedules as
-   > far back as it reaches ([soak record](../evidence/alerts-soak-2026-12-05.txt)). A
-   > manual backfill that a failover interrupts is run again by hand
-   > ([known limits](../known-limits.md#platform)).
+   > far back as it reaches ([soak record](../evidence/alerts-soak-2026-12-05.txt)). The
+   > older part of the gap needed a manual `make backfill`
+   > ([backfill record](../evidence/backfill-2026-12-05.txt)). A manual backfill that a
+   > failover interrupts is run again by hand ([known limits](../known-limits.md#platform)).
 5. One command brings the whole system up on a laptop from infrastructure as code.
 6. Every stored value carries delivery time and the time we first knew it.
 7. The candidate can explain every component from experience.
@@ -507,7 +508,8 @@ repository, so it does not depend on branch protection or on reviewer access to 
 Every note marked **Built differently**, by section:
 
 - 2, goal 4: a node loss and failover lost nothing; missed schedules were filled as far
-  back as the lookback reaches; an interrupted manual backfill is run again by hand.
+  back as the lookback reaches, the rest by a manual backfill; an interrupted manual
+  backfill is run again by hand.
 - 3: the OpenShift path is neither built nor documented.
 - 6: OTE's imbalance settlement reads version 0 only.
 - 6: ČEPS has three datasets, not seven.
