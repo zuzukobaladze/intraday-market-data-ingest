@@ -26,13 +26,18 @@ Summary
   run without a gap: Prometheus has a sample every 30 s from 07:38:56, and runs succeed
   from 07:40:07.
 
-  The alerts seen were all caused by the sleep, and the times line up (section 5).
-  6 x IngestCronJobNotSucceeding were firing at 07:42:52, activeAt 07:38:56, the first
-  rule evaluation after the wake. 7 x IngestSeriesStale were pending, activeAt 07:41:26,
-  for the ČEPS series that had no new value since 15:27 the day before. The same CronJob
-  alerts, and the stale alert for "no freshness metrics at all", also fired in the
-  seconds the machine was awake during the night. At 07:45:41 three were left
-  (section 7). The stack has no always-firing Watchdog alert. Nothing was fixed or tuned.
+  Every alert seen from 00:29 onwards was caused by the sleep, and the times line up
+  (section 5). Before 00:29 Prometheus keeps nothing, so the alerts of the normal stretch
+  cannot be read back.
+  - IngestCronJobNotSucceeding fired for 8 CronJobs (all but SMARD) from 07:38:56, the
+    first rule evaluation after the wake. 6 were still firing at 07:42:52.
+  - 7 x IngestSeriesStale were pending, activeAt 07:41:26, for the ČEPS series that had
+    no new value since 15:27 the day before. They resolved before their 10-minute wait
+    ended, so they never fired: six with the 07:45 runs, the price estimate by 07:51:17.
+  - The CronJob alerts also fired in a DarkWake (02:02:56). The stale alert for "no
+    freshness metrics at all" fired in the DarkWakes and on waking.
+  At 07:45:41 three were left (section 7), and at 07:51:17 two (section 8). The stack has
+  no always-firing Watchdog alert. Nothing was fixed or tuned.
 
   Other findings caused by the wake (section 6). The primary database instance's
   postgres container was restarted by its liveness probe at 07:41:02. It came back as
@@ -40,8 +45,9 @@ Summary
   database. Its Job's retry succeeded.
 
   ceps/system_imbalance and ceps/activated_balancing_power keep a gap from 15:28 to 04:59.
-  Their lookback is two hours, shorter than the outage. Every other dataset's next run
-  filled its missed schedules through its lookback (section 4).
+  Their lookback is two hours, shorter than the outage. The first runs after the wake of
+  ote/intraday_continuous and ceps/imbalance_price_estimate (lookback one day) loaded
+  every missed period (section 4).
 
 
 1. Time, kubeconfig, nodes, pods
@@ -135,7 +141,7 @@ $ pmset -g log | grep -E "^2026-12-0[45] " | grep -E " (Sleep|Wake|DarkWake) "
 2026-12-04 20:04:34 +0400 Sleep     Entering Sleep state due to 'Clamshell Sleep' ... Using Batt   = 16:04:34Z
 2026-12-04 20:14:29 +0400 DarkWake  DarkWake from Deep Idle ... rtc/Maintenance ... 5 secs       = 16:14:29Z
   ... 63 DarkWake entries in all between 16:14:29Z and 07:34:37Z, each of 2 to 14 s, each
-  followed by "Entering Sleep state" (64 Sleep entries from 16:04:34Z to 07:38:31Z) ...
+  followed by "Entering Sleep state" (64 Sleep entries from 16:04:34Z until the Wake at 07:38:31Z) ...
 2026-12-05 11:38:31 +0400 Wake      Wake from Deep Idle ... lid ... UserActivity                 = 07:38:31Z
 The display was last turned off at 19:35:23 +0400 (15:35:23Z), on again for 8 s at 20:04:21.
 The DarkWakes at which the cluster recorded anything (3b, 3c), in UTC:
@@ -190,8 +196,14 @@ $ DB -c "with r as (select source||'/'||dataset as dataset, started_at, lag(star
 (17 rows)
 There is no gap before 16:05 in any dataset. The query lists none for ote/dayahead_prices
 or the three ČEPS datasets because they have no run at all after 16:01 until 07:45.
-Their last runs started at 16:00:49 and 16:01:10 (section 4). Every run start in this
-table (both columns) falls 1 to 40 s after a DarkWake in 3a, or after the wake at 07:38:31. Several runs of a few seconds' work
+Their last runs started at 16:00:49 and 16:01:10 (section 4). Every other run start in
+this table (both columns) falls 1 to 40 s after a DarkWake in 3a, or after the wake at
+07:38:31. Two are not counted:
+- 16:00:49 is before the sleep.
+- 16:05:02 is 28 s after the host's Sleep entry, with no DarkWake before it.
+The power log gives each DarkWake 2 to 14 s, yet runs start up to 40 s after one
+begins. A likely cause, not measured, is that the clock of the Docker VM, which the
+database reads, lags the host's clock after each wake. Several runs of a few seconds' work
 started in one DarkWake and finished in a later one: run 161 started 16:05:02 and
 finished 16:47:43, and run 187 started 05:49:27 and finished 07:18:36 (section 4).
 
@@ -236,8 +248,8 @@ $ DB -c "select id, source||'/'||dataset as dataset, started_at::timestamp(0), f
  105 | ceps/system_imbalance          | 2026-12-04 15:30:04 | 2026-12-04 15:30:04 | ok      |  15
  106 | ote/ida_prices                 | 2026-12-04 15:30:04 | 2026-12-04 15:30:26 | ok      |   0
  107 | ote/intraday_continuous        | 2026-12-04 15:35:02 | 2026-12-04 15:37:00 | failed  |   0  FetchError ... ConnectError
- 108-160: 53 runs, every one failed with ConnectError, each finishing 8 to 18 s after it
-      started. They are the attempts of each schedule from 15:35 to 16:00, for both
+ 108-160: 53 runs (107 above took about 2 min), every one failed with ConnectError, each
+      of these 53 finishing 8 to 18 s after it started. They are the attempts of each schedule from 15:35 to 16:00, for both
       providers (www.ote-cr.cz and www.ceps.cz). The last: 158-160, the three ČEPS
       datasets, started 16:01:10, finished 16:01:28.
  161 | ote/intraday_continuous        | 2026-12-04 16:05:02 | 2026-12-04 16:47:43 | failed  |   0  ConnectError
@@ -365,7 +377,7 @@ What they mean, and how the times line up with the sleep:
 - IngestSeriesStale, pending. The ČEPS series had no new value since 15:27 the day
   before (section 4). The rule waits 10 minutes before firing; at 07:42:52 it had waited
   86 s.
-- No alert has a cause other than the sleep and the network loss before it. The stack
+- No alert in this listing has a cause other than the sleep and the network loss before it. The stack
   has no always-firing Watchdog alert.
 
 The alerts during the night ($ curl -s -G http://127.0.0.1:29090/api/v1/query --data-urlencode
@@ -382,9 +394,10 @@ last sample):
   scraped the SQL exporter again, and was gone by 07:42:52.
   IngestSeriesStale pending for ote/intraday_continuous (both series): one sample at
   07:39:56. Gone after run 190 loaded rows.
-  Before 00:29:44 Prometheus has no data (6 h retention, 3b). So it cannot show whether
-  an alert fired between 15:35 and 16:04, while the network was gone and the machine
-  awake.
+  Before 00:29:44 Prometheus has no data (6 h retention, 3b), and this query reaches back
+  only to 01:45. So it cannot show whether an alert fired between 12:42 and 00:29. That
+  span holds the 2 h 53 min that ran normally, the half hour from 15:35 to 16:04 with the
+  network gone and the machine awake, and the first DarkWakes.
 
 Rule health ($ curl -s http://127.0.0.1:29090/api/v1/rules, group "ingest", 07:45:15): all 9
 IngestCronJobNotSucceeding and all 10 IngestSeriesStale rules health=ok, lastError empty,

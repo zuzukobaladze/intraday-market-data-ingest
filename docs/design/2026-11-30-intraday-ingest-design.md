@@ -492,8 +492,8 @@ repository, so it does not depend on branch protection or on reviewer access to 
   > not built ([known limits](../known-limits.md#data), "Not built"). The key path is
   > covered by tests only.
 - Memory footprint of the full stack on a laptop.
-  > **Built differently (part 3):** Retired. With all nine datasets the four node
-  > containers used 4.37 GiB together, with 7.748 GiB given to Docker
+  > **Built differently (part 3):** Retired. With all nine datasets scheduled, the four
+  > node containers used 4.37 GiB together, with 7.748 GiB given to Docker
   > ([footprint record](../evidence/footprint-2026-12-05.txt)). With the OTE datasets
   > only, they used 4.17 GiB ([earlier record](../evidence/footprint-2026-12-02.txt)).
 - OTE spring clock-change day (92 periods) was not observed live.
@@ -559,5 +559,5 @@ Every note marked **Built differently**, by section:
 - 9: step 4 built ČEPS only; step 5 took two rounds.
 - 11: TimescaleDB on arm64 retired.
 - 11: ENTSO-E token not retired; ENTSO-E not built.
-- 11: footprint retired, with all nine datasets.
+- 11: footprint retired, with all nine datasets scheduled.
 - 11: OTE spring clock change still open.

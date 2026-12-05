@@ -221,8 +221,8 @@ One run of a dataset does this ([`src/ingest/runner.py`](src/ingest/runner.py)):
 5. Record the run as `ok`, `empty` (nothing published yet) or `failed`.
 
 Every run fetches its lookback again and inserts only what changed. So a run is safe to
-repeat, and a later run fills what a failed run missed. A backfill is the same code
-with a date range
+repeat, and a later run fills what a failed run missed, within its lookback. A backfill
+is the same code with a date range
 (`make backfill SOURCE=ote DATASET=dayahead_prices FROM=2026-11-02 TO=2026-11-08`).
 
 The split between `fetch` and `parse` is the main guardrail. A pure `parse` can be
@@ -321,16 +321,26 @@ series to 1 second by hand in the database; it fired after the rule's 10-minute 
 The rule expressions and the wait were not changed. Both resolved after the CronJob
 was resumed and its next run reset the freshness.
 
-The cluster with all nine datasets was then left alone for 19 hours
-([soak record][soak]). It ran without interruption for only 3 h 22 min. From 15:35 UTC
-it could reach no provider. From 16:04 to 07:38 the laptop slept with its lid closed,
-waking for a few seconds at a time. On waking, both alerts fired, for the reason they
-exist: no CronJob had succeeded for hours and the ČEPS series had no new value.
-`IngestCronJobNotSucceeding` fired for six CronJobs at the first evaluation after the
-wake, and `IngestSeriesStale` was pending for seven ČEPS series. Each resolved with its
-dataset's next successful run. No alert fired for another reason. The wake had one more
-effect: the probes timed out and the kubelet restarted the primary's database container
-once, without a failover.
+The cluster was then left alone with all nine datasets scheduled, and it ran normally
+for only 2 h 53 min ([soak record][soak]). It did not reach the three untouched hours
+the plan asked for. From 15:35 UTC it could reach no provider, and from 16:04 to 07:38
+the laptop slept, waking for a few seconds at a time.
+
+What happened on waking:
+- `IngestCronJobNotSucceeding` fired for eight CronJobs at the first evaluation; six were
+  still firing at 07:42:52.
+- `IngestSeriesStale` went pending for seven ČEPS series and resolved before it fired.
+- Its "no freshness metrics" variant fired briefly.
+- The kubelet restarted the primary's database container once, without a failover.
+
+No alert was left at 08:21 ([deployment record][deploy], section 6).
+
+What is left open:
+- Prometheus keeps six hours, so the alerts of the normal stretch cannot be read back,
+  and the freshness targets are still unconfirmed ([known limits](docs/known-limits.md#data)).
+- Missed schedules were skipped, and the next runs refilled what their lookback reaches.
+  The two ČEPS datasets with a two-hour lookback keep a 13.5-hour gap.
+- SMARD has not run yet.
 
 Footprint. With all nine datasets scheduled, the four node containers used 4.37 GiB
 together, with 7.748 GiB given to Docker ([footprint record][footprint5]). With the
