@@ -39,8 +39,10 @@ a given moment.
    a database failover, without manual repair and without duplicate or lost data.
    > **Built differently (part 2):** A node loss during a load and the failover that
    > followed lost and duplicated nothing ([chaos record](../evidence/chaos-2026-12-03.txt)).
-   > No recorded run shows a missed schedule being filled, and a manual backfill that a
-   > failover interrupts is run again by hand ([known limits](../known-limits.md#platform)).
+   > After the laptop slept for 15.5 hours, the lookback filled the missed schedules as
+   > far back as it reaches ([soak record](../evidence/alerts-soak-2026-12-05.txt)). A
+   > manual backfill that a failover interrupts is run again by hand
+   > ([known limits](../known-limits.md#platform)).
 5. One command brings the whole system up on a laptop from infrastructure as code.
 6. Every stored value carries delivery time and the time we first knew it.
 7. The candidate can explain every component from experience.
@@ -490,11 +492,10 @@ repository, so it does not depend on branch protection or on reviewer access to 
   > not built ([known limits](../known-limits.md#data), "Not built"). The key path is
   > covered by tests only.
 - Memory footprint of the full stack on a laptop.
-  > **Built differently (part 2):** Retired for the OTE datasets: the four node
-  > containers used 4.17 GiB together, with 7.748 GiB given to Docker
-  > ([footprint record](../evidence/footprint-2026-12-02.txt)). Not yet measured with
-  > all nine datasets.
-  > <!-- 7b: update from the footprint evidence file of 2026-12-04 (all nine datasets) -->
+  > **Built differently (part 3):** Retired. With all nine datasets the four node
+  > containers used 4.37 GiB together, with 7.748 GiB given to Docker
+  > ([footprint record](../evidence/footprint-2026-12-05.txt)). With the OTE datasets
+  > only, they used 4.17 GiB ([earlier record](../evidence/footprint-2026-12-02.txt)).
 - OTE spring clock-change day (92 periods) was not observed live.
   > **Built differently (part 1):** Still open. OTE's clock-change fixtures are of the
   > autumn day (2026-10-25, 100 periods); the 92-period day rests on the time helper's
@@ -505,8 +506,8 @@ repository, so it does not depend on branch protection or on reviewer access to 
 
 Every note marked **Built differently**, by section:
 
-- 2, goal 4: a node loss and failover lost nothing; no recorded run shows a missed
-  schedule being filled; an interrupted manual backfill is run again by hand.
+- 2, goal 4: a node loss and failover lost nothing; missed schedules were filled as far
+  back as the lookback reaches; an interrupted manual backfill is run again by hand.
 - 3: the OpenShift path is neither built nor documented.
 - 6: OTE's imbalance settlement reads version 0 only.
 - 6: ČEPS has three datasets, not seven.
@@ -558,5 +559,5 @@ Every note marked **Built differently**, by section:
 - 9: step 4 built ČEPS only; step 5 took two rounds.
 - 11: TimescaleDB on arm64 retired.
 - 11: ENTSO-E token not retired; ENTSO-E not built.
-- 11: footprint retired for the OTE datasets.
+- 11: footprint retired, with all nine datasets.
 - 11: OTE spring clock change still open.

@@ -25,8 +25,8 @@ of two providers may not be redistributed.
 - **An agent stopped at a provider's terms.** It had a working open API in hand and
   wrote no code, because the terms prohibit bots. [JAO record][jao].
 - **A node loss during a load loses nothing.** The worker that hosted the database
-  primary was stopped while a load transaction was open, three times. No row was lost,
-  duplicated or half-loaded. [Chaos record][chaos].
+  primary was stopped while a load transaction was open, four times. No row was lost,
+  duplicated or half-loaded. [Chaos record][chaos], [one more round][chaos5].
 - **One command builds everything.** `make up` took 612 s for the cluster, the database,
   the object store, monitoring and nine scheduled datasets. [Deployment record][deploy].
 
@@ -46,7 +46,7 @@ which the script does not check.
 | Command | What it does | Measured |
 |---|---|---|
 | `make up` | Builds the image, a `kind` cluster (one control plane, three workers), the database, the object store, monitoring and one CronJob per dataset, then runs a smoke test. No manual step. | 612 s ([deployment record][deploy], section 2) |
-| `make chaos` | One round: stops the worker that hosts the database primary while a load is running, starts it again, and checks that nothing was lost. | one round 3 min 8 s to 3 min 37 s; three in a row 10 min 10 s ([chaos record][chaos]) <!-- 7b: update from the chaos evidence file of 2026-12-04 --> |
+| `make chaos` | One round: stops the worker that hosts the database primary while a load is running, starts it again, and checks that nothing was lost. | one round 3 min 8 s to 4 min 12 s; three in a row 10 min 10 s ([3 December][chaos], [5 December][chaos5]) |
 | `make grafana` | Port-forwards Grafana to `http://127.0.0.1:3000` and prints how to read the password. The board shows runs by outcome, rows inserted, series age against target and database replication. | not timed |
 | `make down` | Destroys everything `make up` built. | 76 s ([deployment record][deploy], section 2) |
 
@@ -264,7 +264,10 @@ KC=$(terraform -chdir=deploy/terraform/cluster output -raw kubeconfig_path)
 kubectl --kubeconfig "$KC" -n ingest exec -it ingest-db-1 -c postgres -- psql -U postgres -d ingest
 ```
 
-<!-- 7b: add one real revised value from the cluster here (delivery period, value and known_at before and after), from the as-of evidence file of 2026-12-04 -->
+A real revision from the cluster ([as-of record][asof]). On 5 December, ČEPS's estimate for
+the quarter-hour from 07:30 UTC was first read as 7203.76 Kč/MWh (`known_at` 08:00:12),
+then as 8952.1 (08:15:09). `observation_as_of('2026-12-05 08:10+00')` returns 7203.76
+for that period, and `observation_as_of('2026-12-05 08:16+00')` returns 8952.1.
 
 The rule of `observation_as_of(ts)`
 ([`0003_as_of_earliest_gap_fill.sql`](db/migrations/0003_as_of_earliest_gap_fill.sql)):
@@ -290,14 +293,16 @@ What is replicated ([`deploy/terraform/platform/`](deploy/terraform/platform/)):
 
 What was killed: `make chaos` started a load of 730 days of example data, waited until
 its load transaction was open, and stopped the worker that hosted the database
-primary. Three rounds in a row, all passed ([chaos record][chaos]):
-<!-- 7b: update this table and the paragraph below from the chaos evidence file of 2026-12-04 -->
+primary. Three rounds in a row on 3 December ([chaos record][chaos]). One more round
+ran on 5 December with all nine datasets scheduled ([chaos record][chaos5]). All four
+passed:
 
 | Round | New primary serving after | The interrupted run | Runs during the outage | Three healthy instances again, after the worker was started |
 |---|---|---|---|---|
 | 1 | 57 s | unfinished, 0 rows | 4, all ok or empty | 31 s |
 | 2 | 51 s | unfinished, 0 rows | 3, all ok or empty | 34 s |
 | 3 | 61 s | unfinished, 0 rows | 3, all ok or empty | 30 s |
+| 4 (5 Dec) | 61 s | unfinished, 0 rows | 2, all ok or empty | 31 s |
 
 What the script checked after each round: the interrupted run left no rows; afterwards
 its window was complete (in round 3, 70080 of 70080 quarter-hours, each loaded once);
@@ -315,11 +320,21 @@ least 15 minutes), and a series has had no new value for longer than its manifes
 series to 1 second by hand in the database; it fired after the rule's 10-minute wait.
 The rule expressions and the wait were not changed. Both resolved after the CronJob
 was resumed and its next run reset the freshness.
-<!-- 7b: add the result of the three-hour soak with all sources (the untouched /api/v1/alerts listing), from the alerts evidence file of 2026-12-04 -->
 
-Footprint. The four node containers used 4.17 GiB together, with 7.748 GiB given to
-Docker ([footprint record][footprint]). That was measured with the OTE datasets only.
-<!-- 7b: update from the footprint evidence file of 2026-12-04 (all nine datasets) -->
+The cluster with all nine datasets was then left alone for 19 hours
+([soak record][soak]). It ran without interruption for only 3 h 22 min. From 15:35 UTC
+it could reach no provider. From 16:04 to 07:38 the laptop slept with its lid closed,
+waking for a few seconds at a time. On waking, both alerts fired, for the reason they
+exist: no CronJob had succeeded for hours and the ČEPS series had no new value.
+`IngestCronJobNotSucceeding` fired for six CronJobs at the first evaluation after the
+wake, and `IngestSeriesStale` was pending for seven ČEPS series. Each resolved with its
+dataset's next successful run. No alert fired for another reason. The wake had one more
+effect: the probes timed out and the kubelet restarted the primary's database container
+once, without a failover.
+
+Footprint. With all nine datasets scheduled, the four node containers used 4.37 GiB
+together, with 7.748 GiB given to Docker ([footprint record][footprint5]). With the
+OTE datasets only, they used 4.17 GiB ([earlier record][footprint]).
 
 ## The data
 
@@ -366,8 +381,8 @@ the other reading.
 
 ## Known limits
 
-The complete list is in [`docs/known-limits.md`](docs/known-limits.md): 73 limits in
-four groups (harness 24, data 18, platform 22, CI 9). The ones that matter most:
+The complete list is in [`docs/known-limits.md`](docs/known-limits.md): 74 limits in
+four groups (harness 24, data 18, platform 23, CI 9). The ones that matter most:
 
 - **A shell command gets past the edit hook.** The hook sees only the edit tools; two
   proof sessions wrote files through the shell. The `scope` check in CI is the gate.
@@ -478,6 +493,10 @@ this: they saw only the repository and one line of prompt. The repository held r
 [rejected]: docs/evidence/rejected/README.md
 [jao]: docs/evidence/jao-stopped-at-terms-2026-12-03.md
 [chaos]: docs/evidence/chaos-2026-12-03.txt
+[chaos5]: docs/evidence/chaos-2026-12-05.txt
+[soak]: docs/evidence/alerts-soak-2026-12-05.txt
+[asof]: docs/evidence/as-of-2026-12-05.txt
+[footprint5]: docs/evidence/footprint-2026-12-05.txt
 [deploy]: docs/evidence/sources-2026-12-04.txt
 [alerts]: docs/evidence/alerts-2026-12-02.txt
 [footprint]: docs/evidence/footprint-2026-12-02.txt

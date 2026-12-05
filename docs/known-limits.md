@@ -145,16 +145,24 @@ and the production gap are in the README.
   with their original `known_at`. It holds the whole range in memory and writes every
   row again, which is fine for days of data, not for months.
 - The freshness targets of `ote/intraday_continuous` and `ote/imbalance_settlement` are
-  not yet confirmed by a long idle run.
-  <!-- 7b: update from the three-hour soak (alerts evidence file of 2026-12-04) -->
+  not yet confirmed by a long idle run. The run left alone on 4 December was cut short.
+  The cluster could reach no provider after 2 h 53 min, and the laptop slept after
+  3 h 22 min. Prometheus keeps six hours, so the alerts of that stretch cannot be read
+  back ([soak record](evidence/alerts-soak-2026-12-05.txt)).
 
 ## Platform
 
 - A Job's two retries run out before a database failover finishes. A scheduled run
   heals at its next schedule through the lookback. A manual backfill that a failover
   interrupts is run again by hand.
-- No recorded run shows a missed schedule being filled by the lookback. That claim
-  rests on tests of the rendered CronJob and of the runner.
+- The lookback fills missed schedules only as far back as it reaches. This was shown
+  once, after the laptop slept for 15.5 hours. The first run after the wake loaded every
+  missed period of `ote/intraday_continuous` and `ceps/imbalance_price_estimate`. The two
+  ČEPS datasets with a two-hour lookback kept a gap of 13.5 hours, and no backfill has
+  filled it ([soak record](evidence/alerts-soak-2026-12-05.txt), section 4).
+- A laptop that sleeps runs no CronJob, and a schedule missed by more than 5 minutes is
+  skipped, not run late. After the wake the probes timed out and the kubelet restarted
+  the primary's database container once, without a failover (same record, section 6).
 - The chaos test asserts on runs of the example source only, and stops one node at a
   time.
 - Each chaos round adds about 70,000 example rows to the local database

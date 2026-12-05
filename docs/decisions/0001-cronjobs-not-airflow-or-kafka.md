@@ -54,8 +54,11 @@ publishing to Kafka later would change the renderer, not any scraper.
   dataset's lookback (two hours for two ČEPS datasets,
   [`sources/ceps/source.yaml`](../../sources/ceps/source.yaml)) leaves a gap until
   someone runs a backfill by hand.
-- No recorded run shows a missed schedule being filled by the lookback. That claim rests
-  on tests of the rendered CronJob and of the runner.
+- Both were seen once, after the laptop slept for 15.5 hours. The first run after the
+  wake loaded every missed period of `ote/intraday_continuous` and
+  `ceps/imbalance_price_estimate` (lookback one day). The two ČEPS datasets with a
+  two-hour lookback kept a 13.5-hour gap
+  ([soak record](../evidence/alerts-soak-2026-12-05.txt), section 4).
 - One minute is the CronJob floor. A source that needs faster polling needs a
   long-running worker.
 - No dependencies between jobs. Each dataset runs alone.
