@@ -1,3 +1,4 @@
+(The second soak, three untouched hours on the final code, is soak-2026-12-05.txt.)
 The cluster left untouched after the deployment of 2026-12-04, read on 2026-12-05 (times UTC).
 
 `make up` finished at 2026-12-04T12:42:24Z from commit afc5123 (sources-2026-12-04.txt,

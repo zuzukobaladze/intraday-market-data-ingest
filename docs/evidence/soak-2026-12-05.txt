@@ -1,0 +1,311 @@
+Three untouched hours on the final code, local kind cluster, 2026-12-05 (times UTC).
+
+Window:   2026-12-05T10:08:14Z (the last backfill Job finished, backfill-2026-12-05.txt) to
+          the reading, which began at 13:13:15Z: 3 h 5 min. The reading took until 13:15:10.
+          Nothing touched the cluster in the window, apart from the read-only counts at
+          10:08:32-33 recorded in that file.
+Running:  uninterrupted. The host logged no sleep, wake or DarkWake. Prometheus has 371 of
+          371 expected samples, and the largest gap is 30.1 s. Every dataset on a 5, 10,
+          15 or 60 minute schedule ran at every slot.
+Alerts:   none. The ALERTS series has no sample in the window, pending or firing, and
+          /api/v1/alerts is empty. One scheduled run failed: ote/intraday_continuous at
+          11:25, three attempts, ConnectError to OTE. The next run succeeded and no alert
+          fired (section 4).
+Confirms: 28 of the 34 dataset series with a freshness target learned a new value in the
+          window: ČEPS (7), OTE day-ahead (3), OTE intraday continuous (2), OTE imbalance
+          settlement (13) and Energy-Charts (3). None reached its target. The most used,
+          as the highest share of the target in the window: ote/dayahead_prices 87.0%,
+          energy_charts 76.7%, ote/imbalance_settlement 47.9%,
+          ote/intraday_continuous 32.9% (section 3).
+Cannot:   SMARD never ran (due 19:30 and 22:30 Europe/Berlin). The six ote/ida_prices series
+          had no new value in the window (ida1 was at 84.8% of its target at the end and
+          rising). One window of three hours says nothing about other days.
+
+KC is the stage-1 kubeconfig (deploy/terraform/cluster/kubeconfig). DB is
+`kubectl --kubeconfig "$KC" -n ingest exec ingest-db-2 -c postgres -- psql -U postgres -d ingest`.
+Prometheus was read through `kubectl --kubeconfig "$KC" -n monitoring port-forward
+svc/monitoring-prometheus 29090:9090`, started 13:13:43 and stopped at 13:15:10. Only
+read-only commands. `stat -f %m ~/.kube/config`: 1796122632 at 13:13:15 and 13:15:10.
+The cluster runs commit 67079fa (sources-2026-12-04.txt, section 6).
+
+
+1. Time and interruption check
+
+$ date -u +%FT%TZ
+2026-12-05T13:13:15Z            (3 h 5 min 1 s after 10:08:14)
+
+1a. The host's power log (macOS, local time +0400; the window is 14:08:14 to 17:13:46 +0400)
+$ pmset -g log | grep -E "^2026-12-05 " | grep -E " (Sleep|Wake|DarkWake) {2,}"     (entries at or after 10:00Z)
+(none)
+$ pmset -g log | grep -E "^2026-12-05 (1[4-9]|2[0-3]):" | awk '{print $4}' | sort | uniq -c
+   1 :
+ 662 Assertions
+   6 Notification
+The six notifications are display on/off only:
+2026-12-05 14:03:30 +0400 Notification  Display is turned on
+2026-12-05 14:45:27 +0400 Notification  Display is turned off
+2026-12-05 14:59:32 +0400 Notification  Display is turned on
+2026-12-05 15:04:43 +0400 Notification  Display is turned off
+2026-12-05 15:27:52 +0400 Notification  Display is turned on
+2026-12-05 16:30:24 +0400 Notification  Display is turned off
+The host did not sleep in the window.
+
+1b. Prometheus: raw samples of an always-present series
+$ curl -s -G http://127.0.0.1:29090/api/v1/query \
+    --data-urlencode 'query=up{job="monitoring-prometheus",container="config-reloader"}[3h10m]' \
+    --data-urlencode 'time=2026-12-05T13:13:46Z'
+series 1 {'container': 'config-reloader', 'job': 'monitoring-prometheus', 'pod': 'prometheus-monitoring-0'}
+samples in window 371 first 10:08:26 last 13:13:26 expected at 30 s 371 largest gap 30.1 s values {'1'}
+(the last line was computed from the JSON: samples at or after 10:08:14; expected = whole
+30-s steps from 10:08:14 to the last sample, plus one)
+
+1c. The run history: runs per dataset in the window, and the largest gap between
+consecutive scheduled runs
+$ DB -c "with r as (select source||'/'||dataset as dataset, started_at, lag(started_at) over
+    (partition by source, dataset order by started_at) prev from ingest_run where kind='scheduled'
+    and started_at >= '2026-12-05 10:00Z')
+  select dataset, count(*) filter (where started_at >= '2026-12-05 10:08:14Z') as runs_in_window,
+    max(started_at - prev) filter (where started_at >= '2026-12-05 10:08:14Z')::interval(0) as largest_gap_between_runs,
+    min(started_at) filter (where started_at >= '2026-12-05 10:08:14Z')::timestamp(0) as first,
+    max(started_at)::timestamp(0) as last from r group by 1 order by 1"            # 13:14:35
+            dataset             | runs_in_window | largest_gap_between_runs |        first        |        last
+--------------------------------+----------------+--------------------------+---------------------+---------------------
+ ceps/activated_balancing_power |             12 | 00:15:02                 | 2026-12-05 10:15:04 | 2026-12-05 13:00:03
+ ceps/imbalance_price_estimate  |             12 | 00:15:02                 | 2026-12-05 10:15:04 | 2026-12-05 13:00:03
+ ceps/system_imbalance          |             12 | 00:15:02                 | 2026-12-05 10:15:04 | 2026-12-05 13:00:03
+ energy_charts/dayahead_prices  |              3 | 01:00:01                 | 2026-12-05 10:15:03 | 2026-12-05 12:15:02
+ ote/dayahead_prices            |             12 | 00:15:02                 | 2026-12-05 10:15:03 | 2026-12-05 13:00:03
+ ote/ida_prices                 |             19 | 00:10:03                 | 2026-12-05 10:10:01 | 2026-12-05 13:10:02
+ ote/imbalance_settlement       |              3 | 01:00:01                 | 2026-12-05 11:00:02 | 2026-12-05 13:00:03
+ ote/intraday_continuous        |             39 | 00:05:03                 | 2026-12-05 10:10:02 | 2026-12-05 13:10:02
+(8 rows)
+Expected slots from 10:08:14 to 13:14:35:
+- */15: 10:15 to 13:00 = 12, run 12 each.
+- */10: 10:10 to 13:10 = 19, run 19.
+- :15 hourly (Energy-Charts): 10:15, 11:15, 12:15 = 3, run 3.
+- :00 hourly: 11:00, 12:00, 13:00 = 3, run 3.
+- */5: 10:10 to 13:10 = 37 slots. 39 runs: the 11:25 slot made three attempts (section 4),
+  36 + 3 = 39.
+No gap is longer than one schedule interval (plus 1 to 3 s).
+smard/dayahead_generation_forecast (30 19,22 * * * Europe/Berlin = 18:30 and 21:30 UTC)
+was not due in the window.
+
+$ kubectl --kubeconfig "$KC" get nodes                 # 13:14:58
+NAME                   STATUS   ROLES           AGE   VERSION
+ingest-control-plane   Ready    control-plane   24h   v1.37.0
+ingest-worker          Ready    <none>          24h   v1.37.0
+ingest-worker2         Ready    <none>          24h   v1.37.0
+ingest-worker3         Ready    <none>          24h   v1.37.0
+$ kubectl --kubeconfig "$KC" -n ingest get cluster.postgresql.cnpg.io ingest-db -o jsonpath=\
+'{.status.currentPrimary} {.status.phase} ready={.status.readyInstances}/{.status.instances}'      # 13:14:35
+ingest-db-2 Cluster in healthy state ready=3/3
+
+
+2. Alerts over the whole window, and now
+
+$ curl -s -G http://127.0.0.1:29090/api/v1/query_range --data-urlencode 'query=ALERTS' \
+    --data-urlencode 'start=2026-12-05T10:08:14Z' --data-urlencode 'end=2026-12-05T13:14:00Z' --data-urlencode 'step=15'
+{"status":"success","data":{"resultType":"matrix","result":[]}}
+$ curl -s -G http://127.0.0.1:29090/api/v1/query --data-urlencode 'query=count_over_time(ALERTS[3h6m])' \
+    --data-urlencode 'time=2026-12-05T13:14:00Z'
+{"status":"success","data":{"resultType":"vector","result":[]}}
+(the second reads every raw sample from 10:08:00 to 13:14:00, so even an alert pending
+for less than one 15-s step would show)
+$ curl -s http://127.0.0.1:29090/api/v1/alerts            # 13:14:00
+{"status":"success","data":{"alerts":[]}}
+No alert, pending or firing, in the window. Prometheus keeps 6 hours (alerts-soak-2026-12-05.txt,
+3b), which covers the whole window.
+
+Rules: all alerting rules in Prometheus, by group, name, health and state:
+$ curl -s http://127.0.0.1:29090/api/v1/rules       # 13:14:00, counted
+9 x ingest IngestCronJobNotSucceeding ok inactive
+10 x ingest IngestSeriesStale ok inactive
+unhealthy or with lastError: []
+Watchdog present: False
+The stack has no Watchdog alert and no alerting rule outside the group "ingest". The
+IngestSeriesStale rules, one per dataset plus the "no freshness metrics at all" rule:
+$ curl -s http://127.0.0.1:29090/api/v1/rules       # 13:15:10, the IngestSeriesStale queries
+  ceps/system_imbalance for 600
+  ceps/activated_balancing_power for 600
+  ceps/imbalance_price_estimate for 600
+  energy_charts/dayahead_prices for 600
+  ote/ida_prices for 600
+  ote/intraday_continuous for 600
+  ote/dayahead_prices for 600
+  ote/imbalance_settlement for 600
+  smard/dayahead_generation_forecast for 600
+  absent(ingest_series_freshness_target_seconds) for 600
+
+
+3. Freshness at the end of the window: age against target, per series
+
+Age is "seconds since a new value of the series was last learned (newest known_at)"
+(the help text of ingest_series_age_seconds, from the series_staleness view). The target
+is the manifest's freshness. "max %" is the highest age/target in the window, from
+max_over_time((ingest_series_age_seconds / on (source, dataset, area, variable)
+ingest_series_freshness_target_seconds)[3h6m:30s]) at 13:14:30. max_age_s is
+max_over_time(ingest_series_age_seconds[3h6m]).
+$ curl ... 'query=ingest_series_age_seconds', 'query=ingest_series_freshness_target_seconds', the two
+  max_over_time queries above, all at time=2026-12-05T13:14:30Z; joined on the four labels, sorted by max %
+35 age series, 35 target series
+source/dataset area variable                         age_now_s  max_age_s   target_s    now %    max %
+example/prices CZ price                                  18946      18946      10800    175.4    175.4
+ote/dayahead_prices CZ dayahead_hourly_price              3522      84581      97200      3.6     87.0
+ote/dayahead_prices CZ dayahead_price                     3522      84581      97200      3.6     87.0
+ote/dayahead_prices CZ dayahead_volume_total              3522      84581      97200      3.6     87.0
+ote/ida_prices CZ ida1_price                             82411      82411      97200     84.8     84.8
+ote/ida_prices CZ ida1_volume                            82411      82411      97200     84.8     84.8
+energy_charts/dayahead_prices DE-LU dayahead_price        3348      82848     108000      3.1     76.7
+energy_charts/dayahead_prices AT dayahead_price           3318      82816     108000      3.1     76.7
+energy_charts/dayahead_prices PL dayahead_price           3288      82788     108000      3.0     76.7
+ote/imbalance_settlement CZ (13 series, each)             4422      82782     172800      2.6     47.9
+  (absolute_imbalance_sum, imbalance_cost, negative_imbalance, positive_imbalance, price_curve,
+   price_re, price_waim, price_ware, re_cost, rounded_imbalance, settl_counter_imbalance_price,
+   settl_imbalance_price, system_imbalance: identical values)
+ote/intraday_continuous CZ intraday_continuous_price       527       1186       3600     14.6     32.9
+ote/intraday_continuous CZ intraday_continuous_volume      527       1186       3600     14.6     32.9
+ceps/system_imbalance CZ system_imbalance                  827        889       3600     23.0     24.7
+ceps/activated_balancing_power CZ (5 series, each)         827        889       3600     23.0     24.7
+  (afrr_down_activation, afrr_up_activation, mfrr5_activation, mfrr_down_activation, mfrr_up_activation)
+ote/ida_prices CZ ida2_price                             19923      19923      97200     20.5     20.5
+ote/ida_prices CZ ida2_volume                            19923      19923      97200     20.5     20.5
+ceps/imbalance_price_estimate CZ imbalance_price_estimate  822        883       5400     15.2     16.4
+ote/ida_prices CZ ida3_price                             14013      14013      97200     14.4     14.4
+ote/ida_prices CZ ida3_volume                            14013      14013      97200     14.4     14.4
+
+How to read it:
+- A series learned a new value in the window when its age now is below the window's
+  length (11176 s at 13:14:30). That holds for ČEPS (7 series), ote/dayahead_prices (3),
+  ote/intraday_continuous (2), ote/imbalance_settlement (13) and energy_charts (3): 28
+  series. For the once-a-day series among them, max_age_s is the age just before the new
+  day arrived. So the window saw the full daily gap: ote/dayahead_prices 84581 s (87.0% of
+  27 h), energy_charts 82848 s (76.7% of 30 h), ote/imbalance_settlement 82782 s (47.9% of
+  48 h).
+- ote/imbalance_settlement: OTE served 4 December during the window. The 12:00 run
+  inserted 1248 rows (13 series x 96 quarter-hours), and the newest delivery is now
+  2026-12-04 22:45:
+  $ DB -c "select id, started_at::timestamp(0), outcome, rows_parsed, rows_inserted from ingest_run
+      where source='ote' and dataset='imbalance_settlement' and started_at >= '2026-12-05 10:08:14Z' order by id"
+   id  |     started_at      | outcome | rows_parsed | rows_inserted
+  -----+---------------------+---------+-------------+---------------
+   350 | 2026-12-05 11:00:02 | ok      |        3744 |             0
+   386 | 2026-12-05 12:00:03 | ok      |        4992 |          1248
+   422 | 2026-12-05 13:00:03 | ok      |        4992 |             0
+  $ DB -c "select max(o.delivery_start)::timestamp(0) as last_delivery, max(o.known_at)::timestamp(0) as newest_known_at
+      from observation o join series s on s.id=o.series_id where s.source='ote' and s.dataset='imbalance_settlement'"
+      last_delivery    |   newest_known_at
+  ---------------------+---------------------
+   2026-12-04 22:45:00 | 2026-12-05 12:00:09
+  $ DB -c "select variable, age_seconds, target_seconds from series_staleness where source='ote'
+      and dataset='imbalance_settlement' order by variable limit 3"                     # 13:14:47
+          variable        | age_seconds | target_seconds
+  ------------------------+-------------+----------------
+   absolute_imbalance_sum | 4478.338319 |         172800
+   imbalance_cost         | 4478.338319 |         172800
+   negative_imbalance     | 4478.338319 |         172800
+  It was nowhere near its target and no alert was pending for it.
+- Not tested by the window:
+  - ote/ida_prices (6 series): no new value in the window (0 rows inserted, section 4).
+    ida1 was at 84.8% of its 27 h target at the end and still rising; its next value had
+    not arrived when the window ended.
+  - smard/dayahead_generation_forecast: no series yet, because its CronJob has not run
+    (section 1c).
+- example/prices at 175.4% is not a finding. The example source is disabled
+  (sources-2026-12-04.txt, section 3); only the smoke test and chaos write it, and no
+  IngestSeriesStale rule covers it (the rule list in section 2).
+
+
+4. Runs in the window per dataset, failures, CronJobs, restarts
+
+$ DB -c "select source||'/'||dataset as dataset, kind, count(*) as runs, count(*) filter (where outcome='ok') ok,
+    count(*) filter (where outcome='empty') empty, count(*) filter (where outcome='failed') failed,
+    count(*) filter (where outcome is null) unfinished, coalesce(sum(rows_inserted),0) as rows_inserted,
+    min(started_at)::timestamp(0) first_start, max(started_at)::timestamp(0) last_start
+  from ingest_run where started_at >= '2026-12-05 10:08:14Z' group by 1,2 order by 1,2"   # 13:14:35
+            dataset             |   kind    | runs | ok | empty | failed | unfinished | rows_inserted |     first_start     |     last_start
+--------------------------------+-----------+------+----+-------+--------+------------+---------------+---------------------+---------------------
+ ceps/activated_balancing_power | scheduled |   12 | 12 |     0 |      0 |          0 |           865 | 2026-12-05 10:15:04 | 2026-12-05 13:00:03
+ ceps/imbalance_price_estimate  | scheduled |   12 | 12 |     0 |      0 |          0 |            22 | 2026-12-05 10:15:04 | 2026-12-05 13:00:03
+ ceps/system_imbalance          | scheduled |   12 | 12 |     0 |      0 |          0 |           174 | 2026-12-05 10:15:04 | 2026-12-05 13:00:03
+ energy_charts/dayahead_prices  | scheduled |    3 |  3 |     0 |      0 |          0 |           288 | 2026-12-05 10:15:03 | 2026-12-05 12:15:02
+ ote/dayahead_prices            | scheduled |   12 | 12 |     0 |      0 |          0 |           288 | 2026-12-05 10:15:03 | 2026-12-05 13:00:03
+ ote/ida_prices                 | scheduled |   19 | 19 |     0 |      0 |          0 |             0 | 2026-12-05 10:10:01 | 2026-12-05 13:10:02
+ ote/imbalance_settlement       | scheduled |    3 |  3 |     0 |      0 |          0 |          1248 | 2026-12-05 11:00:02 | 2026-12-05 13:00:03
+ ote/intraday_continuous        | scheduled |   39 | 36 |     0 |      3 |          0 |            24 | 2026-12-05 10:10:02 | 2026-12-05 13:10:02
+(8 rows)
+112 runs: 109 ok, 0 empty, 3 failed, 0 unfinished.
+
+$ DB -c "select id, source||'/'||dataset as dataset, started_at::timestamp(0), outcome, error from ingest_run
+  where started_at >= '2026-12-05 10:08:14Z' and (outcome is distinct from 'ok' and outcome is distinct from 'empty')"
+ id  |         dataset         |     started_at      | outcome |                                                      error
+-----+-------------------------+---------------------+---------+-----------------------------------------------------------------------------------------------------------------
+ 366 | ote/intraday_continuous | 2026-12-05 11:25:01 | failed  | FetchError: POST https://www.ote-cr.cz/pw-data/services/PublicDataService failed after 4 attempts: ConnectError
+ 367 | ote/intraday_continuous | 2026-12-05 11:25:20 | failed  | FetchError: POST https://www.ote-cr.cz/pw-data/services/PublicDataService failed after 4 attempts: ConnectError
+ 368 | ote/intraday_continuous | 2026-12-05 11:25:48 | failed  | FetchError: POST https://www.ote-cr.cz/pw-data/services/PublicDataService failed after 4 attempts: ConnectError
+(3 rows)
+The runs around it:
+$ DB -c "select id, source||'/'||dataset as dataset, started_at::timestamp(0), finished_at::timestamp(0), outcome,
+    rows_inserted, left(error,60) err from ingest_run where started_at between '2026-12-05 11:14Z' and '2026-12-05 11:36Z' order by id"
+ id  |            dataset             |     started_at      |     finished_at     | outcome | rows_inserted | err
+-----+--------------------------------+---------------------+---------------------+---------+---------------+--------------------------------------------------------------
+ 358 | energy_charts/dayahead_prices  | 2026-12-05 11:15:02 | 2026-12-05 11:19:02 | ok      |             0 |
+ 359 | ote/dayahead_prices            | 2026-12-05 11:15:02 | 2026-12-05 11:15:08 | ok      |             0 |
+ 360 | ceps/system_imbalance          | 2026-12-05 11:15:02 | 2026-12-05 11:15:08 | ok      |            16 |
+ 361 | ote/intraday_continuous        | 2026-12-05 11:15:02 | 2026-12-05 11:15:06 | ok      |             0 |
+ 362 | ceps/imbalance_price_estimate  | 2026-12-05 11:15:02 | 2026-12-05 11:15:09 | ok      |             2 |
+ 363 | ceps/activated_balancing_power | 2026-12-05 11:15:02 | 2026-12-05 11:15:09 | ok      |            80 |
+ 364 | ote/ida_prices                 | 2026-12-05 11:20:01 | 2026-12-05 11:20:23 | ok      |             0 |
+ 365 | ote/intraday_continuous        | 2026-12-05 11:20:01 | 2026-12-05 11:20:05 | ok      |             2 |
+ 366 | ote/intraday_continuous        | 2026-12-05 11:25:01 | 2026-12-05 11:25:09 | failed  |             0 | FetchError: POST https://www.ote-cr.cz/pw-data/services/Publ
+ 367 | ote/intraday_continuous        | 2026-12-05 11:25:20 | 2026-12-05 11:25:28 | failed  |             0 | FetchError: POST https://www.ote-cr.cz/pw-data/services/Publ
+ 368 | ote/intraday_continuous        | 2026-12-05 11:25:48 | 2026-12-05 11:25:56 | failed  |             0 | FetchError: POST https://www.ote-cr.cz/pw-data/services/Publ
+ 369 | ote/dayahead_prices            | 2026-12-05 11:30:03 | 2026-12-05 11:30:10 | ok      |             0 |
+ 370 | ceps/activated_balancing_power | 2026-12-05 11:30:03 | 2026-12-05 11:30:11 | ok      |            75 |
+ 371 | ceps/imbalance_price_estimate  | 2026-12-05 11:30:04 | 2026-12-05 11:30:11 | ok      |             2 |
+ 372 | ote/ida_prices                 | 2026-12-05 11:30:04 | 2026-12-05 11:30:26 | ok      |             0 |
+ 373 | ceps/system_imbalance          | 2026-12-05 11:30:04 | 2026-12-05 11:30:11 | ok      |            15 |
+ 374 | ote/intraday_continuous        | 2026-12-05 11:30:04 | 2026-12-05 11:30:08 | ok      |             0 |
+ 375 | ote/intraday_continuous        | 2026-12-05 11:35:02 | 2026-12-05 11:35:06 | ok      |             2 |
+(18 rows)
+Finding. The 11:25 schedule of ote-intraday-continuous failed. Its Job's three attempts,
+from 11:25:01 to 11:25:56, could not connect to OTE (error class FetchError,
+ConnectError). No other dataset ran in that minute, so the records cannot tell whether
+OTE or the machine's network was unreachable; the host's log has no entry for it (1a).
+The 11:20 and 11:30 runs succeeded. The CronJob alert's threshold for this job is 900 s.
+The last success before was 11:20:05 and the next at 11:30:08, so the threshold was not
+reached and no alert fired (section 2).
+
+$ kubectl --kubeconfig "$KC" -n ingest get cronjobs -o custom-columns='NAME:.metadata.name,SCHEDULE:.spec.schedule,'\
+'SUSPEND:.spec.suspend,LAST-SCHEDULE:.status.lastScheduleTime,LAST-SUCCESS:.status.lastSuccessfulTime'   # 13:14:58
+NAME                                 SCHEDULE         SUSPEND   LAST-SCHEDULE          LAST-SUCCESS
+ceps-activated-balancing-power       */15 * * * *     false     2026-12-05T13:00:00Z   2026-12-05T13:00:06Z
+ceps-imbalance-price-estimate        */15 * * * *     false     2026-12-05T13:00:00Z   2026-12-05T13:00:12Z
+ceps-system-imbalance                */15 * * * *     false     2026-12-05T13:00:00Z   2026-12-05T13:00:07Z
+energy-charts-dayahead-prices        15 * * * *       false     2026-12-05T12:15:00Z   2026-12-05T12:19:06Z
+ote-dayahead-prices                  */15 * * * *     false     2026-12-05T13:00:00Z   2026-12-05T13:00:12Z
+ote-ida-prices                       */10 * * * *     false     2026-12-05T13:10:00Z   2026-12-05T13:10:26Z
+ote-imbalance-settlement             0 * * * *        false     2026-12-05T13:00:00Z   2026-12-05T13:00:14Z
+ote-intraday-continuous              */5 * * * *      false     2026-12-05T13:10:00Z   2026-12-05T13:10:08Z
+probe-example-prices                 0 0 * * *        true      <none>                 <none>
+smard-dayahead-generation-forecast   30 19,22 * * *   false     <none>                 <none>
+
+Pod restarts. Every container that has ever restarted, with the time it last stopped:
+$ kubectl --kubeconfig "$KC" get pods -A -o json | python3 -c '... running pods; containers with
+    restartCount > 0: namespace, pod, container, restartCount, lastState.terminated.finishedAt'      # 13:14:58
+running pods 34
+containers with restarts (namespace, pod, container, restarts, last terminated at):
+  cnpg-system cnpg-cloudnative-pg-84c7b9d474-9pdht manager 3 2026-12-05T07:57:09Z
+  cnpg-system cnpg-cloudnative-pg-84c7b9d474-jc72b manager 2 2026-12-05T07:39:26Z
+  ingest ingest-db-1 postgres 2 2026-12-05T07:56:37Z
+  ingest seaweedfs-filer-0 seaweedfs 1 2026-12-05T07:56:37Z
+  ingest seaweedfs-master-1 seaweedfs 1 2026-12-05T07:56:37Z
+  ingest seaweedfs-volume-1 seaweedfs 1 2026-12-05T07:56:37Z
+  ingest sql-exporter-667d6d5bf5-kn75z sql-exporter 1 2026-12-05T07:56:37Z
+  kube-system kindnet-2v2mf kindnet-cni 1 2026-12-05T07:56:37Z
+  kube-system kube-controller-manager-ingest-control-plane kube-controller-manager 2 2026-12-05T07:40:23Z
+  kube-system kube-proxy-mczsz kube-proxy 1 2026-12-05T07:56:37Z
+  kube-system kube-scheduler-ingest-control-plane kube-scheduler 2 2026-12-05T07:40:26Z
+Every restart happened before the window. The 07:39-07:41 ones were at the wake
+(alerts-soak-2026-12-05.txt, section 6). The 07:56:37 ones were the stop of
+ingest-worker2 in the chaos round (chaos-2026-12-05.txt). No container restarted in the
+window.
