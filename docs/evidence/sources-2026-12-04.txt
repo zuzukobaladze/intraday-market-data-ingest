@@ -205,3 +205,123 @@ merge d20ef09, so it was already in the earlier deployment. Its commits touch on
   pull request 1, a shared change).
   for each of the five: `git show --name-only --format= <commit> | grep -v '^sources/'`
   printed nothing.
+
+
+5. After the night: rows and latest run per dataset, 2026-12-05T07:44:48Z
+
+The cluster was left untouched for 19 hours. It ran without interruption only until
+16:04:34; the laptop then slept until 07:38:31, and the cluster could reach no provider
+from 15:35. The record of this is alerts-soak-2026-12-05.txt. DB is `kubectl --kubeconfig
+"$KC" -n ingest exec ingest-db-1 -c postgres -- psql -U postgres -d ingest` (ingest-db-1
+is the primary). Read-only queries.
+
+$ DB -c "select r.source||'/'||r.dataset as dataset, count(o.*) as rows from ingest_run r
+    left join observation o on o.run_id = r.id group by 1 order by 1"
+            dataset             | rows
+--------------------------------+------
+ ceps/activated_balancing_power | 3140
+ ceps/imbalance_price_estimate  |  165
+ ceps/system_imbalance          |  628
+ energy_charts/dayahead_prices  |  864
+ example/prices                 |  288
+ ote/dayahead_prices            | 1152
+ ote/ida_prices                 | 1632
+ ote/imbalance_settlement       | 4992
+ ote/intraday_continuous        |  454
+(9 rows)
+
+$ DB -c "select distinct on (source, dataset) source||'/'||dataset as dataset, id, outcome, rows_parsed,
+    rows_inserted, finished_at::timestamp(0) as finished_at from ingest_run where finished_at is not null
+    order by source, dataset, finished_at desc"
+            dataset             | id  | outcome | rows_parsed | rows_inserted |     finished_at
+--------------------------------+-----+---------+-------------+---------------+---------------------
+ ceps/activated_balancing_power | 159 | failed  |           0 |             0 | 2026-12-04 16:01:28
+ ceps/imbalance_price_estimate  | 158 | failed  |           0 |             0 | 2026-12-04 16:01:28
+ ceps/system_imbalance          | 160 | failed  |           0 |             0 | 2026-12-04 16:01:28
+ energy_charts/dayahead_prices  |  92 | ok      |         864 |             0 | 2026-12-04 15:19:03
+ example/prices                 |   1 | ok      |         288 |           288 | 2026-12-04 12:42:13
+ ote/dayahead_prices            | 155 | failed  |           0 |             0 | 2026-12-04 16:00:57
+ ote/ida_prices                 | 191 | ok      |        1152 |           192 | 2026-12-05 07:41:56
+ ote/imbalance_settlement       | 154 | failed  |           0 |             0 | 2026-12-04 16:00:57
+ ote/intraday_continuous        | 192 | ok      |         262 |             0 | 2026-12-05 07:41:49
+(9 rows)
+
+$ DB -c "select count(*) as observation_rows from observation"
+ observation_rows
+------------------
+            13315
+
+The failed runs are the ones that could not reach the provider (ConnectError) before
+the sleep. SMARD has no run: it is due at 18:30 and 21:30 UTC, and the machine was
+asleep both times. Energy-Charts' last run was at 15:15, before the network loss.
+Sixteen seconds later, at 07:45:04, the first */15 runs after the wake started; all five
+succeeded (alerts-soak-2026-12-05.txt, section 7).
+
+
+6. Redeploy of the final code, 2026-12-05
+
+The cluster was upgraded in place by `make up`, without `make down`, after the reading
+above and alerts-soak-2026-12-05.txt were complete.
+
+$ git rev-parse HEAD
+67079fa165c8e749902dc568965289509f692adc
+$ git status --porcelain
+ M docs/evidence/sources-2026-12-04.txt
+?? docs/evidence/alerts-soak-2026-12-05.txt
+The image is tagged ingest:67079fa-dirty: Makefile adds -dirty when the tree has changes.
+The only changes were these two evidence files.
+
+What differs from the deployed afc5123 in runtime paths:
+$ git diff --name-only afc5123 67079fa -- src deploy sources | grep -vE "/(tests?|fixtures|expected)/"
+sources/ceps/scraper.py
+sources/ceps/source.yaml
+sources/energy_charts/scraper.py
+sources/energy_charts/source.yaml
+sources/example/scraper.py
+src/ingest/devtools/template/scraper.py
+(plus the regenerated sources/ceps/expected/imbalance_price_estimate/*.json). ČEPS
+stores a reported 0 as 0, and Energy-Charts raises on an empty successful answer. The
+manifest changes are comments only: schedules, lookbacks and bounds are unchanged.
+src/ingest/devtools/template is the scaffold template, which the image does not run.
+
+$ make up          # 07:51:40 to 07:53:02 (82 s), exit 0; stage 1 changed nothing:
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+  ... stage 2:
+  # helm_release.ingest will be updated in-place
+helm_release.ingest: Modifications complete after 6s [id=ingest]
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+cluster.postgresql.cnpg.io/ingest-db condition met
+07:52:52 smoke: job smoke-probe-1796457172 from cronjob probe-example-prices
+07:52:59 smoke: run 200 ok on ingest-worker2, 96 rows inserted
+07:52:59 smoke: database: 192 of 192 quarter-hours of the run's window have rows
+07:53:02 smoke: bucket: raw objects per run: 200=3
+07:53:02 smoke: PASS
+
+$ kubectl --kubeconfig "$KC" -n ingest get cronjobs -o custom-columns='NAME:.metadata.name,'\
+'SCHEDULE:.spec.schedule,TIMEZONE:.spec.timeZone,SUSPEND:.spec.suspend,IMAGE:.spec.jobTemplate.spec.template.spec.containers[0].image'
+NAME                                 SCHEDULE         TIMEZONE        SUSPEND   IMAGE                       # 07:53:14
+ceps-activated-balancing-power       */15 * * * *     Europe/Prague   false     ingest:67079fa-dirty
+ceps-imbalance-price-estimate        */15 * * * *     Europe/Prague   false     ingest:67079fa-dirty
+ceps-system-imbalance                */15 * * * *     Europe/Prague   false     ingest:67079fa-dirty
+energy-charts-dayahead-prices        15 * * * *       Europe/Berlin   false     ingest:67079fa-dirty
+ote-dayahead-prices                  */15 * * * *     Europe/Prague   false     ingest:67079fa-dirty
+ote-ida-prices                       */10 * * * *     Europe/Prague   false     ingest:67079fa-dirty
+ote-imbalance-settlement             0 * * * *        Europe/Prague   false     ingest:67079fa-dirty
+ote-intraday-continuous              */5 * * * *      Europe/Prague   false     ingest:67079fa-dirty
+probe-example-prices                 0 0 * * *        UTC             true      ingest:67079fa-dirty
+smard-dayahead-generation-forecast   30 19,22 * * *   Europe/Berlin   false     ingest:67079fa-dirty
+The same 10 names, schedules, time zones and suspend flags as in section 3. Every CronJob
+now runs the new image.
+$ helm --kubeconfig "$KC" -n ingest list     # ingest: REVISION 2, UPDATED 2026-12-05 11:52:45 +0400 (07:52:45Z); the other four releases still at revision 1
+
+The two alerts still firing at the end of the soak reading (alerts-soak-2026-12-05.txt,
+section 8) were for the hourly CronJobs. Both resolved at their first runs on the new
+image, and no alert was left:
+$ DB -c "select id, source||'/'||dataset as dataset, started_at::timestamp(0), finished_at::timestamp(0), outcome,
+    rows_parsed, rows_inserted from ingest_run where id in (243, 249)"        # DB on ingest-db-2, the primary since chaos-2026-12-05.txt
+ id  |            dataset            |     started_at      |     finished_at     | outcome | rows_parsed | rows_inserted
+-----+-------------------------------+---------------------+---------------------+---------+-------------+---------------
+ 243 | ote/imbalance_settlement      | 2026-12-05 08:00:06 | 2026-12-05 08:00:14 | ok      |        3744 |             0
+ 249 | energy_charts/dayahead_prices | 2026-12-05 08:15:03 | 2026-12-05 08:19:04 | ok      |          576 |             0
+$ curl -s http://127.0.0.1:29090/api/v1/alerts     # 08:21:00, through a port-forward stopped afterwards
+{"status":"success","data":{"alerts":[]}}

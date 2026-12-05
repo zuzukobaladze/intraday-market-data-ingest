@@ -1,0 +1,457 @@
+The cluster left untouched after the deployment of 2026-12-04, read on 2026-12-05 (times UTC).
+
+`make up` finished at 2026-12-04T12:42:24Z from commit afc5123 (sources-2026-12-04.txt,
+section 2). Nobody changed the cluster between then and this reading. This file reads it
+before the redeploy of the final code (sources-2026-12-04.txt, section 6).
+
+KC is the stage-1 kubeconfig:
+/Users/zkobaladze/Projects/cez-project/deploy/terraform/cluster/kubeconfig
+DB is `kubectl --kubeconfig "$KC" -n ingest exec ingest-db-1 -c postgres -- psql -U postgres -d ingest`
+(ingest-db-1 is the primary, shown in section 1). Only read-only queries were run.
+Prometheus was read through `kubectl --kubeconfig "$KC" -n monitoring port-forward
+svc/monitoring-prometheus 29090:9090`, stopped after section 8.
+
+
+Summary
+
+  Untouched for 19 h 00 min at the first reading (07:42:34), but the machine was not
+  running for most of it. The laptop's lid was closed and it slept from 16:04:34 to
+  07:38:31; in between it woke for a few seconds at a time (DarkWake) and the cluster did
+  almost nothing (section 3).
+
+  The cluster ran without interruption from 12:42:24 to 16:04:34: 3 h 22 min, the longest
+  stretch. In that time every scheduled run started on time. From 15:35 every run failed
+  because neither provider's host could be reached (`ConnectError`). The last successful
+  fetch before that was at 15:30:26 (section 4). Since the wake at 07:38:31 the cluster has
+  run without a gap: Prometheus has a sample every 30 s from 07:38:56, and runs succeed
+  from 07:40:07.
+
+  The alerts seen were all caused by the sleep, and the times line up (section 5).
+  6 x IngestCronJobNotSucceeding were firing at 07:42:52, activeAt 07:38:56, the first
+  rule evaluation after the wake. 7 x IngestSeriesStale were pending, activeAt 07:41:26,
+  for the ČEPS series that had no new value since 15:27 the day before. The same CronJob
+  alerts, and the stale alert for "no freshness metrics at all", also fired in the
+  seconds the machine was awake during the night. At 07:45:41 three were left
+  (section 7). The stack has no always-firing Watchdog alert. Nothing was fixed or tuned.
+
+  Other findings caused by the wake (section 6). The primary database instance's
+  postgres container was restarted by its liveness probe at 07:41:02. It came back as
+  the primary without a failover, and one run attempt in that minute could not reach the
+  database. Its Job's retry succeeded.
+
+  ceps/system_imbalance and ceps/activated_balancing_power keep a gap from 15:28 to 04:59.
+  Their lookback is two hours, shorter than the outage. Every other dataset's next run
+  filled its missed schedules through its lookback (section 4).
+
+
+1. Time, kubeconfig, nodes, pods
+
+$ date -u +%FT%TZ
+2026-12-05T07:42:19Z (first command); 2026-12-05T07:42:34Z (cluster reading below)
+$ stat -f %m ~/.kube/config
+1796122632
+
+$ kubectl --kubeconfig "$KC" get nodes                    # 07:42:34
+NAME                   STATUS   ROLES           AGE   VERSION
+ingest-control-plane   Ready    control-plane   19h   v1.37.0
+ingest-worker          Ready    <none>          19h   v1.37.0
+ingest-worker2         Ready    <none>          19h   v1.37.0
+ingest-worker3         Ready    <none>          19h   v1.37.0
+
+$ kubectl --kubeconfig "$KC" -n ingest get pods -o wide | grep -v Completed     # 07:42:34 (columns cut)
+NAME                                     READY   STATUS      RESTARTS      AGE     NODE
+ingest-db-1                              1/1     Running     1 (83s ago)   19h     ingest-worker2
+ingest-db-2                              1/1     Running     0             19h     ingest-worker3
+ingest-db-3                              1/1     Running     0             19h     ingest-worker
+ote-intraday-continuous-29940825-b75kw   0/1     Error       0             113m    ingest-worker
+ote-intraday-continuous-29940825-qm22b   0/1     Error       0             113m    ingest-worker
+ote-intraday-continuous-29940915-msvsb   0/1     Error       0             23m     ingest-worker3
+ote-intraday-continuous-29940935-l8jv7   0/1     Error       0             3m49s   ingest-worker
+ote-intraday-continuous-29940940-4r7lb   0/1     Error       0             68s     ingest-worker2
+seaweedfs-filer-0                        1/1     Running     0             19h     ingest-worker2
+seaweedfs-filer-1                        1/1     Running     0             19h     ingest-worker3
+seaweedfs-master-0                       1/1     Running     0             19h     ingest-worker3
+seaweedfs-master-1                       1/1     Running     0             19h     ingest-worker2
+seaweedfs-master-2                       1/1     Running     0             19h     ingest-worker
+seaweedfs-volume-0                       1/1     Running     0             19h     ingest-worker
+seaweedfs-volume-1                       1/1     Running     0             19h     ingest-worker2
+seaweedfs-volume-2                       1/1     Running     0             19h     ingest-worker3
+sql-exporter-667d6d5bf5-kn75z            1/1     Running     0             19h     ingest-worker2
+$ kubectl --kubeconfig "$KC" -n ingest get cluster.postgresql.cnpg.io ingest-db -o jsonpath='{.status.currentPrimary}'
+ingest-db-1
+
+
+2. CronJobs: last schedule and last success
+
+$ kubectl --kubeconfig "$KC" -n ingest get cronjobs -o custom-columns='NAME:.metadata.name,'\
+'SCHEDULE:.spec.schedule,SUSPEND:.spec.suspend,LAST-SCHEDULE:.status.lastScheduleTime,'\
+'LAST-SUCCESS:.status.lastSuccessfulTime,ACTIVE:.status.active[*].name'          # 07:43:01
+NAME                                 SCHEDULE         SUSPEND   LAST-SCHEDULE          LAST-SUCCESS           ACTIVE
+ceps-activated-balancing-power       */15 * * * *     false     2026-12-04T16:00:00Z   2026-12-04T15:30:07Z   <none>
+ceps-imbalance-price-estimate        */15 * * * *     false     2026-12-04T16:00:00Z   2026-12-04T15:30:12Z   <none>
+ceps-system-imbalance                */15 * * * *     false     2026-12-04T16:00:00Z   2026-12-04T15:30:07Z   <none>
+energy-charts-dayahead-prices        15 * * * *       false     2026-12-04T15:15:00Z   2026-12-04T15:19:05Z   <none>
+ote-dayahead-prices                  */15 * * * *     false     2026-12-04T16:00:00Z   2026-12-04T15:30:12Z   <none>
+ote-ida-prices                       */10 * * * *     false     2026-12-05T07:40:00Z   2026-12-05T07:41:58Z   <none>
+ote-imbalance-settlement             0 * * * *        false     2026-12-04T16:00:00Z   2026-12-04T15:00:14Z   <none>
+ote-intraday-continuous              */5 * * * *      false     2026-12-05T07:40:00Z   2026-12-05T07:41:51Z   <none>
+probe-example-prices                 0 0 * * *        true      <none>                 <none>                 <none>
+smard-dayahead-generation-forecast   30 19,22 * * *   false     <none>                 <none>                 <none>
+
+$ kubectl --kubeconfig "$KC" -n ingest get cronjob ote-intraday-continuous -o jsonpath=\
+'startingDeadlineSeconds={.spec.startingDeadlineSeconds} concurrencyPolicy={.spec.concurrencyPolicy} '\
+'successfulJobsHistoryLimit={.spec.successfulJobsHistoryLimit} failedJobsHistoryLimit={.spec.failedJobsHistoryLimit} '\
+'backoffLimit={.spec.jobTemplate.spec.backoffLimit} activeDeadlineSeconds={.spec.jobTemplate.spec.activeDeadlineSeconds}'
+startingDeadlineSeconds=300 concurrencyPolicy=Forbid successfulJobsHistoryLimit=3 failedJobsHistoryLimit=3 backoffLimit=2 activeDeadlineSeconds=600
+
+A schedule missed by more than 300 s is skipped, not started late. That is why the
+*/15 and hourly CronJobs were last scheduled at 16:00 the day before. SMARD
+(18:30 and 21:30 UTC) never came due while the machine was awake, so it has no run.
+Kubernetes keeps 3 successful and 3 failed Jobs per CronJob, so the run history below
+comes from the database. The Jobs left at 07:45:05:
+
+$ kubectl --kubeconfig "$KC" -n ingest get jobs --sort-by=.metadata.creationTimestamp -o custom-columns=\
+'NAME:.metadata.name,CREATED:.metadata.creationTimestamp,COMPLETE:.status.succeeded,FAILED:.status.failed,COND:.status.conditions[-1].type'
+NAME                                      CREATED                COMPLETE   FAILED   COND
+ingest-raw-bucket                         2026-12-04T12:36:15Z   1          <none>   Complete
+ingest-migrate                            2026-12-04T12:41:43Z   1          <none>   Complete
+ote-intraday-continuous-29940825          2026-12-05T05:49:07Z   <none>     2        Failed
+ote-intraday-continuous-29940915          2026-12-05T07:18:38Z   <none>     1        Failed
+ote-intraday-continuous-29940935          2026-12-05T07:38:45Z   1          1        Complete
+ote-ida-prices-29940940                   2026-12-05T07:40:09Z   1          <none>   Complete
+ote-intraday-continuous-29940940          2026-12-05T07:41:26Z   1          1        Complete
+ceps-activated-balancing-power-29940945   2026-12-05T07:45:00Z   <none>     <none>   <none>
+ceps-imbalance-price-estimate-29940945    2026-12-05T07:45:00Z   <none>     <none>   <none>
+ceps-system-imbalance-29940945            2026-12-05T07:45:00Z   <none>     <none>   <none>
+ote-dayahead-prices-29940945              2026-12-05T07:45:00Z   <none>     <none>   <none>
+ote-intraday-continuous-29940945          2026-12-05T07:45:00Z   <none>     <none>   <none>
+
+
+3. Did the machine sleep? Yes: three records agree
+
+3a. The host's power log (macOS; it prints local time, +0400; converted to UTC here)
+
+$ pmset -g log | grep -E "^2026-12-0[45] " | grep -E " (Sleep|Wake|DarkWake) "
+2026-12-04 20:04:34 +0400 Sleep     Entering Sleep state due to 'Clamshell Sleep' ... Using Batt   = 16:04:34Z
+2026-12-04 20:14:29 +0400 DarkWake  DarkWake from Deep Idle ... rtc/Maintenance ... 5 secs       = 16:14:29Z
+  ... 63 DarkWake entries in all between 16:14:29Z and 07:34:37Z, each of 2 to 14 s, each
+  followed by "Entering Sleep state" (64 Sleep entries from 16:04:34Z to 07:38:31Z) ...
+2026-12-05 11:38:31 +0400 Wake      Wake from Deep Idle ... lid ... UserActivity                 = 07:38:31Z
+The display was last turned off at 19:35:23 +0400 (15:35:23Z), on again for 8 s at 20:04:21.
+The DarkWakes at which the cluster recorded anything (3b, 3c), in UTC:
+  16:47:28 17:38:23 19:06:29 20:07:29 21:26:21 22:57:46 23:44:43 00:29:30
+  02:02:37 03:14:29 04:33:26 05:48:55 07:18:29
+
+3b. Prometheus: one always-present series, its raw samples
+
+Prometheus keeps 6 hours (`/api/v1/status/flags`: storage.tsdb.retention.time 6h; lowest
+stored timestamp 1796430584 = 2026-12-05T00:29:44Z), so it covers 00:29 onwards only.
+$ curl -s -G http://127.0.0.1:29090/api/v1/query \
+    --data-urlencode 'query=up{job="monitoring-prometheus"}[8h]' --data-urlencode 'time=2026-12-05T07:43:45Z'
+(series container=config-reloader; 16 samples, scrape interval 30 s; gaps over 120 s:)
+  sample at 2026-12-05T00:29:47Z; then none for 93 min, next at 02:02:51Z
+  sample at 02:02:51Z; then none for 72 min, next at 03:14:44Z
+  sample at 03:14:44Z; then none for 79 min, next at 04:33:40Z
+  sample at 04:33:40Z; then none for 76 min, next at 05:49:11Z
+  sample at 05:49:11Z; then none for 90 min, next at 07:18:42Z
+  sample at 07:18:42Z; then none for 20 min, next at 07:38:56Z
+  samples every 30 s from 07:38:56Z to 07:43:26Z (the end of the query)
+Each lone sample falls 13 to 17 s after a DarkWake in 3a.
+
+3c. The run history: gaps longer than three schedule intervals
+
+$ DB -c "with r as (select source||'/'||dataset as dataset, started_at, lag(started_at) over
+    (partition by source, dataset order by started_at) as prev from ingest_run where kind = 'scheduled'
+    and source||'/'||dataset in ('ote/intraday_continuous','ote/ida_prices','ote/dayahead_prices',
+    'ceps/system_imbalance','ceps/activated_balancing_power','ceps/imbalance_price_estimate'))
+  select dataset, prev::timestamp(0) as run_before_gap, started_at::timestamp(0) as next_run,
+    (started_at - prev)::interval(0) as gap from r where started_at - prev > case dataset
+    when 'ote/intraday_continuous' then interval '15 minutes' when 'ote/ida_prices' then interval '30 minutes'
+    else interval '45 minutes' end order by dataset, prev"                         # 07:44:58
+         dataset         |   run_before_gap    |      next_run       |   gap
+-------------------------+---------------------+---------------------+----------
+ ote/ida_prices          | 2026-12-04 16:00:49 | 2026-12-05 03:14:58 | 11:14:09
+ ote/ida_prices          | 2026-12-05 03:14:58 | 2026-12-05 04:33:36 | 01:18:38
+ ote/ida_prices          | 2026-12-05 04:33:55 | 2026-12-05 07:41:33 | 03:07:38
+ ote/intraday_continuous | 2026-12-04 16:05:02 | 2026-12-04 16:47:47 | 00:42:46
+ ote/intraday_continuous | 2026-12-04 16:48:06 | 2026-12-04 17:38:38 | 00:50:33
+ ote/intraday_continuous | 2026-12-04 17:38:58 | 2026-12-04 19:06:41 | 01:27:43
+ ote/intraday_continuous | 2026-12-04 19:07:00 | 2026-12-04 20:07:49 | 01:00:48
+ ote/intraday_continuous | 2026-12-04 20:08:07 | 2026-12-04 21:26:36 | 01:18:29
+ ote/intraday_continuous | 2026-12-04 21:26:36 | 2026-12-04 22:57:47 | 01:31:11
+ ote/intraday_continuous | 2026-12-04 22:58:04 | 2026-12-04 23:44:54 | 00:46:50
+ ote/intraday_continuous | 2026-12-04 23:45:15 | 2026-12-05 00:29:43 | 00:44:28
+ ote/intraday_continuous | 2026-12-05 00:30:02 | 2026-12-05 02:02:47 | 01:32:45
+ ote/intraday_continuous | 2026-12-05 02:03:06 | 2026-12-05 03:14:40 | 01:11:34
+ ote/intraday_continuous | 2026-12-05 03:14:59 | 2026-12-05 04:33:38 | 01:18:39
+ ote/intraday_continuous | 2026-12-05 04:33:56 | 2026-12-05 05:49:08 | 01:15:13
+ ote/intraday_continuous | 2026-12-05 05:49:27 | 2026-12-05 07:18:40 | 01:29:14
+ ote/intraday_continuous | 2026-12-05 07:18:40 | 2026-12-05 07:38:47 | 00:20:06
+(17 rows)
+There is no gap before 16:05 in any dataset. The query lists none for ote/dayahead_prices
+or the three ČEPS datasets because they have no run at all after 16:01 until 07:45.
+Their last runs started at 16:00:49 and 16:01:10 (section 4). Every run start in this
+table (both columns) falls 1 to 40 s after a DarkWake in 3a, or after the wake at 07:38:31. Several runs of a few seconds' work
+started in one DarkWake and finished in a later one: run 161 started 16:05:02 and
+finished 16:47:43, and run 187 started 05:49:27 and finished 07:18:36 (section 4).
+
+The three records agree. The host slept from 16:04:34 to 07:38:31, with short
+DarkWakes. The cluster was frozen while the host slept and did a little work in some of
+the DarkWakes. Before 16:04:34 there is no gap in the run history.
+
+
+4. Runs since the deployment
+
+$ DB -c "select source||'/'||dataset as dataset, kind, count(*), min(started_at)::timestamp(0) first_start,
+    max(started_at)::timestamp(0) last_start, count(*) filter (where outcome='ok') ok,
+    count(*) filter (where outcome='empty') empty, count(*) filter (where outcome='failed') failed,
+    count(*) filter (where outcome is null) unfinished from ingest_run group by 1,2 order by 1"   # 07:43:21
+            dataset             |   kind    | count |     first_start     |     last_start      | ok | empty | failed | unfinished
+--------------------------------+-----------+-------+---------------------+---------------------+----+-------+--------+------------
+ ceps/activated_balancing_power | scheduled |    18 | 2026-12-04 12:45:04 | 2026-12-04 16:01:10 | 12 |     0 |      6 |          0
+ ceps/imbalance_price_estimate  | scheduled |    18 | 2026-12-04 12:45:04 | 2026-12-04 16:01:10 | 12 |     0 |      6 |          0
+ ceps/system_imbalance          | scheduled |    18 | 2026-12-04 12:45:04 | 2026-12-04 16:01:10 | 12 |     0 |      6 |          0
+ energy_charts/dayahead_prices  | scheduled |     3 | 2026-12-04 13:15:02 | 2026-12-04 15:15:02 |  3 |     0 |      0 |          0
+ example/prices                 | scheduled |     1 | 2026-12-04 12:42:12 | 2026-12-04 12:42:12 |  1 |     0 |      0 |          0
+ ote/dayahead_prices            | scheduled |    18 | 2026-12-04 12:45:04 | 2026-12-04 16:00:49 | 12 |     0 |      6 |          0
+ ote/ida_prices                 | scheduled |    30 | 2026-12-04 12:50:02 | 2026-12-05 07:41:33 | 18 |     0 |     12 |          0
+ ote/imbalance_settlement       | scheduled |     6 | 2026-12-04 13:00:03 | 2026-12-04 16:00:49 |  3 |     0 |      3 |          0
+ ote/intraday_continuous        | scheduled |    80 | 2026-12-04 12:45:04 | 2026-12-05 07:41:45 | 36 |     0 |     44 |          0
+(9 rows)
+192 runs: 109 ok, 0 empty, 83 failed, 0 unfinished. example/prices is the smoke test's
+run. A failed run is one attempt: a Job tries up to three times.
+
+$ DB -c "select id, source||'/'||dataset as dataset, started_at::timestamp(0), finished_at::timestamp(0),
+    outcome, rows_inserted, left(error,90) error from ingest_run where started_at > '2026-12-04 15:20Z' order by id"
+(07:43:21; the error column is shortened here to its first words; every failed run's error is
+"FetchError: POST <provider URL> failed after 4 attempts: ConnectError", shown in full below)
+  id | dataset                        | started_at          | finished_at         | outcome | rows_inserted
+  98 | ote/intraday_continuous        | 2026-12-04 15:20:02 | 2026-12-04 15:20:06 | ok      |   2
+  99 | ote/ida_prices                 | 2026-12-04 15:20:02 | 2026-12-04 15:20:25 | ok      |   0
+ 100 | ote/intraday_continuous        | 2026-12-04 15:25:02 | 2026-12-04 15:25:06 | ok      |   0
+ 101 | ceps/imbalance_price_estimate  | 2026-12-04 15:30:03 | 2026-12-04 15:30:10 | ok      |   1
+ 102 | ceps/activated_balancing_power | 2026-12-04 15:30:03 | 2026-12-04 15:30:04 | ok      |  70
+ 103 | ote/dayahead_prices            | 2026-12-04 15:30:03 | 2026-12-04 15:30:10 | ok      |   0
+ 104 | ote/intraday_continuous        | 2026-12-04 15:30:04 | 2026-12-04 15:30:08 | ok      |   0
+ 105 | ceps/system_imbalance          | 2026-12-04 15:30:04 | 2026-12-04 15:30:04 | ok      |  15
+ 106 | ote/ida_prices                 | 2026-12-04 15:30:04 | 2026-12-04 15:30:26 | ok      |   0
+ 107 | ote/intraday_continuous        | 2026-12-04 15:35:02 | 2026-12-04 15:37:00 | failed  |   0  FetchError ... ConnectError
+ 108-160: 53 runs, every one failed with ConnectError, each finishing 8 to 18 s after it
+      started. They are the attempts of each schedule from 15:35 to 16:00, for both
+      providers (www.ote-cr.cz and www.ceps.cz). The last: 158-160, the three ČEPS
+      datasets, started 16:01:10, finished 16:01:28.
+ 161 | ote/intraday_continuous        | 2026-12-04 16:05:02 | 2026-12-04 16:47:43 | failed  |   0  ConnectError
+ 162 | ote/intraday_continuous        | 2026-12-04 16:47:47 | 2026-12-04 16:47:55 | failed  |   0  ConnectError
+ 163 | ote/intraday_continuous        | 2026-12-04 16:48:06 | 2026-12-04 17:38:34 | failed  |   0  ConnectError
+ 164 | ote/intraday_continuous        | 2026-12-04 17:38:38 | 2026-12-04 17:38:46 | failed  |   0  ConnectError
+ 165 | ote/intraday_continuous        | 2026-12-04 17:38:58 | 2026-12-04 19:06:39 | failed  |   0  ConnectError
+ 166 | ote/intraday_continuous        | 2026-12-04 19:06:41 | 2026-12-04 19:06:49 | failed  |   0  ConnectError
+ 167 | ote/intraday_continuous        | 2026-12-04 19:07:00 | 2026-12-04 20:07:47 | failed  |   0  ConnectError
+ 168 | ote/intraday_continuous        | 2026-12-04 20:07:49 | 2026-12-04 20:07:57 | failed  |   0  ConnectError
+ 169 | ote/intraday_continuous        | 2026-12-04 20:08:07 | 2026-12-04 21:26:33 | failed  |   0  ConnectError
+ 170 | ote/intraday_continuous        | 2026-12-04 21:26:36 | 2026-12-04 21:26:44 | failed  |   0  ConnectError
+ 171 | ote/intraday_continuous        | 2026-12-04 22:57:47 | 2026-12-04 22:57:56 | failed  |   0  ConnectError
+ 172 | ote/intraday_continuous        | 2026-12-04 22:58:04 | 2026-12-04 22:58:12 | failed  |   0  ConnectError
+ 173 | ote/intraday_continuous        | 2026-12-04 23:44:54 | 2026-12-04 23:45:04 | failed  |   0  ConnectError
+ 174 | ote/intraday_continuous        | 2026-12-04 23:45:15 | 2026-12-05 00:29:40 | failed  |   0  ConnectError
+ 175 | ote/intraday_continuous        | 2026-12-05 00:29:43 | 2026-12-05 00:29:51 | failed  |   0  ConnectError
+ 176 | ote/intraday_continuous        | 2026-12-05 00:30:02 | 2026-12-05 02:02:44 | failed  |   0  ConnectError
+ 177 | ote/intraday_continuous        | 2026-12-05 02:02:47 | 2026-12-05 02:02:55 | failed  |   0  ConnectError
+ 178 | ote/intraday_continuous        | 2026-12-05 02:03:06 | 2026-12-05 03:14:37 | failed  |   0  ConnectError
+ 179 | ote/intraday_continuous        | 2026-12-05 03:14:40 | 2026-12-05 03:14:48 | failed  |   0  ConnectError
+ 180 | ote/ida_prices                 | 2026-12-05 03:14:58 | 2026-12-05 04:33:33 | failed  |   0  ConnectError
+ 181 | ote/intraday_continuous        | 2026-12-05 03:14:59 | 2026-12-05 04:33:34 | failed  |   0  ConnectError
+ 182 | ote/ida_prices                 | 2026-12-05 04:33:36 | 2026-12-05 04:33:44 | failed  |   0  ConnectError
+ 183 | ote/intraday_continuous        | 2026-12-05 04:33:38 | 2026-12-05 04:33:46 | failed  |   0  ConnectError
+ 184 | ote/ida_prices                 | 2026-12-05 04:33:55 | 2026-12-05 05:49:05 | failed  |   0  ConnectError
+ 185 | ote/intraday_continuous        | 2026-12-05 04:33:56 | 2026-12-05 05:49:05 | failed  |   0  ConnectError
+ 186 | ote/intraday_continuous        | 2026-12-05 05:49:08 | 2026-12-05 05:49:16 | failed  |   0  ConnectError
+ 187 | ote/intraday_continuous        | 2026-12-05 05:49:27 | 2026-12-05 07:18:36 | failed  |   0  ConnectError
+ 188 | ote/intraday_continuous        | 2026-12-05 07:18:40 | 2026-12-05 07:18:52 | failed  |   0  ConnectError
+ 189 | ote/intraday_continuous        | 2026-12-05 07:38:47 | 2026-12-05 07:38:55 | failed  |   0  ConnectError
+ 190 | ote/intraday_continuous        | 2026-12-05 07:39:06 | 2026-12-05 07:40:07 | ok      | 130
+ 191 | ote/ida_prices                 | 2026-12-05 07:41:33 | 2026-12-05 07:41:56 | ok      | 192
+ 192 | ote/intraday_continuous        | 2026-12-05 07:41:45 | 2026-12-05 07:41:49 | ok      |   0
+$ DB -c "select error from ingest_run where id in (107, 116)"
+ FetchError: POST https://www.ote-cr.cz/pw-data/services/PublicDataService failed after 4 attempts: ConnectError
+ FetchError: POST https://www.ceps.cz/_layouts/CepsData.asmx failed after 4 attempts: ConnectError
+
+From 15:35:02 the cluster could reach neither provider. The machine was still awake:
+the failed attempts finished in 8 to 18 s and kept coming every schedule until 16:01:28.
+These records do not show why the connection failed; the display had gone off at
+15:35:23 (3a). The DarkWakes did not bring the network back: every run started in one
+failed. The first successful run after the wake finished at 07:40:07.
+
+The first scheduled runs after the wake, and what they loaded (07:46:23):
+$ DB -c "select r.id, r.source||'/'||r.dataset as dataset, r.window_start::timestamp(0), r.window_end::timestamp(0),
+    count(o.*) as rows, min(o.delivery_start)::timestamp(0) as first_delivery, max(o.delivery_start)::timestamp(0)
+    as last_delivery from ingest_run r left join observation o on o.run_id = r.id where r.id >= 190 group by r.id order by r.id"
+ id  |            dataset             |    window_start     |     window_end      | rows |   first_delivery    |    last_delivery
+-----+--------------------------------+---------------------+---------------------+------+---------------------+---------------------
+ 190 | ote/intraday_continuous        | 2026-12-04 07:39:06 | 2026-12-06 07:39:06 |  130 | 2026-12-04 15:30:00 | 2026-12-05 07:30:00
+ 191 | ote/ida_prices                 | 2026-12-03 07:41:33 | 2026-12-06 07:41:33 |  192 | 2026-12-04 23:00:00 | 2026-12-05 22:45:00
+ 192 | ote/intraday_continuous        | 2026-12-04 07:41:45 | 2026-12-06 07:41:45 |    0 |                     |
+ 193 | ceps/imbalance_price_estimate  | 2026-12-04 07:45:03 | 2026-12-05 07:45:03 |   65 | 2026-12-04 15:00:00 | 2026-12-05 07:00:00
+ 194 | ote/dayahead_prices            | 2026-12-03 07:45:03 | 2026-12-06 07:45:03 |    0 |                     |
+ 195 | ote/intraday_continuous        | 2026-12-04 07:45:04 | 2026-12-06 07:45:04 |    0 |                     |
+ 196 | ceps/system_imbalance          | 2026-12-05 05:45:04 | 2026-12-05 07:45:04 |  163 | 2026-12-05 05:00:00 | 2026-12-05 07:42:00
+ 197 | ceps/activated_balancing_power | 2026-12-05 05:45:04 | 2026-12-05 07:45:04 |  820 | 2026-12-05 05:00:00 | 2026-12-05 07:43:00
+(8 rows)
+Missed schedules filled through the lookback. The first run after the wake loaded every
+period of the outage that its lookback reaches. ote/intraday_continuous: one run, 15:30
+to 07:30. ceps/imbalance_price_estimate: one run, every quarter-hour from 15:00 to 07:00.
+$ DB -c "select count(distinct o.delivery_start) as quarter_hours, min(o.delivery_start)::timestamp(0),
+    max(o.delivery_start)::timestamp(0), count(*) filter (where o.value is null) as null_values
+  from observation o join series s on s.id = o.series_id where s.source = 'ceps'
+    and s.dataset = 'imbalance_price_estimate' and o.delivery_start >= '2026-12-04 15:00Z'
+    and o.delivery_start <= '2026-12-05 07:00Z'"                                   # 07:46:33
+ quarter_hours |         min         |         max         | null_values
+---------------+---------------------+---------------------+-------------
+            65 | 2026-12-04 15:00:00 | 2026-12-05 07:00:00 |          10
+65 of 65 quarter-hours. The deployed image (afc5123) stores a reported 0 as null; the 10
+nulls are that, and the final code stores 0.
+
+A gap the lookback could not reach. ceps/system_imbalance and
+ceps/activated_balancing_power have a two-hour lookback (`lookback: PT2H` in
+sources/ceps/source.yaml), shorter than the outage. They have no row from 15:28 to
+04:59; a backfill would fill it, and none was run:
+$ DB -c "select s.dataset, s.variable, max(o.delivery_start) filter (where o.delivery_start < '2026-12-05 05:00Z')::timestamp(0)
+    as last_before_0500, count(distinct o.delivery_start) filter (where o.delivery_start >= '2026-12-04 16:00Z'
+    and o.delivery_start < '2026-12-05 05:00Z') as periods_1600_to_0500
+  from series s join observation o on o.series_id = s.id where s.source = 'ceps' group by 1,2 order by 1,2"   # 07:46:33
+          dataset          |         variable         |  last_before_0500   | periods_1600_to_0500
+---------------------------+--------------------------+---------------------+----------------------
+ activated_balancing_power | afrr_down_activation     | 2026-12-04 15:27:00 |                    0
+ activated_balancing_power | afrr_up_activation       | 2026-12-04 15:27:00 |                    0
+ activated_balancing_power | mfrr5_activation         | 2026-12-04 15:27:00 |                    0
+ activated_balancing_power | mfrr_down_activation     | 2026-12-04 15:27:00 |                    0
+ activated_balancing_power | mfrr_up_activation       | 2026-12-04 15:27:00 |                    0
+ imbalance_price_estimate  | imbalance_price_estimate | 2026-12-05 04:45:00 |                   52
+ system_imbalance          | system_imbalance         | 2026-12-04 15:27:00 |                    0
+(7 rows)
+
+
+5. Alerts
+
+$ curl -s http://127.0.0.1:29090/api/v1/alerts            # 07:42:52; the same 13 alerts at 07:43:01
+The full listing as a table. Every alert also has the labels severity=warning. The CronJob
+alerts also have namespace=ingest, job=kube-state-metrics, and container, endpoint,
+instance, pod and service of the kube-state-metrics target.
+alertname                   state    activeAt              labels                                                          value
+IngestCronJobNotSucceeding  firing   2026-12-05T07:38:56Z  cronjob=ceps-system-imbalance source=ceps dataset=system_imbalance                  5.833911899995804e+04
+IngestCronJobNotSucceeding  firing   2026-12-05T07:38:56Z  cronjob=ceps-activated-balancing-power source=ceps dataset=activated_balancing_power 5.833911899995804e+04
+IngestCronJobNotSucceeding  firing   2026-12-05T07:38:56Z  cronjob=ceps-imbalance-price-estimate source=ceps dataset=imbalance_price_estimate   5.833411899995804e+04
+IngestCronJobNotSucceeding  firing   2026-12-05T07:38:56Z  cronjob=energy-charts-dayahead-prices source=energy_charts dataset=dayahead_prices   5.900111899995804e+04
+IngestCronJobNotSucceeding  firing   2026-12-05T07:38:56Z  cronjob=ote-dayahead-prices source=ote dataset=dayahead_prices                       5.833411899995804e+04
+IngestCronJobNotSucceeding  firing   2026-12-05T07:38:56Z  cronjob=ote-imbalance-settlement source=ote dataset=imbalance_settlement             6.013211899995804e+04
+IngestSeriesStale           pending  2026-12-05T07:41:26Z  source=ceps dataset=system_imbalance area=CZ variable=system_imbalance             5.832540608e+04
+IngestSeriesStale           pending  2026-12-05T07:41:26Z  source=ceps dataset=activated_balancing_power area=CZ variable=mfrr5_activation    5.832562138e+04
+IngestSeriesStale           pending  2026-12-05T07:41:26Z  source=ceps dataset=activated_balancing_power area=CZ variable=mfrr_down_activation 5.832562138e+04
+IngestSeriesStale           pending  2026-12-05T07:41:26Z  source=ceps dataset=activated_balancing_power area=CZ variable=mfrr_up_activation  5.832562138e+04
+IngestSeriesStale           pending  2026-12-05T07:41:26Z  source=ceps dataset=activated_balancing_power area=CZ variable=afrr_down_activation 5.832562138e+04
+IngestSeriesStale           pending  2026-12-05T07:41:26Z  source=ceps dataset=activated_balancing_power area=CZ variable=afrr_up_activation  5.832562138e+04
+IngestSeriesStale           pending  2026-12-05T07:41:26Z  source=ceps dataset=imbalance_price_estimate area=CZ variable=imbalance_price_estimate 5.8319669368e+04
+Annotations: "CronJob <name> has not succeeded for over <threshold> seconds" (2700 for
+*/15, 10800 for the hourly ones); "<source>/<dataset> CZ <variable>: no new value for longer
+than the manifest's freshness".
+
+What they mean, and how the times line up with the sleep:
+- IngestCronJobNotSucceeding, firing. The value is seconds since the last success: 58339 s
+  for ceps-system-imbalance, back to 15:30:07, its last success in section 2. The rule has
+  no `for`, so it fires at the first evaluation after the threshold. activeAt 07:38:56 is
+  the first Prometheus sample after the wake at 07:38:31 (3b). ote-ida-prices and
+  ote-intraday-continuous are not in the list: they had succeeded at 07:41:58 and
+  07:41:51.
+- IngestSeriesStale, pending. The ČEPS series had no new value since 15:27 the day
+  before (section 4). The rule waits 10 minutes before firing; at 07:42:52 it had waited
+  86 s.
+- No alert has a cause other than the sleep and the network loss before it. The stack
+  has no always-firing Watchdog alert.
+
+The alerts during the night ($ curl -s -G http://127.0.0.1:29090/api/v1/query --data-urlencode
+'query=ALERTS[6h]' --data-urlencode 'time=2026-12-05T07:45:00Z'; 07:45:15; per series: first and
+last sample):
+  IngestCronJobNotSucceeding firing, all 8 CronJobs except SMARD: from 02:02:56, the only
+  sample before 07:38:56 (for ceps-system-imbalance: 02:02:56, then every 30 s from
+  07:38:56). The last samples are 07:41:26 for ote-intraday-continuous and 07:41:56 for
+  ote-ida-prices, when they resolved.
+  IngestSeriesStale firing, labels only alertname and severity: samples at 02:02:56,
+  03:14:26, 04:33:26, 05:48:56, 07:18:26, 07:38:56, 07:39:26. It is pending again at
+  07:40:26 and 07:40:56. This is the rule `absent(ingest_series_freshness_target_seconds)`
+  ("no freshness metrics at all"). It fired in the DarkWakes, before Prometheus had
+  scraped the SQL exporter again, and was gone by 07:42:52.
+  IngestSeriesStale pending for ote/intraday_continuous (both series): one sample at
+  07:39:56. Gone after run 190 loaded rows.
+  Before 00:29:44 Prometheus has no data (6 h retention, 3b). So it cannot show whether
+  an alert fired between 15:35 and 16:04, while the network was gone and the machine
+  awake.
+
+Rule health ($ curl -s http://127.0.0.1:29090/api/v1/rules, group "ingest", 07:45:15): all 9
+IngestCronJobNotSucceeding and all 10 IngestSeriesStale rules health=ok, lastError empty,
+lastEvaluation 07:45:04.
+
+
+6. The database instance restarted after the wake
+
+$ kubectl --kubeconfig "$KC" -n ingest get pod ingest-db-1 -o jsonpath='{range .status.containerStatuses[*]}{.name} restarts={.restartCount} last={.lastState}{"\n"}{end}'
+postgres restarts=1 last={"terminated":{...,"exitCode":0,"finishedAt":"2026-12-05T07:41:11Z","reason":"Completed","startedAt":"2026-12-04T12:36:03Z"}}
+$ kubectl --kubeconfig "$KC" -n ingest get events --sort-by=.lastTimestamp ... | grep -iE "ingest-db|cluster"   # 07:45:56, shortened
+2026-12-05T07:18:52Z  Warning Unhealthy ingest-db-2  Liveness probe failed: ... write: broken pipe
+2026-12-05T07:39:20Z  Warning Unhealthy ingest-db-1  Readiness probe failed: ... context deadline exceeded
+2026-12-05T07:40:16Z  Warning Unhealthy ingest-db-3  Liveness probe failed: ... Client.Timeout exceeded while awaiting headers
+2026-12-05T07:40:39Z  Warning Unhealthy ingest-db-1  Liveness probe failed: ... Client.Timeout exceeded while awaiting headers
+2026-12-05T07:40:46Z  Warning Unhealthy ingest-db-1  Liveness probe failed: HTTP probe failed with statuscode: 500
+2026-12-05T07:40:57Z  Warning Unhealthy ingest-db-2  Readiness probe failed: ... Client.Timeout exceeded while awaiting headers
+2026-12-05T07:41:02Z  Normal  Killing   ingest-db-1  Container postgres failed liveness probe, will be restarted
+2026-12-05T07:41:13Z  Normal  Started   ingest-db-1  Container started
+(also probe timeouts of seaweedfs-master-2 at 07:39:24 and more of ingest-db-3 between 07:40:16 and 07:40:57)
+$ kubectl --kubeconfig "$KC" -n ingest get cluster.postgresql.cnpg.io ingest-db -o jsonpath=\
+'phase={.status.phase} ready={.status.readyInstances}/{.status.instances} currentPrimary={.status.currentPrimary} timestamp={.status.currentPrimaryTimestamp}'
+phase=Cluster in healthy state ready=3/3 currentPrimary=ingest-db-1 timestamp=2026-12-04T12:36:03.666792Z
+In the first three minutes after the wake the probes timed out. The kubelet restarted the
+primary's postgres container at 07:41:02, and the container started again at 07:41:13; at 07:45:56 all three instances were ready. There was
+no failover: the primary since the deployment, 12:36:03, is still ingest-db-1. One run
+attempt in that minute could not reach the database. Its Job's next attempt succeeded:
+$ kubectl --kubeconfig "$KC" -n ingest logs ote-intraday-continuous-29940940-4r7lb --tail=8
+ingest: error: cannot reach the database (host=ingest-db-rw.ingest dbname=ingest)
+(Job ote-intraday-continuous-29940940: COMPLETE 1, FAILED 1, section 2; run 192 ok.)
+
+
+7. Three minutes later
+
+$ curl -s http://127.0.0.1:29090/api/v1/alerts            # 07:45:41, after the 07:45 runs (193-197, all ok)
+alertname                   state    activeAt              labels
+IngestCronJobNotSucceeding  firing   2026-12-05T07:38:56Z  cronjob=energy-charts-dayahead-prices (next schedule 08:15)
+IngestCronJobNotSucceeding  firing   2026-12-05T07:38:56Z  cronjob=ote-imbalance-settlement (next schedule 08:00)
+IngestSeriesStale           pending  2026-12-05T07:41:26Z  source=ceps dataset=imbalance_price_estimate variable=imbalance_price_estimate
+The other four CronJob alerts and six of the seven stale alerts resolved with the
+07:45 runs:
+$ DB -c "select id, source||'/'||dataset as dataset, started_at::timestamp(0), finished_at::timestamp(0), outcome,
+    rows_parsed, rows_inserted from ingest_run where id > 192 order by id"           # 07:45:40
+ id  |            dataset             |     started_at      |     finished_at     | outcome | rows_parsed | rows_inserted
+-----+--------------------------------+---------------------+---------------------+---------+-------------+---------------
+ 193 | ceps/imbalance_price_estimate  | 2026-12-05 07:45:04 | 2026-12-05 07:45:10 | ok      |         129 |            65
+ 194 | ote/dayahead_prices            | 2026-12-05 07:45:04 | 2026-12-05 07:45:10 | ok      |         864 |             0
+ 195 | ote/intraday_continuous        | 2026-12-05 07:45:04 | 2026-12-05 07:45:10 | ok      |         262 |             0
+ 196 | ceps/system_imbalance          | 2026-12-05 07:45:04 | 2026-12-05 07:45:05 | ok      |         163 |           163
+ 197 | ceps/activated_balancing_power | 2026-12-05 07:45:04 | 2026-12-05 07:45:05 | ok      |         820 |           820
+(5 rows)
+
+
+8. Last reading before the redeploy
+
+$ curl -s http://127.0.0.1:29090/api/v1/alerts            # 07:51:17
+alertname                   state    activeAt              labels
+IngestCronJobNotSucceeding  firing   2026-12-05T07:38:56Z  cronjob=energy-charts-dayahead-prices
+IngestCronJobNotSucceeding  firing   2026-12-05T07:38:56Z  cronjob=ote-imbalance-settlement
+The stale alert for ceps/imbalance_price_estimate had resolved. The two CronJob alerts
+left are for the hourly CronJobs, which had not come due since the wake (08:00 and 08:15).
+$ DB -c "select id, source||'/'||dataset as dataset, started_at::timestamp(0), finished_at::timestamp(0), outcome,
+    rows_parsed, rows_inserted from ingest_run where id > 197 order by id"           # 07:51:17
+ id  |         dataset         |     started_at      |     finished_at     | outcome | rows_parsed | rows_inserted
+-----+-------------------------+---------------------+---------------------+---------+-------------+---------------
+ 198 | ote/ida_prices          | 2026-12-05 07:50:02 | 2026-12-05 07:50:24 | ok      |        1152 |             0
+ 199 | ote/intraday_continuous | 2026-12-05 07:50:02 | 2026-12-05 07:50:06 | ok      |         264 |             2
+(2 rows)
+The port-forward was stopped. `stat -f %m ~/.kube/config`: 1796122632. Their resolution
+after the redeploy is in sources-2026-12-04.txt, section 6.
